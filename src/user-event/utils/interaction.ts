@@ -1,7 +1,10 @@
 import type { TestInstance } from 'test-renderer';
 
-import { dispatchEvent } from '../../events';
-import { isInstanceMounted } from '../../helpers/component-tree';
+import type { LegacyEvent } from '../../events/create-event';
+import { dispatchEvent } from '../../events/dispatch-event';
+import { buildTouchEvent } from '../../events/legacy';
+import type { SyntheticEvent } from '../../events/modern/event';
+import { invokeEventHandler } from '../../events/shared/invoke-event-handler';
 
 export class Interaction {
   readonly eventNames: string[] = [];
@@ -17,8 +20,27 @@ export class Interaction {
     this.wasTargetMountedAtStart = isInstanceMounted(target);
   }
 
-  async dispatchEvent(eventName: string, ...event: unknown[]) {
-    const hasCalledHandler = await dispatchEvent(this.target, eventName, ...event);
+  /** Dispatches a native event from `createEvent()`, e.g. `buildFocusEvent()`. */
+  async dispatchEvent(eventName: string, event: LegacyEvent | SyntheticEvent) {
+    const hasCalledHandler = await dispatchEvent(this.target, eventName, event);
+    this.recordEvent(eventName, hasCalledHandler);
+  }
+
+  /**
+   * Calls a touch callback that `Pressable` calls from JavaScript (`pressIn`, `pressOut`,
+   * `longPress`) with a touch event, the way Pressability does.
+   */
+  async dispatchTouchEvent(eventName: string) {
+    await this.invokeEventHandler(eventName, buildTouchEvent());
+  }
+
+  /**
+   * Calls the target's own handler with the given params, for callbacks that components call
+   * from JavaScript instead of dispatching events, e.g. `onChangeText(text)` or `ScrollView`'s
+   * `onContentSizeChange(width, height)`.
+   */
+  async invokeEventHandler(eventName: string, ...params: unknown[]) {
+    const hasCalledHandler = await invokeEventHandler(this.target, eventName, ...params);
     this.recordEvent(eventName, hasCalledHandler);
   }
 

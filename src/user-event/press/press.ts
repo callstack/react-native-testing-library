@@ -1,13 +1,13 @@
 import type { TestInstance } from 'test-renderer';
 
 import { act } from '../../act';
+import { buildPressEvent } from '../../events/create-event';
 import {
   buildResponderGrantEvent,
   buildResponderReleaseEvent,
-  buildTouchEvent,
   getEventHandlerFromProps,
   isPointerEventEnabled,
-} from '../../events';
+} from '../../events/legacy';
 import { isTestInstance } from '../../helpers/component-tree';
 import { ErrorWithStack } from '../../helpers/errors';
 import { isHostText, isHostTextInput } from '../../helpers/host-component-names';
@@ -124,7 +124,7 @@ async function emitDirectPressEvents(
   options: BasePressOptions,
 ) {
   await wait(config);
-  await interaction.dispatchEvent('pressIn', buildTouchEvent());
+  await interaction.dispatchTouchEvent('pressIn');
 
   await wait(config, options.duration);
 
@@ -132,13 +132,13 @@ async function emitDirectPressEvents(
   // On a device, a very short press (< 130 ms) can emit `press` before `pressOut`, but most real
   // presses are longer. https://reactnative.dev/docs/pressable#onpress
   if (options.type === 'longPress') {
-    await interaction.dispatchEvent('longPress', buildTouchEvent());
+    await interaction.dispatchTouchEvent('longPress');
   }
 
-  await interaction.dispatchEvent('pressOut', buildTouchEvent());
+  await interaction.dispatchTouchEvent('pressOut');
 
   if (options.type === 'press') {
-    await interaction.dispatchEvent('press', buildTouchEvent());
+    await interaction.dispatchEvent('press', buildPressEvent());
   }
 }
 
@@ -149,14 +149,12 @@ async function emitPressabilityPressEvents(
 ) {
   await wait(config);
 
-  await interaction.dispatchEvent('responderGrant', buildResponderGrantEvent());
-  const pressInTime = Date.now();
+  await interaction.invokeEventHandler('responderGrant', buildResponderGrantEvent());
 
   const duration = options.duration ?? DEFAULT_MIN_PRESS_DURATION;
   await wait(config, duration);
 
-  const measuredDuration = Date.now() - pressInTime;
-  await interaction.dispatchEvent('responderRelease', buildResponderReleaseEvent());
+  await interaction.invokeEventHandler('responderRelease', buildResponderReleaseEvent());
 
   // External fact: React Native delays `pressOut` until `DEFAULT_MIN_PRESS_DURATION` after press in,
   // measured with `Date.now()`. Real timers can fire slightly early relative to `Date.now()`, so the

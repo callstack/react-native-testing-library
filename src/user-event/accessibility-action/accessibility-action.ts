@@ -1,6 +1,6 @@
 import type { TestInstance } from 'test-renderer';
 
-import { buildAccessibilityActionEvent } from '../../events';
+import { buildAccessibilityActionEvent } from '../../events/create-event';
 import { computeAriaDisabled } from '../../helpers/accessibility';
 import { isTestInstance } from '../../helpers/component-tree';
 import { ErrorWithStack } from '../../helpers/errors';
