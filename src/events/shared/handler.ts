@@ -41,18 +41,11 @@ export function getEventHandlerByName(
   );
 }
 
-function getFunctionProp(
-  props: Record<string, unknown>,
-  propName: string,
-): EventHandler | undefined {
-  const handler = props[propName];
-  return typeof handler === 'function' ? (handler as EventHandler) : undefined;
-}
-
-function isEventHandler(value: unknown): value is EventHandler {
-  return typeof value === 'function';
-}
-
+/**
+ * Returns the event type without the `on*` prefix, e.g. `onLayout` -> `layout`.
+ * Note: `fireEvent` accepts event types with and without the prefix, so use this
+ * before comparing event types.
+ */
 export function normalizeEventType(eventType: string) {
   if (hasOnPrefix(eventType)) {
     return eventType.charAt(2).toLowerCase() + eventType.slice(3);
@@ -67,6 +60,14 @@ export function getEventHandlerName(eventType: string) {
   }
 
   return `on${capitalizeFirstLetter(eventType)}`;
+}
+
+function getFunctionProp(
+  props: Record<string, unknown>,
+  propName: string,
+): EventHandler | undefined {
+  const handler = props[propName];
+  return typeof handler === 'function' ? (handler as EventHandler) : undefined;
 }
 
 function hasOnPrefix(eventType: string) {

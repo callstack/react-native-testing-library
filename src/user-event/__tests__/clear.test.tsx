@@ -187,7 +187,7 @@ describe('clear()', () => {
     TextInputProps & { onTextInput?: () => void }
   >;
 
-  test('bubbles up only native bubbling events, in the modern event system', async () => {
+  test('bubbles up only native bubbling events (legacy: bubbles none)', async () => {
     const { events, logEvent } = createEventLogger();
     await render(
       <AnyView
