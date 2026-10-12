@@ -1,7 +1,11 @@
 import * as React from 'react';
 import { View } from 'react-native';
 
-import { fireEvent, render, screen } from '../..';
+import { fireEvent, render, screen } from '../../..';
+import { runInLegacyEventSystem } from '../../../test-utils/event-system';
+
+// Modern `fireEvent` doesn't call props of composite components.
+runInLegacyEventSystem();
 
 type TriggerProps = { onPress: () => void };
 

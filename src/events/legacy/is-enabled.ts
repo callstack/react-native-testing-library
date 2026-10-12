@@ -1,16 +1,8 @@
-import { StyleSheet } from 'react-native';
 import type { TestInstance } from 'test-renderer';
 
 import { isHostTextInput } from '../../helpers/host-component-names';
 import { isEditableTextInput } from '../../helpers/text-input';
-
-export function isPointerEventEnabled(instance: TestInstance): boolean {
-  return getPointerEventsBlocker(instance) == null;
-}
-
-export function getPointerEventsBlocker(instance: TestInstance): TestInstance | null {
-  return findPointerEventsBlocker(instance, false);
-}
+import { isPointerEventEnabled } from '../shared/pointer-events';
 
 export function isTouchResponder(instance: TestInstance) {
   return Boolean(instance.props.onStartShouldSetResponder) || isHostTextInput(instance);
@@ -56,22 +48,4 @@ export function isEventEnabled(
   }
 
   return touchStart === undefined && touchMove === undefined;
-}
-
-// Ref: https://reactnative.dev/docs/view#pointerevents
-function findPointerEventsBlocker(instance: TestInstance, isParent: boolean): TestInstance | null {
-  const props = instance && getHostProps(instance);
-  const pointerEvents = props?.pointerEvents ?? StyleSheet.flatten(props?.style)?.pointerEvents;
-
-  const parentCondition = isParent ? pointerEvents === 'box-only' : pointerEvents === 'box-none';
-
-  if (pointerEvents === 'none' || parentCondition) {
-    return instance;
-  }
-
-  if (!instance.parent) {
-    return null;
-  }
-
-  return findPointerEventsBlocker(instance.parent, true);
 }
