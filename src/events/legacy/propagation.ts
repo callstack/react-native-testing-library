@@ -1,6 +1,6 @@
-import type { Fiber, TestInstance } from 'test-renderer';
+import type { TestInstance } from 'test-renderer';
 
-import { getCurrentFiber } from '../../helpers/fiber';
+import { getCompositeOwnerFibers } from '../../helpers/fiber';
 import {
   isHostImage,
   isHostModal,
@@ -64,7 +64,7 @@ function findBubblingHandlerOwner(
 
   const handler =
     getEventHandlerByEventType(instance.props, eventType, { loose: true }) ??
-    findEventHandlerFromFiber(instance.unstable_fiber, eventType);
+    findCompositeEventHandler(instance, eventType);
   if (handler) {
     if (isEventEnabled(instance, normalizeEventType(eventType), touchResponder)) {
       return { owner: { handler, instance }, skippedTargets };
@@ -138,27 +138,16 @@ function isDirectEvent(instance: TestInstance, eventType: string) {
   return false;
 }
 
-function findEventHandlerFromFiber(fiber: Fiber | null, eventType: string): EventHandler | null {
-  if (fiber === null) {
-    return null;
+/** Checks the props of the composite components that render the element, nearest first. */
+function findCompositeEventHandler(instance: TestInstance, eventType: string): EventHandler | null {
+  for (const fiber of getCompositeOwnerFibers(instance)) {
+    const handler = getEventHandlerByEventType(fiber.memoizedProps ?? {}, eventType, {
+      loose: true,
+    });
+    if (handler) {
+      return handler;
+    }
   }
 
-  const currentFiber = getCurrentFiber(fiber);
-
-  const props: unknown = currentFiber.memoizedProps;
-  const isContainerFiber = !props;
-  if (isContainerFiber) {
-    return null;
-  }
-
-  const handler = getEventHandlerByEventType(currentFiber.memoizedProps, eventType, {
-    loose: true,
-  });
-  if (handler) {
-    return handler;
-  }
-
-  const parentFiber = currentFiber.return;
-  const isHostParent = typeof parentFiber?.type === 'string';
-  return isHostParent ? null : findEventHandlerFromFiber(parentFiber, eventType);
+  return null;
 }
