@@ -98,16 +98,34 @@ const pages = [
     description: 'Built-in RNTL assertions.',
   },
   {
+    title: 'Modern Event System',
+    source: 'docs/api/events/modern-event-system.mdx',
+    output: 'api/modern-event-system.md',
+    description: 'Legacy and modern event systems, how to enable modern, and migration steps.',
+  },
+  {
     title: 'User Event',
     source: 'docs/api/events/user-event.mdx',
     output: 'api/user-event.md',
-    description: 'Realistic user interactions.',
+    description: 'Realistic user interactions (legacy event system, the default).',
+  },
+  {
+    title: 'User Event (modern)',
+    source: 'docs/api/events/user-event-modern.mdx',
+    output: 'api/user-event-modern.md',
+    description: 'Realistic user interactions (modern event system).',
   },
   {
     title: 'Fire Event',
     source: 'docs/api/events/fire-event.mdx',
     output: 'api/fire-event.md',
-    description: 'Low-level event triggering.',
+    description: 'Low-level event triggering (legacy event system, the default).',
+  },
+  {
+    title: 'Fire Event (modern)',
+    source: 'docs/api/events/fire-event-modern.mdx',
+    output: 'api/fire-event-modern.md',
+    description: 'Low-level event triggering (modern event system).',
   },
   {
     title: 'Async Utilities',
@@ -201,7 +219,8 @@ function normalizeMarkdown(input, output) {
   let markdown = input.replace(/\r\n/g, '\n');
 
   markdown = markdown.replace(/^---\n[\s\S]*?\n---\n+/, '');
-  markdown = markdown.replace(/\{#([^}]+)\}/g, '');
+  markdown = markdown.replace(/\\?\{#([^}]+)\}/g, '');
+  markdown = normalizeEventSystemSwitch(markdown);
   markdown = markdown.replace(/<span style=\{\{[^}]+}}\>(.*?)<\/span>/g, '**$1**');
   markdown = normalizeAdmonitions(markdown);
   markdown = rewriteInternalLinks(markdown, output);
@@ -209,11 +228,55 @@ function normalizeMarkdown(input, output) {
   return `${markdown.trim()}\n`;
 }
 
+/**
+ * Replaces the website's `<EventSystemSwitch api="..." current="..." />` with the sentence it
+ * renders, as a blockquote. Keep the text in sync with `website/theme/components/EventSystemSwitch.tsx`.
+ * Links are website paths, rewritten to package docs by `rewriteInternalLinks()`.
+ */
+function normalizeEventSystemSwitch(markdown) {
+  markdown = markdown.replace(/^import \{ EventSystemSwitch \} from '@theme';\n+/m, '');
+
+  return markdown.replace(
+    /<EventSystemSwitch\s+api="([\w-]+)"\s+current="(legacy|modern)"\s*\/>/g,
+    (match, api, current) => {
+      const overview = '/docs/api/events/modern-event-system';
+      if (current === 'modern') {
+        return (
+          `> This page documents the **modern** [event system](${overview}). ` +
+          `See the [legacy version](/docs/api/events/${api}).`
+        );
+      }
+
+      return (
+        `> This page documents the **legacy** [event system](${overview}) (default in v14). ` +
+        `See the [modern version](/docs/api/events/${api}-modern).`
+      );
+    },
+  );
+}
+
 function normalizeAdmonitions(markdown) {
   const lines = markdown.split('\n');
   const result = [];
 
   for (let index = 0; index < lines.length; index += 1) {
+    const details = lines[index].match(/^:::details\s*(.*)$/);
+
+    // Collapsed on the website to reduce clutter; agents get the content inline.
+    if (details) {
+      if (details[1].trim()) {
+        result.push(`**${details[1].trim()}**`);
+      }
+
+      index += 1;
+      while (index < lines.length && lines[index].trim() !== ':::') {
+        result.push(lines[index]);
+        index += 1;
+      }
+
+      continue;
+    }
+
     const start = lines[index].match(/^:::(note|info|warning|tip|danger|caution)\s*(.*)$/);
 
     if (!start) {
@@ -249,7 +312,10 @@ function admonition(kind, title, body) {
 function rewriteInternalLinks(markdown, output) {
   const linkTargets = new Map([
     ['docs/api/events/user-event', 'api/user-event.md'],
+    ['docs/api/events/user-event-modern', 'api/user-event-modern.md'],
     ['docs/api/events/fire-event', 'api/fire-event.md'],
+    ['docs/api/events/fire-event-modern', 'api/fire-event-modern.md'],
+    ['docs/api/events/modern-event-system', 'api/modern-event-system.md'],
     ['docs/api/misc/async', 'api/async-utilities.md'],
     ['docs/api/misc/render-hook', 'api/render-hook.md'],
     ['docs/api/misc/config', 'api/configuration.md'],

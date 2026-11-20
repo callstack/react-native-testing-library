@@ -30,4 +30,6 @@ const Layout = () => <RspressLayout beforeNav={<AnnouncementBanner />} />;
 
 export { Layout };
 
+export { EventSystemSwitch } from './components/EventSystemSwitch';
+
 export * from '@rspress/core/theme-original';

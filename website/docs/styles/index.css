@@ -42,6 +42,51 @@
   opacity: 0.85;
 }
 
+/* Event system switch (Fire Event and User Event pages) */
+.event-system-switch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin: 1rem 0 1.5rem;
+  font-size: 0.875rem;
+}
+
+.event-system-switch__options {
+  display: inline-flex;
+  flex-shrink: 0;
+  padding: 2px;
+  border: 1px solid var(--rp-c-divider-light);
+  border-radius: 999px;
+  background-color: var(--rp-c-bg-soft);
+}
+
+.event-system-switch__option {
+  padding: 0.2rem 0.85rem;
+  border-radius: 999px;
+  color: var(--rp-c-text-2) !important;
+  font-weight: 500;
+  line-height: 1.5;
+  text-decoration: none !important;
+}
+
+a.event-system-switch__option:hover {
+  color: var(--rp-c-brand) !important;
+}
+
+.event-system-switch__option--active {
+  background-color: var(--rp-c-brand);
+  color: #ffffff !important;
+  font-weight: 600;
+}
+
+.event-system-switch__note {
+  flex: 1 1 20rem;
+  margin: 0 !important;
+  color: var(--rp-c-text-2);
+  line-height: 1.5;
+}
+
 :root {
   --rp-nav-height: 60px !important;
   --rp-sidebar-width: 320px !important;

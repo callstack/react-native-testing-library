@@ -1,5 +1,7 @@
 # Fire Event API
 
+> This page documents the **legacy** [event system](./modern-event-system.md) (default in v14). See the [modern version](./fire-event-modern.md).
+
 ## `fireEvent`
 
 > [!NOTE]
@@ -24,32 +26,27 @@ Some events are direct in React Native: they are delivered only to the host elem
 
 Events with these names bubble without a warning to other handlers, such as an `onLoad` prop of your own composite component.
 
-Unlike User Event, this API does not automatically pass event object to event handler, this is responsibility of the user to construct such object.
+Unlike User Event, `fireEvent(instance, eventType, ...data)` doesn't create an event object: it passes the `data` arguments to the handler as they are, so build the event object yourself when the handler needs one. Convenience helpers such as `fireEvent.press` and `fireEvent.scroll` are different: they create a default event object and accept one optional object to merge into it.
 
-The base `fireEvent(instance, eventType, ...data)` API can pass multiple custom arguments to the handler. Convenience helpers such as `fireEvent.press` and `fireEvent.scroll` are different: they create a default event object and accept one optional object to merge into it.
-
-This function uses async `act` internally to execute all pending React updates during event handling.
+This function uses async `act` internally to execute all pending React updates during event handling. It resolves to the handler's return value.
 
 ```jsx
+import { TextInput } from 'react-native';
 import { render, screen, fireEvent } from '@testing-library/react-native';
 
 test('fire changeText event', async () => {
-  const onEventMock = jest.fn();
-  await render(
-    // MyComponent renders TextInput which has a placeholder 'Enter details'
-    // and with `onChangeText` bound to handleChangeText
-    <MyComponent handleChangeText={onEventMock} />,
-  );
+  const onChangeText = jest.fn();
+  await render(<TextInput placeholder="Enter details" onChangeText={onChangeText} />);
 
-  await fireEvent(screen.getByPlaceholderText('change'), 'onChangeText', 'ab');
-  expect(onEventMock).toHaveBeenCalledWith('ab');
+  await fireEvent(screen.getByPlaceholderText('Enter details'), 'changeText', 'ab');
+  expect(onChangeText).toHaveBeenCalledWith('ab');
 });
 ```
 
 > [!NOTE]
 > `fireEvent` performs checks that should prevent events firing on disabled elements.
 
-An example using `fireEvent` with native events that aren't already aliased by the `fireEvent` api.
+For events without a convenience helper, pass the event type:
 
 ```jsx
 import { fireEvent, render, screen } from '@testing-library/react-native';
@@ -63,16 +60,16 @@ await render(
   </View>,
 );
 
-// you can omit the `on` prefix
+// `'onBlur'` works too, but prefer the event type without the `on` prefix.
 await fireEvent(screen.getByPlaceholderText('my placeholder'), 'blur');
 ```
 
-FireEvent exposes convenience methods for common events like: `press`, `changeText`, `scroll`, `layout`.
+`fireEvent` has convenience helpers for common events: `press`, `changeText`, `scroll` and `layout`.
 
 ### `fireEvent.press`
 
 > [!NOTE]
-> Use the User Event [`press()`](./user-event.md#press) helper instead. It simulates press interactions more realistically, including pressable support.
+> Use the User Event [`press()`](./user-event.md#press) helper instead. It simulates the whole press interaction, including `pressIn` and `pressOut`.
 
 ```tsx
 fireEvent.press: (
@@ -119,7 +116,7 @@ fireEvent.changeText: (
 ) => Promise<void>
 ```
 
-Invokes `changeText` event handler on the element or parent element in the tree.
+Invokes the `changeText` handler (`onChangeText`) of the element or the nearest parent that has one.
 
 ```jsx
 import { render, screen, fireEvent } from '@testing-library/react-native';
@@ -219,7 +216,7 @@ function UNSAFE_invokeHandler(
 ): Promise<unknown>;
 ```
 
-Calls the handler prop named `handlerName` with the given arguments, inside async `act`, and resolves to the handler's return value. Use it as an escape hatch for callbacks that no event reaches in a test, for example:
+Calls the handler prop named `handlerName` with the given arguments, inside async `act`, and resolves to the handler's return value. It works the same in both event systems. Use it as an escape hatch for callbacks that no event reaches in a test, for example:
 
 - callbacks that components call from JavaScript with custom arguments, like `onContentSizeChange(width, height)` of `ScrollView` and `FlatList`,
 - props of your own composite components, like `onInputChange(value)` of a date picker,

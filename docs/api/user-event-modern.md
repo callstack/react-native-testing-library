@@ -1,0 +1,370 @@
+# User Event interactions (modern)
+
+> This page documents the **modern** [event system](./modern-event-system.md). See the [legacy version](./user-event.md).
+
+> [!NOTE] Coming from legacy?
+> See the [migration checklist](./modern-event-system.md#migration-checklist).
+
+## Comparison with Fire Event API
+
+User Event simulates a whole user interaction, like a press or typing text. Each interaction emits the **sequence of events** a device emits, with event objects shaped like React Native's:
+
+- Native events, like `focus`, `change` or `scroll`, receive a `SyntheticEvent` and are dispatched as in React Native: bubbling events run the capture and bubble phases through the host elements around the target, and direct events reach only the target. See [Dispatch](./fire-event-modern.md#dispatch).
+- Press callbacks (`onPressIn`, `onPressOut`, `onPress`, `onLongPress`) are called on the touch responder, as React Native's Pressability calls them.
+- Callbacks that components call from JavaScript, like `onChangeText(text)`, are called on the target element only, with the arguments React Native passes.
+
+[Fire Event](./fire-event-modern.md) fires a single event. Prefer User Event for the interactions it supports, and use Fire Event for other events.
+
+All interactions return a promise that runs inside async `act`. Always `await` them.
+
+## `setup()`
+
+```ts
+userEvent.setup(options?: {
+  delay?: number;
+  advanceTimers?: (delay: number) => Promise<void> | void;
+}): UserEventInstance;
+```
+
+Creates a User Event instance, whose methods trigger the interactions below. The methods are also available directly on `userEvent`, with default options.
+
+```ts
+import { userEvent } from '@testing-library/react-native';
+
+const user = userEvent.setup();
+await user.press(element);
+```
+
+### Options
+
+- `delay`: the delay, in ms, between events of an interaction, e.g. between keystrokes. Defaults to `0`, which still moves each event to a later macrotask.
+- `advanceTimers`: a function that advances fake timers by the given delay. The default works with both real timers and Jest fake timers.
+
+## `press()`
+
+```ts
+press(instance: TestInstance): Promise<void>;
+```
+
+```tsx
+import { Pressable, Text } from 'react-native';
+import { render, screen, userEvent } from '@testing-library/react-native';
+
+test('presses the button', async () => {
+  const onPress = jest.fn();
+  await render(
+    <Pressable onPress={onPress}>
+      <Text>Submit</Text>
+    </Pressable>,
+  );
+
+  const user = userEvent.setup();
+  await user.press(screen.getByText('Submit'));
+
+  expect(onPress).toHaveBeenCalledTimes(1);
+});
+```
+
+Simulates a tap on the element. It finds the touch responder as [`fireEvent.press()`](./fire-event-modern.md#press-events) does, then calls its `onPressIn`, `onPressOut` and `onPress` callbacks in order:
+
+- The touch lands on the element, or on its nearest ancestor when `pointerEvents` blocks it. Nothing is called when `display: 'none'` hides the element.
+- The responder is the first element from there up to the root that claims the touch: an enabled `Pressable` or `Touchable*`, an enabled `Text` with a press callback, any `TextInput` (even when not editable), or an element whose own `onStartShouldSetResponder` returns `true`, like a `PanResponder`, which gets no press callbacks.
+- `Pressable` and `Touchable*` callbacks are read from Pressability's `testOnly_pressabilityConfig()`, which exists when `NODE_ENV` is `test`, as Jest sets it.
+
+The callbacks are called directly, without running Pressability's timers. The touch lasts the `delay` option of `setup()`, so `press()` doesn't need fake timers. Pressability timing props, like `delayPressIn`, `delayPressOut` and `minPressDuration`, are ignored.
+
+### Sequence of events
+
+- `pressIn`: gets the `responderGrant` event.
+- `pressOut`: gets the `responderRelease` event.
+- `press`: gets the same `responderRelease` event.
+
+Each event's `nativeEvent` is a touch at `0, 0`. `changedTouches` holds the touch, and `touches` holds it in `responderGrant` and is empty in `responderRelease`. `event.target` is the element the touch landed on, and `event.currentTarget` is the responder.
+
+## `longPress()`
+
+```ts
+longPress(instance: TestInstance, options?: { duration?: number }): Promise<void>;
+```
+
+```ts
+const user = userEvent.setup();
+await user.longPress(element);
+```
+
+Simulates a long press on the element. It finds the touch responder as [`press()`](#press) does, then calls its `onPressIn`, `onLongPress` and `onPressOut` callbacks.
+
+`longPress()` always calls `onLongPress`, however long the touch lasts. Pressability's `delayLongPress` prop is ignored. When the responder has no `onLongPress`, `onPress` is called after `onPressOut` instead, as Pressability does.
+
+### Options
+
+- `duration`: how long the touch lasts, in ms, before `onLongPress` and `onPressOut`. Defaults to the `delay` option of `setup()`. It only gives timers in your component time to run.
+
+### Sequence of events
+
+- `pressIn`: gets the `responderGrant` event.
+- `longPress`: gets the same `responderGrant` event, with `event.currentTarget` set to `null`, as Pressability calls it from a timer.
+- `pressOut`: gets the `responderRelease` event.
+- `press`: only when the responder has no `onLongPress`. Gets the same `responderRelease` event.
+
+## `type()`
+
+```ts
+type(
+  instance: TestInstance,
+  text: string,
+  options?: {
+    skipPress?: boolean;
+    skipBlur?: boolean;
+    submitEditing?: boolean;
+  }
+): Promise<void>;
+```
+
+```tsx
+import { TextInput } from 'react-native';
+import { render, screen, userEvent } from '@testing-library/react-native';
+
+test('types the name', async () => {
+  const onChangeText = jest.fn();
+  await render(<TextInput placeholder="Name" onChangeText={onChangeText} />);
+
+  const user = userEvent.setup();
+  await user.type(screen.getByPlaceholderText('Name'), 'Alice');
+
+  expect(onChangeText).toHaveBeenLastCalledWith('Alice');
+  expect(screen.getByPlaceholderText('Name')).toHaveDisplayValue('Alice');
+});
+```
+
+Simulates focusing a `TextInput`, typing `text` one character at a time, and leaving the element.
+
+- Supports only host `TextInput` elements. Throws for other elements.
+- Emits no events when the `TextInput` is not editable (`editable={false}` or `readOnly`) or `pointerEvents` blocks it.
+- Saves the typed text as the value of an uncontrolled `TextInput`, so `toHaveDisplayValue()` sees it.
+- A character that would exceed `maxLength` emits only `keyPress`.
+
+> [!NOTE]
+> This function adds text to the text already in the input (from `value`, `defaultValue` or earlier typing). To replace it, call [`clear()`](#clear) first.
+
+### Options
+
+- `skipPress`: if `true`, `pressIn` and `pressOut` are not emitted.
+- `skipBlur`: if `true`, `endEditing` and `blur` are not emitted when typing is complete.
+- `submitEditing`: if `true`, `submitEditing` is emitted after typing the text.
+
+### Sequence of events
+
+The sequence depends on the `multiline` prop and the options.
+
+Events marked _bubbling_ get a `SyntheticEvent` and also reach handlers of the ancestors of the `TextInput`. The others reach only the `TextInput`.
+
+**Entering the element**:
+
+- `pressIn` (unless `skipPress`): calls the `TextInput`'s own `onPressIn` with a touch event object.
+- `focus` (bubbling): `nativeEvent` is `{ target: 0 }`.
+- `pressOut` (unless `skipPress`): calls the `TextInput`'s own `onPressOut` with a touch event object.
+
+**Typing (for each character)**:
+
+- `keyPress` (bubbling): `nativeEvent` is `{ key }`.
+- `change` (bubbling): `nativeEvent` is `{ text, target: 0, eventCount: 0, selection }`, with the full new text.
+- `changeText`: calls `onChangeText(text)` with the full new text.
+- `selectionChange` (direct): `nativeEvent` is `{ selection: { start, end } }`, with the cursor at the end of the text.
+- `contentSizeChange` (direct, only `multiline`): `nativeEvent` is `{ contentSize: { width, height }, target: 0 }`.
+
+**Leaving the element**:
+
+- `submitEditing` (bubbling, only with `submitEditing: true`): `nativeEvent` is `{ text, target: 0 }`.
+- `endEditing` (bubbling, unless `skipBlur`): `nativeEvent` is `{ text, target: 0 }`.
+- `blur` (bubbling, unless `skipBlur`): `nativeEvent` is `{ target: 0 }`.
+
+## `clear()`
+
+```ts
+clear(instance: TestInstance): Promise<void>;
+```
+
+```ts
+const user = userEvent.setup();
+await user.clear(textInput);
+```
+
+Simulates clearing the content of a `TextInput`: focusing it, selecting all text, pressing backspace and leaving it.
+
+- Supports only host `TextInput` elements. Throws for other elements.
+- Emits no events when the `TextInput` is not editable (`editable={false}` or `readOnly`) or `pointerEvents` blocks it.
+
+### Sequence of events
+
+Bubbling events also reach handlers of the ancestors of the `TextInput`, as in [`type()`](#type-sequence).
+
+**Entering the element**:
+
+- `focus` (bubbling)
+
+**Selecting all content**:
+
+- `selectionChange` (direct): selection from `0` to the text length.
+
+**Pressing backspace**:
+
+- `keyPress` (bubbling): `nativeEvent` is `{ key: 'Backspace' }`.
+- `change` (bubbling): with empty text.
+- `changeText`: calls `onChangeText('')`.
+- `selectionChange` (direct)
+- `contentSizeChange` (direct, only `multiline`)
+
+**Leaving the element**:
+
+- `endEditing` (bubbling)
+- `blur` (bubbling)
+
+## `paste()`
+
+```ts
+paste(instance: TestInstance, text: string): Promise<void>;
+```
+
+```ts
+const user = userEvent.setup();
+await user.paste(textInput, 'Text to paste');
+```
+
+Simulates pasting `text` into a `TextInput`, replacing its content.
+
+- Supports only host `TextInput` elements. Throws for other elements.
+- Emits no events when the `TextInput` is not editable (`editable={false}` or `readOnly`) or `pointerEvents` blocks it.
+
+### Sequence of events
+
+Bubbling events also reach handlers of the ancestors of the `TextInput`, as in [`type()`](#type-sequence).
+
+**Entering the element**:
+
+- `focus` (bubbling)
+
+**Selecting all content**:
+
+- `selectionChange` (direct)
+
+**Pasting the text**:
+
+- `change` (bubbling): with the pasted text.
+- `changeText`: calls `onChangeText(text)`.
+- `selectionChange` (direct)
+- `contentSizeChange` (direct, only `multiline`)
+
+**Leaving the element**:
+
+- `endEditing` (bubbling)
+- `blur` (bubbling)
+
+## `scrollTo()`
+
+```ts
+scrollTo(
+  instance: TestInstance,
+  options: {
+    y: number;
+    momentumY?: number;
+    contentSize?: { width: number; height: number };
+    layoutMeasurement?: { width: number; height: number };
+  } | {
+    x: number;
+    momentumX?: number;
+    contentSize?: { width: number; height: number };
+    layoutMeasurement?: { width: number; height: number };
+  }
+): Promise<void>;
+```
+
+```ts
+const user = userEvent.setup();
+await user.scrollTo(scrollView, { y: 100, momentumY: 200 });
+```
+
+Simulates a user scrolling a host `ScrollView`. `FlatList` and `SectionList` are accepted, as they render a host `ScrollView`. Throws for other elements.
+
+Pass options matching the scroll direction, otherwise it throws:
+
+- Vertical `ScrollView` (default, or `horizontal={false}`): `y`, and optionally `momentumY`.
+- Horizontal `ScrollView` (`horizontal={true}`): `x`, and optionally `momentumX`.
+
+Each scroll has a drag part, the user moving the content with a finger to `y` or `x`, optionally followed by a momentum part, the content moving on after the finger lifts, to `momentumY` or `momentumX`.
+
+The scroll starts where the previous one ended, or at the position from the last [`fireEvent.scroll()`](./fire-event-modern.md#scroll), and at `{ x: 0, y: 0 }` initially.
+
+### Options
+
+- `y`: target vertical offset of the drag.
+- `x`: target horizontal offset of the drag.
+- `momentumY`: target vertical offset of the momentum scroll.
+- `momentumX`: target horizontal offset of the momentum scroll.
+- `contentSize`: `contentSize` of the scroll events. Defaults to `{ width: 0, height: 0 }`.
+- `layoutMeasurement`: `layoutMeasurement` of the scroll events. Defaults to the size from the last [`fireEvent.layout()`](./fire-event-modern.md#layout) on the `ScrollView`, or `{ width: 0, height: 0 }`.
+
+To scroll a `FlatList` or another `VirtualizedList`, pass `contentSize` and `layoutMeasurement`, so it can update the rendered items.
+
+### Sequence of events
+
+All scroll events are direct: they reach only the `ScrollView`. Each gets a `SyntheticEvent` whose `nativeEvent` has the current `contentOffset`, `contentSize`, `layoutMeasurement`, `contentInset` (all `0`), `velocity` (`{ x: 0, y: 0 }`), `responderIgnoreScroll: true` and `target: 0`.
+
+User Event emits several intermediate `scroll` events. Don't rely on their number or values, as they may change in future versions.
+
+**Drag scroll**:
+
+- `contentSizeChange`: calls the `ScrollView`'s own `onContentSizeChange(width, height)` with the `contentSize` option, or `0, 0`.
+- `scrollBeginDrag`: at the start offset.
+- `scroll`: zero or more events; none if the offset doesn't change.
+- `scrollEndDrag`: at the drag's end offset.
+
+**Momentum scroll (only with `momentumY` or `momentumX`)**:
+
+- `momentumScrollBegin`: at the drag's end offset.
+- `scroll`: zero or more events; none if the offset doesn't change.
+- `momentumScrollEnd`: at the momentum's end offset.
+
+## `pullToRefresh()`
+
+_Added in v14.1.0_
+
+```ts
+pullToRefresh(instance: TestInstance): Promise<void>;
+```
+
+```ts
+const user = userEvent.setup();
+await user.pullToRefresh(scrollView);
+```
+
+Simulates the pull-to-refresh gesture on a host `ScrollView`, calling `onRefresh()` of its `refreshControl` prop without arguments. `FlatList` and `SectionList` are accepted, as they render a host `ScrollView`. Throws for other elements.
+
+If the element has no `refreshControl` prop, or its `RefreshControl` has no `onRefresh`, the call resolves without doing anything.
+
+## `accessibilityAction()`
+
+_Added in v14.1.0_
+
+```ts
+accessibilityAction(instance: TestInstance, actionName: string): Promise<void>;
+```
+
+```ts
+const user = userEvent.setup();
+await user.accessibilityAction(slider, 'increment');
+```
+
+Simulates an assistive technology, like a screen reader, triggering the named accessibility action on the element, calling its `onAccessibilityAction` handler.
+
+`actionName` autocompletes the [standard React Native actions](https://reactnative.dev/docs/accessibility#accessibility-actions) (`activate`, `increment`, `decrement`, `longpress`, `magicTap`, `escape`, `expand`, `collapse`), but any custom action name is accepted.
+
+As with a real assistive technology, the action must be reachable. It throws when:
+
+- The element isn't a host element.
+- The action isn't declared in the element's `accessibilityActions` prop.
+- The element is disabled (`aria-disabled` or `accessibilityState={{ disabled: true }}`).
+
+### Sequence of events
+
+- `accessibilityAction` (direct): reaches only the element. `nativeEvent` is `{ actionName }`.

@@ -42,7 +42,7 @@ This option is also available as `defaultHidden` alias for compatibility with [R
 
 _Added in v14.1.0_
 
-Logs a warning when `fireEvent` or `userEvent` doesn't call any handler, so a test doesn't silently do nothing. Defaults to `false`. It works in both the legacy and the [modern](#eventsystem-option) event system.
+Logs a warning when `fireEvent` or `userEvent` doesn't call any handler, so a test doesn't silently do nothing. Defaults to `false`. It works in both the legacy and the [modern](#eventsystem-option) event system. For the events the modern event system drops, see [Device checks](./fire-event-modern.md#device-checks).
 
 A warning is logged in these cases:
 
@@ -65,16 +65,16 @@ configure({ eventDiagnostics: true });
 
 ### `eventSystem` option
 
-Event system used by [`fireEvent`](./fire-event.md), [`userEvent`](./user-event.md) and [`UNSAFE_invokeHandler`](./fire-event.md#unsafe-invoke-handler). Defaults to `'legacy'`.
+Event system used by `fireEvent` and `userEvent`. Defaults to `'legacy'`. [`UNSAFE_invokeHandler`](./fire-event.md#unsafe-invoke-handler) works the same in both.
 
-- `'legacy'`: the simplified event system RNTL has used from the beginning.
-- `'modern'` (recommended): simulates React Native's event dispatch, with direct and bubbling events and `SyntheticEvent` objects.
+- `'legacy'`: the simplified event system RNTL has used from the beginning. See [Fire Event](./fire-event.md) and [User Event](./user-event.md).
+- `'modern'` (recommended): simulates React Native's event dispatch, with direct and bubbling events and `SyntheticEvent` objects. See [Fire Event (modern)](./fire-event-modern.md) and [User Event (modern)](./user-event-modern.md).
 
 ```ts
 configure({ eventSystem: 'modern' });
 ```
 
-See [Modern Event System](/docs/api/events/modern-event-system) for the differences and how to enable it.
+See [Modern Event System](./modern-event-system.md) for the differences and how to enable it.
 
 ### `defaultDebugOptions` option
 
