@@ -9,6 +9,8 @@ import { invokeEventHandler } from '../../events/shared/invoke-event-handler';
 export class Interaction {
   readonly eventNames: string[] = [];
   readonly skippedTargets: TestInstance[] = [];
+  /** The element whose `display: none` hides the target, so no event reached it. */
+  displayNoneBlocker: TestInstance | null = null;
   hasCalledHandler = false;
   hasUpdatedNativeState = false;
   readonly wasTargetMountedAtStart: boolean;
