@@ -3,58 +3,42 @@ import { View } from 'react-native';
 
 import { fireEvent, render, screen } from '../..';
 
-// React keeps two copies of each fiber and switches between them on every commit. When React
-// skips the host element, `unstable_fiber` and `return` pointers can lead to the copy from an
-// earlier commit, whose props hold the `onPress` of an earlier render (#1961).
-
 type TriggerProps = { onPress: () => void };
 
-function MemoizedHostTrigger(_props: TriggerProps) {
+function MemoizedHost(_props: TriggerProps) {
   return React.useMemo(() => <View testID="trigger" />, []);
 }
 
-const MemoizedInner = React.memo(function MemoizedInner() {
+const MemoizedView = React.memo(function MemoizedView() {
   return <View testID="trigger" />;
 });
 
-function MemoizedChildTrigger(_props: TriggerProps) {
-  return <MemoizedInner />;
+function MemoizedChild(_props: TriggerProps) {
+  return <MemoizedView />;
 }
 
-function renderPressCounter(Trigger: React.ComponentType<TriggerProps>) {
-  const calledFromRenders: number[] = [];
-  let renderCount = 0;
-
+// https://github.com/callstack/react-native-testing-library/issues/1961
+test.each([
+  ['a memoized host element', MemoizedHost],
+  ['a memoized child', MemoizedChild],
+])('fireEvent calls onPress from the latest render through %s', async (_, Trigger) => {
+  const pressedInRenders: number[] = [];
   function App() {
-    const [, rerender] = React.useReducer((n: number) => n + 1, 0);
-    const renderId = ++renderCount;
+    const [renderCount, rerender] = React.useReducer((n: number) => n + 1, 0);
     return (
       <Trigger
         onPress={() => {
-          calledFromRenders.push(renderId);
+          pressedInRenders.push(renderCount);
           rerender();
         }}
       />
     );
   }
 
-  return { calledFromRenders, renderApp: () => render(<App />) };
-}
+  await render(<App />);
+  for (let i = 0; i < 3; i++) {
+    await fireEvent.press(screen.getByTestId('trigger'));
+  }
 
-test.each([
-  ['returns the same host element', MemoizedHostTrigger],
-  ['renders a memoized child', MemoizedChildTrigger],
-])(
-  'fireEvent calls the handler from the latest render when the composite %s',
-  async (_, Trigger) => {
-    const { calledFromRenders, renderApp } = renderPressCounter(Trigger);
-    await renderApp();
-
-    for (let i = 0; i < 4; i++) {
-      await fireEvent.press(screen.getByTestId('trigger'));
-    }
-
-    // Each press re-renders the app, so the next press gets the handler of the next render.
-    expect(calledFromRenders).toEqual([1, 2, 3, 4]);
-  },
-);
+  expect(pressedInRenders).toEqual([0, 1, 2]);
+});

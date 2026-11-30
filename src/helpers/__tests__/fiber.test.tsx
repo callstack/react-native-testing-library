@@ -1,0 +1,106 @@
+import * as React from 'react';
+import { Text, View } from 'react-native';
+import type { Fiber } from 'test-renderer';
+
+import { act, render, screen } from '../..';
+import { getCurrentFiber } from '../fiber';
+
+function getFiber(testID: string): Fiber {
+  const fiber = screen.getByTestId(testID).unstable_fiber;
+  if (fiber === null) {
+    throw new Error(`No fiber for ${testID}`);
+  }
+  return fiber;
+}
+
+function getHostRoot(): Fiber {
+  let fiber = getFiber('anchor');
+  while (fiber.return !== null) {
+    fiber = fiber.return;
+  }
+  return fiber;
+}
+
+// React's own record of the committed tree: every fiber reachable from the root's `current`.
+function getCommittedFibers(): Fiber[] {
+  const fibers: Fiber[] = [];
+  const visit = (fiber: Fiber | null) => {
+    for (; fiber !== null; fiber = fiber.sibling) {
+      fibers.push(fiber);
+      visit(fiber.child);
+    }
+  };
+  visit((getHostRoot().stateNode as { current: Fiber }).current);
+  return fibers;
+}
+
+// Labels instead of fibers, so a failure doesn't make Jest print the cyclic fiber graph.
+function getMisresolvedFibers(): string[] {
+  return getCommittedFibers()
+    .filter(
+      (fiber) =>
+        getCurrentFiber(fiber) !== fiber ||
+        (fiber.alternate !== null && getCurrentFiber(fiber.alternate) !== fiber),
+    )
+    .map((fiber) => `${fiber.tag}:${fiber.type?.displayName ?? fiber.type?.name ?? fiber.type}`);
+}
+
+const Memoized = React.memo(function Memoized({ value }: { value: number }) {
+  return (
+    <View>
+      <Text>{value}</Text>
+    </View>
+  );
+});
+
+function UseMemoHost(_props: { value: number }) {
+  return React.useMemo(() => <View />, []);
+}
+
+const never = new Promise<never>(() => {});
+function Suspending(): React.ReactNode {
+  return React.use(never);
+}
+
+let setStep: (step: number) => void = () => {};
+
+// Each step re-renders, skips (memo, useMemo), reorders, mounts, unmounts or suspends some fibers.
+function App() {
+  const [step, set] = React.useState(0);
+  setStep = set;
+  const keys = step % 2 === 0 ? ['a', 'b', 'c'] : ['c', 'a', 'b'];
+  return (
+    <View testID="anchor">
+      <Text>{step}</Text>
+      <Memoized value={Math.floor(step / 2)} />
+      <UseMemoHost value={step} />
+      {keys.map((key) => (
+        <View key={key} />
+      ))}
+      {step % 3 === 1 ? <Text>toggled</Text> : null}
+      <React.Suspense fallback={<Text>fallback</Text>}>
+        <View testID="primary" />
+        {step % 4 === 2 ? <Suspending /> : null}
+      </React.Suspense>
+    </View>
+  );
+}
+
+test('resolves both copies of every committed fiber to the committed one', async () => {
+  await render(<App />);
+  expect(getMisresolvedFibers()).toEqual([]);
+
+  for (let step = 1; step <= 8; step++) {
+    await act(() => setStep(step));
+    expect(getMisresolvedFibers()).toEqual([]);
+  }
+});
+
+test('returns an unmounted fiber as is', async () => {
+  await render(<App />);
+  await act(() => setStep(1));
+  const fiber = getFiber('primary');
+
+  await screen.unmount();
+  expect(getCurrentFiber(fiber)).toBe(fiber);
+});
