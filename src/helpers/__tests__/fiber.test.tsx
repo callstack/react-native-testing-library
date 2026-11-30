@@ -62,12 +62,12 @@ function Suspending(): React.ReactNode {
   return React.use(never);
 }
 
-let setStep: (step: number) => void = () => {};
+type SetStep = (step: number) => void;
 
 // Each step re-renders, skips (memo, useMemo), reorders, mounts, unmounts or suspends some fibers.
-function App() {
-  const [step, set] = React.useState(0);
-  setStep = set;
+function App({ setStepRef }: { setStepRef: React.RefObject<SetStep | null> }) {
+  const [step, setStep] = React.useState(0);
+  setStepRef.current = setStep;
   const keys = step % 2 === 0 ? ['a', 'b', 'c'] : ['c', 'a', 'b'];
   return (
     <View testID="anchor">
@@ -87,18 +87,20 @@ function App() {
 }
 
 test('resolves both copies of every committed fiber to the committed one', async () => {
-  await render(<App />);
+  const setStepRef = React.createRef<SetStep>();
+  await render(<App setStepRef={setStepRef} />);
   expect(getMisresolvedFibers()).toEqual([]);
 
   for (let step = 1; step <= 8; step++) {
-    await act(() => setStep(step));
+    await act(() => setStepRef.current?.(step));
     expect(getMisresolvedFibers()).toEqual([]);
   }
 });
 
 test('returns an unmounted fiber as is', async () => {
-  await render(<App />);
-  await act(() => setStep(1));
+  const setStepRef = React.createRef<SetStep>();
+  await render(<App setStepRef={setStepRef} />);
+  await act(() => setStepRef.current?.(1));
   const fiber = getFiber('primary');
 
   await screen.unmount();
