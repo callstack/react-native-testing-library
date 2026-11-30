@@ -39,6 +39,12 @@ Limitations:
 
 It's worth noting that the React Testing Library (web one) works a bit differently. While RTL also runs in Jest, it has access to a simulated browser DOM environment from the `jsdom` package, which allows it to use a regular React DOM renderer. Unfortunately, there is no similar React Native runtime environment package. This is probably because while the browser environment is well-defined and highly standardized, the React Native environment constantly evolves in sync with the evolution of underlying OS-es. Maintaining such an environment would require duplicating countless React Native behaviors and keeping them in sync as React Native develops.
 
+## React Native mocks
+
+RNTL supports running with the official React Native mocks set up by the `react-native` Jest preset. These mock native modules and also replace the JavaScript of core components like `View`, `Text`, `TextInput` and `Image` with simplified versions.
+
+Running without these mocks, i.e. with the real JavaScript of React Native components, may work but is not supported. This includes [`vitest-native`](https://vitest-native.danfry.dev/guide/engines) with `engine: 'native'`.
+
 ## Element tree
 
 Calling the `render()` function creates an element tree. This is done internally by invoking the `createRoot()` function from Test Renderer. The output tree represents your React Native component tree, containing only host elements. Each node of that tree corresponds to a host component that would have a counterpart in the native view hierarchy.

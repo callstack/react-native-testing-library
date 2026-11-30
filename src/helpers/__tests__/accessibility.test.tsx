@@ -1,5 +1,14 @@
 import React from 'react';
-import { Image, Pressable, Switch, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import {
+  Image,
+  Platform,
+  Pressable,
+  Switch,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 
 import { isHiddenFromAccessibility, isInaccessible, render, screen } from '../..';
 import {
@@ -356,6 +365,13 @@ describe('isAccessibilityElement', () => {
     expect(isAccessibilityElement(screen.getByTestId('default'))).toBeTruthy();
     expect(isAccessibilityElement(screen.getByTestId('true'))).toBeTruthy();
     expect(isAccessibilityElement(screen.getByTestId('false'))).toBeFalsy();
+  });
+
+  test('Android: matches Text component regardless of accessible prop', async () => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    await render(<Text testID="false" accessible={false} />);
+    expect(isAccessibilityElement(screen.getByTestId('false'))).toBeTruthy();
+    jest.restoreAllMocks();
   });
 
   test('matches Switch component properly', async () => {
