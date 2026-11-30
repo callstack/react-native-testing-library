@@ -159,8 +159,7 @@ function findEventHandlerFromFiber(fiber: Fiber | null, eventType: string): Even
     return null;
   }
 
-  // `unstable_fiber` and `return` can lead to the copy of a fiber from an earlier commit, whose
-  // props hold the handlers of an earlier render.
+  // Like react-test-renderer's `ReactTestInstance._currentFiber()`.
   const currentFiber = getCurrentFiber(fiber);
 
   // Container fibers have memoizedProps set to null
