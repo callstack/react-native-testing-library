@@ -14,7 +14,7 @@ The React Native Testing Library (RNTL) is a comprehensive solution for testing 
 
 > The more your tests resemble how your software is used, the more confidence they can give you.
 
-This project is inspired by [React Testing Library](https://github.com/testing-library/react-testing-library). It is tested to work with Jest, but it should work with other test runners as well.
+This project is inspired by [React Testing Library](https://github.com/testing-library/react-testing-library). It is tested to work with Jest, but it should work with other test runners as well. RNTL officially supports running with the React Native Jest preset (`react-native` preset). Other presets or environments, like [Jest Expo](https://docs.expo.dev/develop/unit-testing/) or [Vitest Native](https://vitest-native.danfry.dev/), might work but are not officially supported.
 
 ## Example
 
@@ -4128,6 +4128,12 @@ Limitations:
 - Runtime behaviors are simulated, sometimes imperfectly
 
 It's worth noting that the React Testing Library (web one) works a bit differently. While RTL also runs in Jest, it has access to a simulated browser DOM environment from the `jsdom` package, which allows it to use a regular React DOM renderer. Unfortunately, there is no similar React Native runtime environment package. This is probably because while the browser environment is well-defined and highly standardized, the React Native environment constantly evolves in sync with the evolution of underlying OS-es. Maintaining such an environment would require duplicating countless React Native behaviors and keeping them in sync as React Native develops.
+
+## React Native mocks
+
+RNTL supports running with the official React Native mocks set up by the `react-native` Jest preset. These mock native modules and also replace the JavaScript of core components like `View`, `Text`, `TextInput` and `Image` with simplified versions.
+
+Running without these mocks, i.e. with the real JavaScript of React Native components, may work but is not supported. This includes [`vitest-native`](https://vitest-native.danfry.dev/guide/engines) with `engine: 'native'`.
 
 ## Element tree
 
