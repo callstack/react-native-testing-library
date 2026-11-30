@@ -27,7 +27,8 @@ export function getCurrentFiber(fiber: Fiber): Fiber {
     }
 
     const parentB = parentA.alternate;
-    // istanbul ignore if -- React only creates such a parent for legacy-mode Suspense.
+    // React only creates such a parent for legacy-mode Suspense.
+    // istanbul ignore if
     if (parentB === null) {
       const nextParent = parentA.return;
       if (nextParent === null) {
@@ -49,7 +50,8 @@ export function getCurrentFiber(fiber: Fiber): Fiber {
       a = parentA;
       b = parentB;
     } else {
-      // istanbul ignore next -- React throws here: "Child was not found in either parent set".
+      // React throws here: "Child was not found in either parent set".
+      /* istanbul ignore next */
       if (!isChildOf(parentA, b) && !isChildOf(parentB, a)) {
         return fiber;
       }
@@ -58,7 +60,8 @@ export function getCurrentFiber(fiber: Fiber): Fiber {
     }
   }
 
-  // istanbul ignore if -- React clears `return` and `alternate` on deleted fibers.
+  // React clears `return` and `alternate` on deleted fibers.
+  // istanbul ignore if
   if (a.tag !== HOST_ROOT_TAG) {
     return fiber;
   }
