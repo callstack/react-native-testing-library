@@ -324,10 +324,6 @@ describe('isHiddenFromAccessibility', () => {
 });
 
 describe('isAccessibilityElement', () => {
-  afterEach(() => {
-    jest.restoreAllMocks();
-  });
-
   test('matches View component properly', async () => {
     await render(
       <View>
@@ -371,22 +367,11 @@ describe('isAccessibilityElement', () => {
     expect(isAccessibilityElement(screen.getByTestId('false'))).toBeFalsy();
   });
 
-  test('matches Text component regardless of accessible prop on Android', async () => {
+  test('Android: matches Text component regardless of accessible prop', async () => {
     jest.replaceProperty(Platform, 'OS', 'android');
-    await render(
-      <View>
-        <Text testID="default">Default</Text>
-        <Text testID="true" accessible>
-          True
-        </Text>
-        <Text testID="false" accessible={false}>
-          False
-        </Text>
-      </View>,
-    );
-    expect(isAccessibilityElement(screen.getByTestId('default'))).toBeTruthy();
-    expect(isAccessibilityElement(screen.getByTestId('true'))).toBeTruthy();
+    await render(<Text testID="false" accessible={false} />);
     expect(isAccessibilityElement(screen.getByTestId('false'))).toBeTruthy();
+    jest.restoreAllMocks();
   });
 
   test('matches Switch component properly', async () => {

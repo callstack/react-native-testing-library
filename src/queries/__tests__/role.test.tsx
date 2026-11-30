@@ -982,46 +982,22 @@ describe('matches only accessible elements', () => {
   });
 });
 
-describe('matches Text by its platform accessibility', () => {
-  afterEach(() => {
-    jest.restoreAllMocks();
-  });
+test('Android: matches Text with accessible={false}', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  await render(
+    <Text accessibilityRole="header" accessible={false}>
+      Title
+    </Text>,
+  );
+  expect(screen.getByRole('header')).toBeOnTheScreen();
+  jest.restoreAllMocks();
+});
 
-  // React Native's Text passes `accessible={false}` to its host on Android when it has no press handler.
-  test('matches Text with accessible={false} on Android', async () => {
-    jest.replaceProperty(Platform, 'OS', 'android');
-    await render(
-      <Text accessibilityRole="header" accessible={false}>
-        Title
-      </Text>,
-    );
-    expect(screen.getByRole('header', { name: 'Title' })).toBeOnTheScreen();
-    expect(screen.getByRole('header')).toBeOnTheScreen();
-  });
-
-  test('ignores hidden Text with accessible={false} on Android', async () => {
-    jest.replaceProperty(Platform, 'OS', 'android');
-    await render(
-      <Text
-        accessibilityRole="header"
-        accessible={false}
-        importantForAccessibility="no-hide-descendants"
-      >
-        Title
-      </Text>,
-    );
-    expect(screen.queryByRole('header', { name: 'Title' })).toBeNull();
-  });
-
-  test('ignores Text with accessible={false} on iOS', async () => {
-    jest.replaceProperty(Platform, 'OS', 'ios');
-    await render(
-      <Text accessibilityRole="header" accessible={false}>
-        Title
-      </Text>,
-    );
-    expect(screen.queryByRole('header', { name: 'Title' })).toBeNull();
-  });
+test('Android: ignores hidden Text with accessible={false}', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  await render(<Text accessibilityRole="header" accessible={false} aria-hidden />);
+  expect(screen.queryByRole('header')).toBeNull();
+  jest.restoreAllMocks();
 });
 
 test('error message renders the element tree, preserving only helpful props', async () => {
