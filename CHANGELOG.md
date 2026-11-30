@@ -27,8 +27,8 @@ with v14.
   the `onTouchStart` of its ancestors. Responder-driven events like `press` still respect the
   responder.
 - `fireEvent` calls the handler of a composite component from the latest render. Before, when
-  React skipped the host element on a re-render, for example because it was memoized, every other
-  event called the handler from an earlier render.
+  React skipped the host element on a re-render, for example because it was memoized, an event
+  could call the handler from an earlier render.
 - Matcher type declarations no longer depend on the global `jest` namespace, fixing `TS2694` in
   TypeScript projects without `@types/jest` (e.g. when using `@jest/globals` or Vitest with
   `skipLibCheck: false`).
