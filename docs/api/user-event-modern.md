@@ -1,6 +1,6 @@
 # User Event interactions (modern)
 
-> This page documents the **modern** [event system](./modern-event-system.md). See the [legacy version](./user-event.md).
+> **Recommended**, but not yet the default. [Enable it](./modern-event-system.md#enable) in your Jest setup. See the [legacy version](./user-event.md).
 
 > [!NOTE] Coming from legacy?
 > See the [migration checklist](./modern-event-system.md#migration-checklist).

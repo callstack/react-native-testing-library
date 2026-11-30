@@ -240,15 +240,16 @@ function normalizeEventSystemSwitch(markdown) {
     /<EventSystemSwitch\s+api="([\w-]+)"\s+current="(legacy|modern)"\s*\/>/g,
     (match, api, current) => {
       const overview = '/docs/api/events/modern-event-system';
+      const enable = `${overview}#enable`;
       if (current === 'modern') {
         return (
-          `> This page documents the **modern** [event system](${overview}). ` +
+          `> **Recommended**, but not yet the default. [Enable it](${enable}) in your Jest setup. ` +
           `See the [legacy version](/docs/api/events/${api}).`
         );
       }
 
       return (
-        `> This page documents the **legacy** [event system](${overview}) (default in v14). ` +
+        `> **Default** in v14. The modern event system is recommended. [How to switch](${enable}). ` +
         `See the [modern version](/docs/api/events/${api}-modern).`
       );
     },

@@ -1,6 +1,6 @@
 # Fire Event API
 
-> This page documents the **legacy** [event system](./modern-event-system.md) (default in v14). See the [modern version](./fire-event-modern.md).
+> **Default** in v14. The modern event system is recommended. [How to switch](./modern-event-system.md#enable). See the [modern version](./fire-event-modern.md).
 
 ## `fireEvent`
 

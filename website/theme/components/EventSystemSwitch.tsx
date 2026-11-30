@@ -30,28 +30,32 @@ export function EventSystemSwitch({ api, current }: EventSystemSwitchProps) {
   // The markdown build links to the `.md` version of each page, as rspress does for content links.
   const link = (href: string, children: ReactNode) =>
     isMarkdown ? (
-      <a href={withBase(`${href}.md`)}>{children}</a>
+      <a href={withBase(href.replace(/(#.*)?$/, '.md$1'))}>{children}</a>
     ) : (
       <Link href={href}>{children}</Link>
     );
 
+  const enableHref = `${folder}${OVERVIEW_SLUG}#enable`;
   const note =
     current === 'modern' ? (
       <>
-        This page documents the <strong>modern</strong>{' '}
-        {link(`${folder}${OVERVIEW_SLUG}`, 'event system')}. See the{' '}
-        {link(pageHref(counterpart), 'legacy version')}.
+        <strong>Recommended</strong>, but not yet the default. {link(enableHref, 'Enable it')} in
+        your Jest setup.
       </>
     ) : (
       <>
-        This page documents the <strong>legacy</strong>{' '}
-        {link(`${folder}${OVERVIEW_SLUG}`, 'event system')} (default in v14). See the{' '}
-        {link(pageHref(counterpart), 'modern version')}.
+        <strong>Default</strong> in v14. The modern event system is recommended.{' '}
+        {link(enableHref, 'How to switch')}.
       </>
     );
 
+  // Markdown has no switch, so it also links to the counterpart page.
   if (isMarkdown) {
-    return <blockquote>{note}</blockquote>;
+    return (
+      <blockquote>
+        {note} See the {link(pageHref(counterpart), `${counterpart} version`)}.
+      </blockquote>
+    );
   }
 
   return (

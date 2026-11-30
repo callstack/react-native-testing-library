@@ -1,6 +1,6 @@
 # Fire Event API (modern)
 
-> This page documents the **modern** [event system](./modern-event-system.md). See the [legacy version](./fire-event.md).
+> **Recommended**, but not yet the default. [Enable it](./modern-event-system.md#enable) in your Jest setup. See the [legacy version](./fire-event.md).
 
 > [!NOTE] Coming from legacy?
 > See the [migration checklist](./modern-event-system.md#migration-checklist).
@@ -246,7 +246,7 @@ test('fires pressIn', async () => {
 
 ### TypeScript
 
-Import `@testing-library/react-native/modern-types` in your Jest setup file to type-check `fireEvent` arguments for the modern event system. It rejects unknown event types without `dispatch`, more than one event argument, and keys other than `nativeEvent`, `timeStamp` and `dispatch`. See [How to enable the modern event system](./modern-event-system.md#how-to-enable-the-modern-event-system) for the setup.
+Import `@testing-library/react-native/modern-types` in your Jest setup file to type-check `fireEvent` arguments for the modern event system. It rejects unknown event types without `dispatch`, more than one event argument, and keys other than `nativeEvent`, `timeStamp` and `dispatch`. See [How to enable the modern event system](./modern-event-system.md#enable) for the setup.
 
 ## Convenience helpers
 
