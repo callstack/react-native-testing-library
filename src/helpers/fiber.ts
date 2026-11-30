@@ -1,5 +1,7 @@
 import type { Fiber } from 'test-renderer';
 
+// React's `HostRoot` work tag. Not exported by any package, so mirrored from:
+// https://github.com/facebook/react/blob/main/packages/react-reconciler/src/ReactWorkTags.js
 const HOST_ROOT_TAG = 3;
 
 /**
