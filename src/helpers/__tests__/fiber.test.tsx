@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 import type { Fiber } from 'test-renderer';
 
 import { act, render, screen } from '../..';
-import { getCurrentFiber } from '../fiber';
+import { getCurrentFiber, getRootCurrentFiber } from '../fiber';
 
 // Labels instead of fibers, so a failure doesn't make Jest print the cyclic fiber graph.
 function getMisresolvedFibers(): string[] {
@@ -25,7 +25,7 @@ function getCommittedFibers(): Fiber[] {
       visit(fiber.child);
     }
   };
-  visit((getHostRoot().stateNode as { current: Fiber }).current);
+  visit(getRootCurrentFiber(getHostRoot()));
   return fibers;
 }
 

@@ -63,7 +63,15 @@ export function getCurrentFiber(fiber: Fiber): Fiber {
     return fiber;
   }
 
-  return (a.stateNode as { current: Fiber }).current === a ? fiber : alternate;
+  return getRootCurrentFiber(a) === a ? fiber : alternate;
+}
+
+/**
+ * Returns the committed `HostRoot` fiber of the tree that `hostRoot` belongs to.
+ */
+export function getRootCurrentFiber(hostRoot: Fiber): Fiber {
+  // A `HostRoot` fiber's `stateNode` is React's `FiberRoot`, whose `current` is the committed root.
+  return (hostRoot.stateNode as { current: Fiber }).current;
 }
 
 function isChildOf(parent: Fiber, fiber: Fiber): boolean {
