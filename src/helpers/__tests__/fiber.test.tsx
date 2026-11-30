@@ -5,20 +5,15 @@ import type { Fiber } from 'test-renderer';
 import { act, render, screen } from '../..';
 import { getCurrentFiber } from '../fiber';
 
-function getFiber(testID: string): Fiber {
-  const fiber = screen.getByTestId(testID).unstable_fiber;
-  if (fiber === null) {
-    throw new Error(`No fiber for ${testID}`);
-  }
-  return fiber;
-}
-
-function getHostRoot(): Fiber {
-  let fiber = getFiber('anchor');
-  while (fiber.return !== null) {
-    fiber = fiber.return;
-  }
-  return fiber;
+// Labels instead of fibers, so a failure doesn't make Jest print the cyclic fiber graph.
+function getMisresolvedFibers(): string[] {
+  return getCommittedFibers()
+    .filter(
+      (fiber) =>
+        getCurrentFiber(fiber) !== fiber ||
+        (fiber.alternate !== null && getCurrentFiber(fiber.alternate) !== fiber),
+    )
+    .map((fiber) => `${fiber.tag}:${fiber.type?.displayName ?? fiber.type?.name ?? fiber.type}`);
 }
 
 // React's own record of the committed tree: every fiber reachable from the root's `current`.
@@ -34,15 +29,20 @@ function getCommittedFibers(): Fiber[] {
   return fibers;
 }
 
-// Labels instead of fibers, so a failure doesn't make Jest print the cyclic fiber graph.
-function getMisresolvedFibers(): string[] {
-  return getCommittedFibers()
-    .filter(
-      (fiber) =>
-        getCurrentFiber(fiber) !== fiber ||
-        (fiber.alternate !== null && getCurrentFiber(fiber.alternate) !== fiber),
-    )
-    .map((fiber) => `${fiber.tag}:${fiber.type?.displayName ?? fiber.type?.name ?? fiber.type}`);
+function getHostRoot(): Fiber {
+  let fiber = getFiber('anchor');
+  while (fiber.return !== null) {
+    fiber = fiber.return;
+  }
+  return fiber;
+}
+
+function getFiber(testID: string): Fiber {
+  const fiber = screen.getByTestId(testID).unstable_fiber;
+  if (fiber === null) {
+    throw new Error(`No fiber for ${testID}`);
+  }
+  return fiber;
 }
 
 const Memoized = React.memo(function Memoized({ value }: { value: number }) {
