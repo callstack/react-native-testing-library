@@ -2,6 +2,7 @@ import * as React from 'react';
 import {
   Button as RNButton,
   Image,
+  Platform,
   Pressable,
   Switch,
   Text,
@@ -979,6 +980,24 @@ describe('matches only accessible elements', () => {
     );
     expect(screen.queryByRole('menu', { name: 'Action' })).toBeFalsy();
   });
+});
+
+test('Android: matches Text with accessible={false}', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  await render(
+    <Text accessibilityRole="header" accessible={false}>
+      Title
+    </Text>,
+  );
+  expect(screen.getByRole('header')).toBeOnTheScreen();
+  jest.restoreAllMocks();
+});
+
+test('Android: ignores hidden Text with accessible={false}', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  await render(<Text accessibilityRole="header" accessible={false} aria-hidden />);
+  expect(screen.queryByRole('header')).toBeNull();
+  jest.restoreAllMocks();
 });
 
 test('error message renders the element tree, preserving only helpful props', async () => {

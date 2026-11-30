@@ -1,5 +1,5 @@
 import type { AccessibilityRole, AccessibilityState, AccessibilityValue, Role } from 'react-native';
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 import type { TestInstance } from 'test-renderer';
 
 import { getContainerInstance, getInstanceSiblings, isTestInstance } from './component-tree';
@@ -91,6 +91,11 @@ export function isAccessibilityElement(instance: TestInstance | null): boolean {
 
   // https://github.com/facebook/react-native/blob/8dabed60f456e76a9e53273b601446f34de41fb5/packages/react-native/Libraries/Image/Image.ios.js#L172
   if (isHostImage(instance) && instance.props.alt !== undefined) {
+    return true;
+  }
+
+  // Unmocked RN `Text` sets `accessible={false}` on Android. See: https://github.com/callstack/react-native-testing-library/issues/1963
+  if (Platform.OS === 'android' && isHostText(instance)) {
     return true;
   }
 

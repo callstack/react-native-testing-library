@@ -22,7 +22,7 @@ The React Native Testing Library (RNTL) tests React Native components. It simula
 
 > The more your tests resemble the way your software is used, the more confidence they can give you.
 
-This project is inspired by [React Testing Library](https://github.com/testing-library/react-testing-library). Tested to work with Jest, but it should work with other test runners as well.
+This project is inspired by [React Testing Library](https://github.com/testing-library/react-testing-library). Tested to work with Jest, but it should work with other test runners as well. RNTL officially supports running with the React Native Jest preset (`react-native` preset). Other presets or environments, like [Jest Expo](https://docs.expo.dev/develop/unit-testing/) or [Vitest Native](https://vitest-native.danfry.dev/), might work but are not officially supported.
 
 ## Installation
 
