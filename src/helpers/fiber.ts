@@ -36,8 +36,8 @@ export function getCurrentFiber(fiber: Fiber): Fiber {
     }
 
     if (parentA.child === parentB.child) {
-      const found = findInChildren(parentA, a, b);
-      return found === b && found !== a ? alternate : fiber;
+      // `a` and `b` are distinct copies, so at most one is in the child list (or `a === b`).
+      return isChildOf(parentA, b) && !isChildOf(parentA, a) ? alternate : fiber;
     }
 
     if (a.return !== b.return) {
@@ -62,17 +62,6 @@ export function getCurrentFiber(fiber: Fiber): Fiber {
   }
 
   return (a.stateNode as { current: Fiber }).current === a ? fiber : alternate;
-}
-
-function findInChildren(parent: Fiber, a: Fiber, b: Fiber): Fiber | null {
-  for (let child = parent.child; child !== null; child = child.sibling) {
-    if (child === a || child === b) {
-      return child;
-    }
-  }
-
-  // istanbul ignore next -- React throws here: the child is in neither copy.
-  return null;
 }
 
 function isChildOf(parent: Fiber, fiber: Fiber): boolean {
