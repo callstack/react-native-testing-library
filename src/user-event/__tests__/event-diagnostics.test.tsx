@@ -124,6 +124,55 @@ test('warns when triggering an accessibility action without a handler', async ()
   `);
 });
 
+test('warns when interacting with an unmounted element', async () => {
+  await render(
+    <View>
+      <Pressable testID="button" onPress={jest.fn()} />
+      <TextInput testID="input" />
+    </View>,
+  );
+  const button = screen.getByTestId('button');
+  const input = screen.getByTestId('input');
+  await screen.rerender(<View />);
+  const user = userEvent.setup();
+
+  await user.press(button);
+  await user.type(input, 'Hello');
+
+  expect(warnSpy).toHaveBeenCalledTimes(2);
+  expect(warnSpy.mock.calls[0][0]).toMatchInlineSnapshot(`
+    "press() interaction did not call any event handlers. The element is unmounted. Query the element again after the update that removed it.
+    If this is intentional, you can disable this warning via \`configure({ eventDiagnostics: false })\`.
+
+      <View
+        accessible={true}
+        testID="button"
+      />"
+  `);
+  expect(warnSpy.mock.calls[1][0]).toMatchInlineSnapshot(`
+    "type() interaction did not call any event handlers. The element is unmounted. Query the element again after the update that removed it.
+    If this is intentional, you can disable this warning via \`configure({ eventDiagnostics: false })\`.
+
+      <TextInput
+        testID="input"
+      />"
+  `);
+});
+
+test('does not warn when a handler unmounts the element', async () => {
+  function Button() {
+    const [isShown, setIsShown] = React.useState(true);
+    return isShown ? <Pressable testID="button" onPress={() => setIsShown(false)} /> : null;
+  }
+  await render(<Button />);
+  const user = userEvent.setup();
+
+  await user.press(screen.getByTestId('button'));
+
+  expect(screen.queryByTestId('button')).not.toBeOnTheScreen();
+  expect(warnSpy).not.toHaveBeenCalled();
+});
+
 test('does not warn when at least one event calls a handler', async () => {
   // `press` dispatches `pressIn`, `pressOut` and `press`, and only `pressIn` has a handler.
   const onPressIn = jest.fn();

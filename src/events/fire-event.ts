@@ -11,7 +11,7 @@ import { nativeState } from './native-state';
 import { findEventHandler } from './propagation';
 import type { EventProps, EventType, LayoutRectangle } from './types';
 import { updateNativeStateFromEvent } from './update-native-state';
-import { warnAboutUnhandledEvent } from './warnings';
+import { warnAboutUnhandledEvent, warnAboutUnmountedElement } from './warnings';
 
 async function fireEvent(instance: TestInstance, eventType: EventType, ...data: unknown[]) {
   return await fireEventInternal(instance, { type: eventType, data, bubbles: true });
@@ -53,6 +53,7 @@ type FireEventOptions = {
 async function fireEventInternal(instance: TestInstance, options: FireEventOptions) {
   const { type, data, bubbles } = options;
   if (!isInstanceMounted(instance)) {
+    warnAboutUnmountedElement(instance, type);
     return;
   }
 

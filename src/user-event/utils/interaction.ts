@@ -1,6 +1,7 @@
 import type { TestInstance } from 'test-renderer';
 
 import { dispatchEvent } from '../../events';
+import { isInstanceMounted } from '../../helpers/component-tree';
 
 /**
  * Tracks what a single `userEvent` interaction did, so `warnAboutUnhandledInteraction`
@@ -12,6 +13,8 @@ export class Interaction {
   readonly skippedTargets: TestInstance[] = [];
   hasCalledHandler = false;
   hasUpdatedNativeState = false;
+  /** Whether the target was mounted when the interaction started. Handlers may unmount it. */
+  readonly isTargetMounted: boolean;
 
   /**
    * @param name Name of the `userEvent` method, e.g. `press`.
@@ -21,7 +24,9 @@ export class Interaction {
   constructor(
     readonly name: string,
     public target: TestInstance,
-  ) {}
+  ) {
+    this.isTargetMounted = isInstanceMounted(target);
+  }
 
   async dispatchEvent(eventName: string, ...event: unknown[]) {
     const hasCalledHandler = await dispatchEvent(this.target, eventName, ...event);

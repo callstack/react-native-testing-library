@@ -1069,6 +1069,31 @@ test('fireEvent does nothing when element is unmounted', async () => {
   expect(onPress).not.toHaveBeenCalled();
 });
 
+test('fireEvent warns about an unmounted element with eventDiagnostics', async () => {
+  configure({ eventDiagnostics: true });
+  const warnSpy = jest.spyOn(logger, 'warn').mockImplementation(() => {});
+  await render(
+    <View>
+      <View testID="view" />
+    </View>,
+  );
+  const element = screen.getByTestId('view');
+
+  await screen.rerender(<View />);
+  await fireEvent.press(element);
+
+  expect(warnSpy).toHaveBeenCalledTimes(1);
+  expect(warnSpy.mock.calls[0][0]).toMatchInlineSnapshot(`
+    "Cannot fire the "press" event on an unmounted element. Query the element again after the update that removed it.
+    If this is intentional, you can disable this warning via \`configure({ eventDiagnostics: false })\`.
+
+      <View
+        testID="view"
+      />"
+  `);
+  warnSpy.mockRestore();
+});
+
 test('fireEvent does not throw when called with non-existent event name', async () => {
   await render(<Pressable testID="btn" />);
   const element = screen.getByTestId('btn');
