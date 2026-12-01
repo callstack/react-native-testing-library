@@ -14,7 +14,7 @@ If User Event supports a given interaction, prefer it over the Fire Event counte
 userEvent.setup(options?: {
   delay?: number;
   advanceTimers?: (delay: number) => Promise<void> | void;
-})
+}): UserEventInstance
 ```
 
 Example
