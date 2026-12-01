@@ -287,9 +287,7 @@ declare global {
   }
 }
 
-// Explicit `@jest/globals` `expect` matchers. Augment `expect`, which declares `Matchers`, not
-// `@jest/expect`, which only re-exports it: an augmentation through the re-export is dropped when
-// another declaration also augments `expect`.
+// Explicit `@jest/globals` `expect`. Augment `expect`, not `@jest/expect`, which only re-exports `Matchers`.
 declare module 'expect' {
   // eslint-disable-next-line @typescript-eslint/no-empty-object-type, @typescript-eslint/no-unused-vars
   interface Matchers<R extends void | Promise<void>, T = unknown> extends JestNativeMatchers<R> {}
