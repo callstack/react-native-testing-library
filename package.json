@@ -48,11 +48,11 @@
   },
   "files": [
     "dist/",
-    "matchers.js",
-    "matchers.d.ts",
-    "pure.js",
-    "pure.d.ts",
-    "dont-cleanup-after-each.js",
+    "/matchers.js",
+    "/matchers.d.ts",
+    "/pure.js",
+    "/pure.d.ts",
+    "/dont-cleanup-after-each.js",
     "docs/"
   ],
   "dependencies": {
