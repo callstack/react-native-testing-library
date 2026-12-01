@@ -32,6 +32,8 @@ with v14.
 - Matcher type declarations no longer depend on the global `jest` namespace, fixing `TS2694` in
   TypeScript projects without `@types/jest` (e.g. when using `@jest/globals` or Vitest with
   `skipLibCheck: false`).
+- Matchers on `expect` from `@jest/globals` no longer fail type-checking with `TS2339` when
+  another library also adds matchers to `expect` (e.g. `expo-router/testing-library`).
 
 ## 14.1.0
 
