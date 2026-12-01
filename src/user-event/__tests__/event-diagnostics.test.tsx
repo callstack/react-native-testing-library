@@ -1,9 +1,10 @@
 import * as React from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { PanResponder, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 
 import { render, screen, userEvent } from '../..';
 import { configure } from '../../config';
 import { logger } from '../../helpers/logger';
+import { isModernEventSystem } from '../../test-utils/event-system';
 
 let warnSpy: jest.SpyInstance;
 
@@ -67,15 +68,20 @@ test('warns when no element handles the press', async () => {
   `);
 });
 
-test('warns when none of the dispatched events has a handler', async () => {
-  // `longPress` dispatches `pressIn`, `longPress` and `pressOut`, but not `press`.
+test('calls onPress on long press without onLongPress (legacy: warns that none of the dispatched events has a handler)', async () => {
+  // Legacy `longPress` dispatches `pressIn`, `longPress` and `pressOut`, but not `press`. As
+  // Pressability, modern `longPress` calls `onPress` when there is no `onLongPress`.
+  const onPress = jest.fn();
   // @ts-expect-error Host View does not declare `onPress`.
-  await render(<View testID="view" onPress={jest.fn()} />);
+  await render(<View testID="view" onPress={onPress} />);
   const user = userEvent.setup();
 
   await user.longPress(screen.getByTestId('view'));
 
-  expect(warnSpy).toHaveBeenCalledTimes(1);
+  expect(onPress).toHaveBeenCalledTimes(isModernEventSystem() ? 1 : 0);
+  expect(warnSpy).toHaveBeenCalledTimes(isModernEventSystem() ? 0 : 1);
+  if (isModernEventSystem()) return;
+
   expect(warnSpy.mock.calls[0][0]).toMatchInlineSnapshot(`
     "longPress() interaction did not call any event handlers. The element has no handler for the "pressIn", "longPress" or "pressOut" events.
     If this is intentional, you can disable this warning via \`configure({ eventDiagnostics: false })\`.
@@ -182,17 +188,67 @@ test('warns when clearing or pasting into a non-editable TextInput', async () =>
   );
 });
 
-test('warns when pressing a non-editable TextInput', async () => {
+test('does not warn when pressing a non-editable TextInput (legacy: warns it is non-editable)', async () => {
+  const onPressIn = jest.fn();
+  await render(<TextInput testID="input" editable={false} onPressIn={onPressIn} />);
+  const user = userEvent.setup();
+
+  await user.press(screen.getByTestId('input'));
+
+  // Modern matches iOS, where `editable={false}` only stops TextInput from focusing.
+  const isModern = isModernEventSystem();
+  expect(onPressIn).toHaveBeenCalledTimes(isModern ? 1 : 0);
+  expect(warnSpy).toHaveBeenCalledTimes(isModern ? 0 : 1);
+  if (isModern) return;
+  expect(warnSpy.mock.calls[0][0]).toMatch(
+    /^press\(\) interaction did not call any event handlers\. Cannot interact with a non-editable TextInput\./,
+  );
+});
+
+test('warns when pressing a TextInput without handlers inside a Pressable (legacy: calls onPress of the Pressable)', async () => {
+  const onPress = jest.fn();
   await render(
-    <TextInput testID="input" editable={false} onPressIn={jest.fn()} onPressOut={jest.fn()} />,
+    <Pressable onPress={onPress}>
+      <TextInput testID="input" />
+    </Pressable>,
   );
   const user = userEvent.setup();
 
   await user.press(screen.getByTestId('input'));
 
-  expect(warnSpy).toHaveBeenCalledTimes(1);
+  // Modern matches React Native: the TextInput claims the touch, so the warning names it.
+  const isModern = isModernEventSystem();
+  expect(onPress).toHaveBeenCalledTimes(isModern ? 0 : 1);
+  expect(warnSpy).toHaveBeenCalledTimes(isModern ? 1 : 0);
+  if (!isModern) return;
+  expect(warnSpy.mock.calls[0][0]).toMatchInlineSnapshot(`
+    "press() interaction did not call any event handlers. The element has no handler for the "pressIn", "pressOut" or "press" events.
+    If this is intentional, you can disable this warning via \`configure({ eventDiagnostics: false })\`.
+
+      <TextInput
+        testID="input"
+      />"
+  `);
+});
+
+test('warns when pressing a non-editable TextInput without handlers inside a Pressable (legacy: calls onPress of the Pressable)', async () => {
+  const onPress = jest.fn();
+  await render(
+    <Pressable onPress={onPress}>
+      <TextInput testID="input" editable={false} />
+    </Pressable>,
+  );
+  const user = userEvent.setup();
+
+  await user.press(screen.getByTestId('input'));
+
+  // Modern matches iOS, where a non-editable TextInput claims the touch too.
+  const isModern = isModernEventSystem();
+  expect(onPress).toHaveBeenCalledTimes(isModern ? 0 : 1);
+  expect(warnSpy).toHaveBeenCalledTimes(isModern ? 1 : 0);
+  if (!isModern) return;
   expect(warnSpy.mock.calls[0][0]).toMatch(
-    /^press\(\) interaction did not call any event handlers\. Cannot interact with a non-editable TextInput\./,
+    /^press\(\) interaction did not call any event handlers\. The element has no handler for the "pressIn", "pressOut" or "press" events\./,
   );
 });
 
@@ -256,6 +312,26 @@ test('warns when the press is blocked by pointerEvents="none"', async () => {
         testID="overlay"
       />"
   `);
+});
+
+test('warns when the press is blocked by pointerEvents on several elements', async () => {
+  await render(
+    <View pointerEvents="none">
+      <Pressable onPress={jest.fn()}>
+        <Pressable onPress={jest.fn()}>
+          <Text>Trigger</Text>
+        </Pressable>
+      </Pressable>
+    </View>,
+  );
+  const user = userEvent.setup();
+
+  await user.press(screen.getByText('Trigger'));
+
+  expect(warnSpy).toHaveBeenCalledTimes(1);
+  expect(warnSpy.mock.calls[0][0]).toMatch(
+    /^press\(\) interaction did not call any event handlers\. The elements are blocked by pointerEvents\./,
+  );
 });
 
 test('reports pointerEvents rather than disabled when both block the interaction', async () => {
@@ -324,4 +400,109 @@ test('does not warn when eventDiagnostics is turned off', async () => {
   await user.press(screen.getByText('No handler'));
 
   expect(warnSpy).not.toHaveBeenCalled();
+});
+
+describe('modern event system', () => {
+  // Legacy `userEvent` ignores `display: none`, doesn't report `pointerEvents` for elements without
+  // handlers and can't press a `PanResponder`.
+  beforeEach(() => {
+    configure({ eventSystem: 'modern' });
+  });
+
+  test.each(['press', 'longPress'] as const)(
+    'warns when display: none hides the element on %s',
+    async (method) => {
+      const onPress = jest.fn();
+      const onLongPress = jest.fn();
+      await render(
+        <View testID="hidden" style={{ display: 'none' }}>
+          <Pressable onPress={onPress} onLongPress={onLongPress}>
+            <Text>Trigger</Text>
+          </Pressable>
+        </View>,
+      );
+      const user = userEvent.setup();
+
+      await user[method](screen.getByText('Trigger', { includeHiddenElements: true }));
+
+      expect(onPress).not.toHaveBeenCalled();
+      expect(onLongPress).not.toHaveBeenCalled();
+      expect(warnSpy).toHaveBeenCalledTimes(1);
+      expect(warnSpy.mock.calls[0][0]).toContain(
+        `${method}() interaction did not call any event handlers. The element is hidden by display: none.`,
+      );
+    },
+  );
+
+  test('warns when display: none hides the pressed element', async () => {
+    await render(
+      <View testID="hidden" style={{ display: 'none' }}>
+        <Pressable onPress={jest.fn()}>
+          <Text>Trigger</Text>
+        </Pressable>
+      </View>,
+    );
+    const user = userEvent.setup();
+
+    await user.press(screen.getByText('Trigger', { includeHiddenElements: true }));
+
+    expect(warnSpy).toHaveBeenCalledTimes(1);
+    expect(warnSpy.mock.calls[0][0]).toMatchInlineSnapshot(`
+      "press() interaction did not call any event handlers. The element is hidden by display: none.
+      If this is intentional, you can disable this warning via \`configure({ eventDiagnostics: false })\`.
+
+        <Text>
+          Trigger
+        </Text>
+
+      Hidden by:
+
+        <View
+          style={
+            {
+              "display": "none",
+            }
+          }
+          testID="hidden"
+        />"
+    `);
+  });
+
+  test('warns when pointerEvents="none" blocks an element without handlers', async () => {
+    await render(
+      <View testID="overlay" pointerEvents="none">
+        <Text>Trigger</Text>
+      </View>,
+    );
+    const user = userEvent.setup();
+
+    await user.longPress(screen.getByText('Trigger'));
+
+    expect(warnSpy).toHaveBeenCalledTimes(1);
+    expect(warnSpy.mock.calls[0][0]).toMatchInlineSnapshot(`
+      "longPress() interaction did not call any event handlers. The element is blocked by pointerEvents.
+      If this is intentional, you can disable this warning via \`configure({ eventDiagnostics: false })\`.
+
+        <Text>
+          Trigger
+        </Text>
+
+      Blocked by:
+
+        <View
+          pointerEvents="none"
+          testID="overlay"
+        />"
+    `);
+  });
+
+  test('does not warn when a responder without Pressability claims the touch', async () => {
+    const panResponder = PanResponder.create({ onStartShouldSetPanResponder: () => true });
+    await render(<View testID="view" {...panResponder.panHandlers} />);
+    const user = userEvent.setup();
+
+    await user.press(screen.getByTestId('view'));
+
+    expect(warnSpy).not.toHaveBeenCalled();
+  });
 });
