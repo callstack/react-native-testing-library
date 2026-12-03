@@ -54,6 +54,11 @@ Notes:
 - Read-only inspection is fine: `git status`, `git log`, `git diff`, `git show`, `git blame`.
 - When conflicts or staging are involved, resolve file contents in the working tree only, then hand off to the human to stage and commit. Describe the exact commands you would run instead of running them.
 
+### Yarn upgrades
+
+- After `yarn set version`, run `yarn install` in every nested project with its own lockfile (`git ls-files '*yarn.lock'`) and bump its `packageManager`. CI caches skip install, so a stale lockfile fails there.
+- Delete any nested `.yarnrc.yml` the migration creates.
+
 ### PR draft
 
 - Maintain `PR.txt` at the repository root using the structure from `.github/PULL_REQUEST_TEMPLATE.md`.
