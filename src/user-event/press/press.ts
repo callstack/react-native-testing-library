@@ -153,16 +153,20 @@ async function emitPressabilityPressEvents(
   await wait(config);
 
   await interaction.dispatchEvent('responderGrant', buildResponderGrantEvent());
+  const pressInTime = Date.now();
 
   const duration = options.duration ?? DEFAULT_MIN_PRESS_DURATION;
   await wait(config, duration);
 
+  const pressOutTime = Date.now();
   await interaction.dispatchEvent('responderRelease', buildResponderReleaseEvent());
 
-  // React Native will wait for minimal delay of DEFAULT_MIN_PRESS_DURATION
-  // before emitting the `pressOut` event. We need to wait here, so that
-  // `press()` function does not return before that.
-  if (DEFAULT_MIN_PRESS_DURATION - duration > 0) {
-    await act(() => wait(config, DEFAULT_MIN_PRESS_DURATION - duration));
+  // React Native delays `pressOut` until DEFAULT_MIN_PRESS_DURATION has passed
+  // since press in, measured with `Date.now()`. Wait out the rest of it, so that
+  // `press()` does not return before `pressOut`. Use measured time, not `duration`:
+  // real timers can fire slightly early relative to `Date.now()`.
+  const remainingPressDuration = DEFAULT_MIN_PRESS_DURATION - (pressOutTime - pressInTime);
+  if (remainingPressDuration > 0) {
+    await act(() => wait(config, remainingPressDuration));
   }
 }
