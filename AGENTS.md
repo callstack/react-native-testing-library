@@ -5,7 +5,7 @@
 > [!IMPORTANT]
 > Never run git commands that create commits, push, or modify the index/history. The human stages and commits. See [Agent rules](#agent-rules).
 
-- Package manager: `yarn` (`yarn@4.11.0`)
+- Package manager: `yarn` (`yarn@4.19.0`)
 - Common commands:
   - `yarn test`
   - `yarn test:ci`
