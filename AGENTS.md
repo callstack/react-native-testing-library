@@ -5,7 +5,7 @@
 > [!IMPORTANT]
 > Never run git commands that create commits, push, or modify the index/history. The human stages and commits. See [Agent rules](#agent-rules).
 
-- Package manager: `yarn` (`yarn@4.11.0`)
+- Package manager: `yarn` (`yarn@4.19.0`)
 - Common commands:
   - `yarn test`
   - `yarn test:ci`
@@ -53,6 +53,11 @@ Notes:
 - Forbidden commands include (non-exhaustive): `git commit`, `git push`, `git add`, `git rm`, `git mv`, `git restore --staged`, `git reset`, `git rebase`, `git merge`, `git cherry-pick`, `git stash`, `git commit --amend`, and `git tag`.
 - Read-only inspection is fine: `git status`, `git log`, `git diff`, `git show`, `git blame`.
 - When conflicts or staging are involved, resolve file contents in the working tree only, then hand off to the human to stage and commit. Describe the exact commands you would run instead of running them.
+
+### Yarn upgrades
+
+- After `yarn set version`, run `yarn install` in every nested project with its own lockfile (`git ls-files '*yarn.lock'`) and bump its `packageManager`. CI caches skip install, so a stale lockfile fails there.
+- Delete any nested `.yarnrc.yml` the migration creates.
 
 ### PR draft
 

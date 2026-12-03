@@ -35,5 +35,5 @@
     "validate": "yarn expo install --check && yarn lint && yarn typecheck && yarn test --watchman=false"
   },
   "private": true,
-  "packageManager": "yarn@4.11.0"
+  "packageManager": "yarn@4.19.0"
 }
