@@ -33,3 +33,14 @@ test('adds props that the event does not have', () => {
 
   expect(event).toMatchObject({ custom: { value: 1 } });
 });
+
+test('ignores prototype-polluting keys', () => {
+  const eventProps = JSON.parse(
+    '{"__proto__": {"polluted": true}, "nativeEvent": {"constructor": {"polluted": true}}}',
+  );
+  const event = mergeEventProps(buildTouchEvent(), eventProps);
+
+  expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+  expect((Object.prototype as Record<string, unknown>).polluted).toBeUndefined();
+  expect(Object.getPrototypeOf(event)).toBe(Object.prototype);
+});
