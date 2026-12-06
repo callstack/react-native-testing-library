@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { execSync } from 'child_process';
+import { execFileSync } from 'child_process';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 
@@ -10,8 +10,18 @@ const rootDir = join(__dirname, '..');
 
 console.log('Running async-functions codemod tests...\n');
 try {
-  execSync(
-    `yarn dlx codemod@latest jssg test -l tsx ${join(rootDir, 'codemods/v14-async-functions/scripts/codemod.ts')} ${join(rootDir, 'codemods/v14-async-functions/tests/fixtures')}`,
+  execFileSync(
+    'yarn',
+    [
+      'dlx',
+      'codemod@latest',
+      'jssg',
+      'test',
+      '-l',
+      'tsx',
+      join(rootDir, 'codemods/v14-async-functions/scripts/codemod.ts'),
+      join(rootDir, 'codemods/v14-async-functions/tests/fixtures'),
+    ],
     {
       cwd: rootDir,
       stdio: 'inherit',
@@ -25,10 +35,14 @@ try {
 
 console.log('Running update-deps codemod tests...\n');
 try {
-  execSync(`node --import tsx/esm ${join(rootDir, 'codemods/v14-update-deps/scripts/test.js')}`, {
-    cwd: rootDir,
-    stdio: 'inherit',
-  });
+  execFileSync(
+    'node',
+    ['--import', 'tsx/esm', join(rootDir, 'codemods/v14-update-deps/scripts/test.js')],
+    {
+      cwd: rootDir,
+      stdio: 'inherit',
+    },
+  );
   console.log('\n✅ Update-deps codemod tests passed\n');
 } catch (error) {
   console.error('\n❌ Update-deps codemod tests failed');
