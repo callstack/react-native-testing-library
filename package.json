@@ -37,7 +37,7 @@
     "format:fix": "oxfmt --write --disable-nested-config .",
     "validate": "yarn typecheck && yarn test && yarn lint && yarn format:check",
     "validate:examples": "yarn --cwd examples/basic validate && yarn --cwd examples/cookbook validate",
-    "validate:all": "yarn validate && yarn validate:examples && yarn docs:check && yarn --cwd website validate && yarn --cwd experiments-app validate",
+    "validate:all": "yarn validate && yarn validate:examples && yarn docs:check && yarn --cwd website validate",
     "validate:fix": "yarn format:fix && yarn lint --fix && yarn typecheck && yarn test -u && yarn docs:generate",
     "build:js": "babel src --out-dir dist --extensions \".js,.ts,.jsx,.tsx\" --source-maps --ignore \"**/__tests__/**\"",
     "build:ts": "tsc --build tsconfig.release.json",
