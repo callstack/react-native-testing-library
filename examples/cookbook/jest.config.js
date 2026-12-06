@@ -4,6 +4,6 @@ module.exports = {
   setupFilesAfterEnv: ['./jest-setup.ts'],
   testMatch: ['**/*.test.{ts,tsx}'],
   transformIgnorePatterns: [
-    'node_modules/(?!(jest-)?react-native|@react-native(-community)?|react-strict-dom)',
+    'node_modules/(?!(jest-)?react-native|@react-native(-community)?|react-strict-dom|nanoid)',
   ],
 };
