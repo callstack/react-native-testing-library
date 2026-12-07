@@ -3260,7 +3260,7 @@ __metadata:
     react-native: "npm:0.88.0-rc.1"
     redent: "npm:^3.0.0"
     release-it: "npm:^21.1.3"
-    test-renderer: "npm:1.3.1"
+    test-renderer: "npm:1.3.3"
     tsx: "npm:^4.22.3"
     typescript: "npm:^6.0.3"
     typescript-eslint: "npm:^8.60.0"
@@ -3429,12 +3429,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/react-reconciler@npm:~0.34.0":
-  version: 0.34.0
-  resolution: "@types/react-reconciler@npm:0.34.0"
+"@types/react-reconciler@npm:~0.34.1":
+  version: 0.34.1
+  resolution: "@types/react-reconciler@npm:0.34.1"
   peerDependencies:
     "@types/react": "*"
-  checksum: 10c0/4216eef57f1c6bbde544930c3fa5ff7278968b123c4232266463232603696e3d08a734022d79d47507d2cfcf3457b45ff18d2eea182508549a2333fd842e83d5
+  checksum: 10c0/6de26762fb29cefd9654bded66bf5383f9b8ef1519d2f51556809164c9e811c2d7ea748683264122f0cd6fbf0dd9f5bf21461d63fc327e4f4d351db2f9b8ab9f
   languageName: node
   linkType: hard
 
@@ -10362,15 +10362,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"test-renderer@npm:1.3.1":
-  version: 1.3.1
-  resolution: "test-renderer@npm:1.3.1"
+"test-renderer@npm:1.3.3":
+  version: 1.3.3
+  resolution: "test-renderer@npm:1.3.3"
   dependencies:
-    "@types/react-reconciler": "npm:~0.34.0"
+    "@types/react-reconciler": "npm:~0.34.1"
     react-reconciler: "npm:~0.34.0"
   peerDependencies:
     react: ^19.0.0
-  checksum: 10c0/fc99655e43ab3877de82b32f19937db600e9e846bc1d2126a32d815b68c1b6f27b9a54a46caf02dd4708e0100919f69b6f340baa8877c50e4bc8fb692dbc1367
+  checksum: 10c0/c8dd783771efcf93fb001c1b36e7154087517463057c991e2ebff5565948980000d6bb446dfd8a9e8c990f71c562bee5fa6df897f972cd2f2bebf977c69c6fb6
   languageName: node
   linkType: hard
 
