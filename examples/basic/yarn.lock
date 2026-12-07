@@ -2766,7 +2766,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/react-reconciler@npm:~0.34.0":
+"@types/react-reconciler@npm:~0.34.1":
   version: 0.34.1
   resolution: "@types/react-reconciler@npm:0.34.1"
   peerDependencies:
@@ -7552,7 +7552,7 @@ __metadata:
     react-native: "npm:0.88.1"
     react-native-safe-area-context: "npm:~5.11.1"
     react-native-web: "npm:^0.21.4"
-    test-renderer: "npm:^1.3.2"
+    test-renderer: "npm:^1.3.3"
     typescript: "npm:~6.0.3"
     typescript-eslint: "npm:^8.58.1"
   languageName: unknown
@@ -8011,15 +8011,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"test-renderer@npm:^1.3.2":
-  version: 1.3.2
-  resolution: "test-renderer@npm:1.3.2"
+"test-renderer@npm:^1.3.3":
+  version: 1.3.3
+  resolution: "test-renderer@npm:1.3.3"
   dependencies:
-    "@types/react-reconciler": "npm:~0.34.0"
+    "@types/react-reconciler": "npm:~0.34.1"
     react-reconciler: "npm:~0.34.0"
   peerDependencies:
     react: ^19.0.0
-  checksum: 10c0/6888145339b54421d1c6f67624e962dd1849d7aa3a2338ae6b8f507ea401d71cb0851ff0a350d6676c986d39be34e3a77ca075a3f7d04f85ab8a44d53e31f528
+  checksum: 10c0/c8dd783771efcf93fb001c1b36e7154087517463057c991e2ebff5565948980000d6bb446dfd8a9e8c990f71c562bee5fa6df897f972cd2f2bebf977c69c6fb6
   languageName: node
   linkType: hard
 

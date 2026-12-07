@@ -58,10 +58,3 @@ Notes:
 
 - After `yarn set version`, run `yarn install` in every nested project with its own lockfile (`git ls-files '*yarn.lock'`) and bump its `packageManager`. CI caches skip install, so a stale lockfile fails there.
 - Delete any nested `.yarnrc.yml` the migration creates.
-
-### PR draft
-
-- Maintain `PR.txt` at the repository root using the structure from `.github/PULL_REQUEST_TEMPLATE.md`.
-- Keep `PR.txt` aligned with the current branch diff relative to `origin/main`.
-- Include tests actually run and any known validation gaps in `PR.txt`.
-- Do not commit `PR.txt`.
