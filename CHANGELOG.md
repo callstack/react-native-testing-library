@@ -5,6 +5,13 @@ with v14.
 
 ## Unreleased
 
+### Features
+
+- `eventDiagnostics` warns when `fireEvent` or `userEvent` gets an element that was unmounted
+  after the test queried it. Before, `fireEvent` skipped the event silently, `userEvent.type()`
+  didn't warn either, and `userEvent.press()` warned about missing `responderGrant` and
+  `responderRelease` handlers.
+
 ### Bug fixes
 
 - `toBeDisabled()` and `toBeEnabled()` incorrectly reported an element as disabled when one of
