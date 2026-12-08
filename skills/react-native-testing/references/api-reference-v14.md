@@ -74,12 +74,11 @@ There is no `renderAsync` in v14. The standard `render` is already async.
 
 ### Options
 
-| Option           | Type                       | Description                                           |
-| ---------------- | -------------------------- | ----------------------------------------------------- |
-| `wrapper`        | `React.ComponentType<any>` | Wraps tested component (useful for context providers) |
-| `createNodeMock` | `(element) => unknown`     | Custom mock refs                                      |
+| Option    | Type                       | Description                                           |
+| --------- | -------------------------- | ----------------------------------------------------- |
+| `wrapper` | `React.ComponentType<any>` | Wraps tested component (useful for context providers) |
 
-Note: `concurrentRoot` and `unstable_validateStringsRenderedWithinText` are removed in v14 (concurrent rendering is always on, string validation is always on).
+Note: `concurrentRoot`, `createNodeMock`, and `unstable_validateStringsRenderedWithinText` are removed in v14 (concurrent rendering is always on, string validation is always on, `createNodeMock` has no replacement).
 
 ### Example
 
@@ -511,6 +510,7 @@ function configure(
   options: Partial<{
     asyncUtilTimeout: number; // default timeout for waitFor/findBy* (default: 1000ms)
     defaultIncludeHiddenElements: boolean; // default for includeHiddenElements option (default: false)
+    eventDiagnostics: boolean; // warn when fireEvent/userEvent calls no handler (default: false)
     defaultDebugOptions: Partial<DebugOptions>;
   }>,
 ): void;
