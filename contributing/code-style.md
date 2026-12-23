@@ -7,7 +7,7 @@ Tooling enforces the style. Run `yarn lint` and `yarn format:fix` before you pus
 
 ## Comments
 
-Do not write comments in `src/`, tests included. Make the code explain itself with names, small functions, constants, and test names. Put reasons that code cannot show in the guides in this folder.
+Do not write comments in `src/`, tests included. Make the code explain itself with names, small functions, and constants. If the reason is a behavior, add a test that fails without it. Use the guides in this folder only for facts that neither code nor a test can show. Do not use a comment or a guide to excuse a workaround: fix the cause, or tell the reviewer.
 
 The `local/no-comments` ESLint rule (`eslint-rules/no-comments.mjs`) allows only:
 
@@ -19,7 +19,7 @@ To keep a comment that nothing can replace, disable the rule with a reason: `// 
 
 Lint checks all files in `src/`, except the older files in `eslint-rules/files-with-comments.mjs`. Never add a file to that list. When you rework a file on the list:
 
-1. Replace each comment with clearer code, or move its reason to a guide. Do not just delete it.
+1. Replace each comment with clearer code or a test. Move its reason to a guide only if neither can show it. Do not just delete it.
 2. Remove the file from the list.
 
 ## File Layout

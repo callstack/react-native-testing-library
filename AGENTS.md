@@ -58,7 +58,8 @@ Notes:
 ### Comments
 
 - Do not write comments in `src/`, except JSDoc on the public API, tool directives, and short comments with a source link. See [Comments](contributing/code-style.md#comments).
-- Do not delete existing comments in unrelated code. When you rework a comment, move its reason to clearer code or to a guide.
+- Do not delete existing comments in unrelated code. When you rework a comment, replace it with clearer code or a test. Use a guide only if neither can show the reason.
+- Do not use a comment or a guide to excuse a workaround. Fix the cause, or tell the human.
 
 ### Yarn upgrades
 
