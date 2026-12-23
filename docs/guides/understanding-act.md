@@ -44,8 +44,8 @@ function TestComponent() {
 In the following tests we will directly use [Test Renderer](https://github.com/mdjastrzebski/test-renderer) instead of RNTL `render` function to render our component for tests. In order to expose familiar queries like `getByText` we will use `within` function from RNTL.
 
 ```jsx
-import { createRoot } from 'test-renderer';
 import { within } from '@testing-library/react-native';
+import { createRoot } from 'test-renderer';
 
 test('render without act', () => {
   const renderer = createRoot();
@@ -60,8 +60,8 @@ test('render without act', () => {
 When testing without `act` wrapping the render call, the assertion runs just after rendering but before `useEffect` effects are applied. This isn't what we expected.
 
 ```jsx
-import { createRoot } from 'test-renderer';
 import { act, within } from '@testing-library/react-native';
+import { createRoot } from 'test-renderer';
 
 test('render with act', async () => {
   const renderer = createRoot();

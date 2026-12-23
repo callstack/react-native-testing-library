@@ -16,6 +16,7 @@ This project is inspired by [React Testing Library](https://github.com/testing-l
 
 ```jsx
 import { render, screen, userEvent } from '@testing-library/react-native';
+
 import { QuestionsBoard } from '../QuestionsBoard';
 
 test('form submits two answers', async () => {

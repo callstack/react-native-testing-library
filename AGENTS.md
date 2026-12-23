@@ -25,6 +25,7 @@
   - [Accessibility model](contributing/accessibility.md)
   - [Async, `act`, and timers](contributing/async-and-timers.md)
   - [Example app regeneration](contributing/example-apps.md)
+  - [Dependency updates](contributing/deps-update.md)
   - [Git, releases, and PR workflow](contributing/git-workflow.md)
 
 ## Reference sources

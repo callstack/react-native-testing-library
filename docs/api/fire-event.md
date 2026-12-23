@@ -52,8 +52,8 @@ test('fire changeText event', async () => {
 An example using `fireEvent` with native events that aren't already aliased by the `fireEvent` api.
 
 ```jsx
-import { TextInput, View } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { TextInput, View } from 'react-native';
 
 const onBlurMock = jest.fn();
 
@@ -84,8 +84,8 @@ fireEvent.press: (
 Builds a press event object, merges `eventProps` into it, and invokes the `press` handler on the element or nearest eligible parent.
 
 ```jsx
-import { View, Text, TouchableOpacity } from 'react-native';
 import { render, screen, fireEvent } from '@testing-library/react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
 
 const onPressMock = jest.fn();
 const eventData = {
@@ -122,8 +122,8 @@ fireEvent.changeText: (
 Invokes `changeText` event handler on the element or parent element in the tree.
 
 ```jsx
-import { View, TextInput } from 'react-native';
 import { render, screen, fireEvent } from '@testing-library/react-native';
+import { View, TextInput } from 'react-native';
 
 const onChangeTextMock = jest.fn();
 const CHANGE_TEXT = 'content';
@@ -140,7 +140,7 @@ await fireEvent.changeText(screen.getByPlaceholderText('Enter data'), CHANGE_TEX
 ### `fireEvent.scroll`
 
 > [!NOTE]
-> Prefer [`user.scrollTo`](./user-event.md#scrollto) over `fireEvent.scroll` for `ScrollView`, `FlatList`, and `SectionList` components. User Event simulates events more realistically based on React Native runtime behavior.
+> Prefer [`user.scrollTo`](./user-event.md#scroll-to) over `fireEvent.scroll` for `ScrollView`, `FlatList`, and `SectionList` components. User Event simulates events more realistically based on React Native runtime behavior.
 
 ```tsx
 fireEvent.scroll: (
@@ -156,8 +156,8 @@ The scroll event will include the layout size from the most recent [`fireEvent.l
 #### On a `ScrollView`
 
 ```jsx
-import { ScrollView, Text } from 'react-native';
 import { render, screen, fireEvent } from '@testing-library/react-native';
+import { ScrollView, Text } from 'react-native';
 
 const onScrollMock = jest.fn();
 const eventData = {
@@ -197,8 +197,8 @@ The `layout` values are merged onto a zeroed rectangle (`{ x: 0, y: 0, width: 0,
 The element's layout size is remembered, so later [scroll events](#scroll) and [`userEvent.scrollTo()`](./user-event.md#scroll-to) calls on the same `ScrollView` use it as their `layoutMeasurement`.
 
 ```jsx
-import { View } from 'react-native';
 import { render, screen, fireEvent } from '@testing-library/react-native';
+import { View } from 'react-native';
 
 const onLayoutMock = jest.fn();
 

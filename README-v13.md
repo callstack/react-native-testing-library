@@ -46,6 +46,7 @@ You can use the built-in Jest matchers automatically by having any import from `
 
 ```jsx
 import { render, screen, userEvent } from '@testing-library/react-native';
+
 import { QuestionsBoard } from '../QuestionsBoard';
 
 // Use userEvent with fake timers

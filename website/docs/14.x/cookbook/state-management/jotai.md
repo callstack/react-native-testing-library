@@ -13,10 +13,11 @@ Let's assume we have a simple task list component that uses Jotai for state mana
 component has a list of tasks, a text input for typing new task name and a button to add a new task to the list.
 
 ```tsx title=state-management/jotai/TaskList.tsx
-import * as React from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
 import { useAtom } from 'jotai';
 import { nanoid } from 'nanoid';
+import * as React from 'react';
+import { Pressable, Text, TextInput, View } from 'react-native';
+
 import { newTaskTitleAtom, tasksAtom } from './state';
 
 export function TaskList() {
@@ -66,12 +67,13 @@ function. Although it is sufficient to test the empty state of the `TaskList` co
 enough to test the component with initial tasks present in the list.
 
 ```tsx title=state-management/jotai/__tests__/TaskList.test.tsx
-import * as React from 'react';
 import { render, screen, userEvent } from '@testing-library/react-native';
-import { renderWithAtoms } from './test-utils';
-import { TaskList } from '../TaskList';
+import * as React from 'react';
+
 import { newTaskTitleAtom, tasksAtom } from '../state';
+import { TaskList } from '../TaskList';
 import { Task } from '../types';
+import { renderWithAtoms } from './test-utils';
 
 jest.useFakeTimers();
 
@@ -89,10 +91,10 @@ hydrate the atoms with initial values. This function will accept the initial ato
 corresponding values as an argument.
 
 ```tsx title=state-management/jotai/__tests__/test-utils.tsx
-import * as React from 'react';
 import { render } from '@testing-library/react-native';
 import { useHydrateAtoms } from 'jotai/utils';
 import { PrimitiveAtom } from 'jotai/vanilla/atom';
+import * as React from 'react';
 
 // Jotai types are not well exported, so we will make our life easier by using `any`.
 export type AtomInitialValueTuple<T> = [PrimitiveAtom<T>, T];
@@ -174,6 +176,7 @@ we have a set of functions to get tasks and set tasks, which change the state of
 
 ```tsx title=state-management/jotai/state.ts
 import { atom, createStore } from 'jotai';
+
 import { Task } from './types';
 
 export const tasksAtom = atom<Task[]>([]);
