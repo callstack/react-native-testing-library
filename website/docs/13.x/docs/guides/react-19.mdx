@@ -11,8 +11,8 @@ RNTL 13.3 introduces async versions of the core testing APIs to handle React 19'
 **Rendering APIs:**
 
 - **[`renderAsync`](/docs/api/render#render-async)** - async version of `render`
-- **[`screen.rerenderAsync`](/docs/api/screen#rerender-async)** - async version of `screen.rerender`
-- **[`screen.unmountAsync`](/docs/api/screen#unmount-async)** - async version of `screen.unmount`
+- **[`screen.rerenderAsync`](/docs/api/screen#rerenderasync)** - async version of `screen.rerender`
+- **[`screen.unmountAsync`](/docs/api/screen#unmountasync)** - async version of `screen.unmount`
 
 **Event APIs:**
 
@@ -30,7 +30,7 @@ Many existing APIs continue to work without modification:
 
 ### Making tests async
 
-The main change is using [`renderAsync`](/docs/api/render#renderasync) instead of `render`, which requires:
+The main change is using [`renderAsync`](/docs/api/render#render-async) instead of `render`, which requires:
 
 1. Making your test function `async`
 2. Adding `await` before `renderAsync`

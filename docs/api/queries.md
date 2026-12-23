@@ -376,7 +376,7 @@ const element = screen.getByTestId('unique-id');
 
 ### Common options
 
-Usually query first argument can be a **string** or a **regex**. All queries take at least the [`hidden`](#hidden-option) option as an optionnal second argument and some queries accept more options which change string matching behaviour. See [TextMatch](#textmatch) for more info.
+Usually query first argument can be a **string** or a **regex**. All queries take at least the [`hidden`](#includehiddenelements-option) option as an optionnal second argument and some queries accept more options which change string matching behaviour. See [TextMatch](#textmatch-type) for more info.
 
 #### `includeHiddenElements` option
 

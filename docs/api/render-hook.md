@@ -9,7 +9,7 @@ async function renderHook<Result, Props>(
 ): Promise<RenderHookResult<Result, Props>>;
 ```
 
-Renders a test component that calls the provided `callback` (and any hooks it uses) on each render. Returns a Promise that resolves to a [`RenderHookResult`](#renderhookresult) object.
+Renders a test component that calls the provided `callback` (and any hooks it uses) on each render. Returns a Promise that resolves to a [`RenderHookResult`](#result) object.
 
 **This is the recommended default API** for testing hooks. It uses async `act` internally to ensure all pending React updates are executed during rendering. This makes it compatible with async React features like `Suspense` boundaries and the `use()` hook.
 
@@ -19,6 +19,7 @@ Renders a test component that calls the provided `callback` (and any hooks it us
 
 ```ts
 import { renderHook, act } from '@testing-library/react-native';
+
 import { useCount } from '../useCount';
 
 it('should increment count', async () => {
@@ -100,8 +101,8 @@ Additional examples of using `renderHook`:
 #### With `initialProps`
 
 ```ts
-import { useState, useEffect } from 'react';
 import { renderHook, act } from '@testing-library/react-native';
+import { useState, useEffect } from 'react';
 
 const useCount = (initialCount: number) => {
   const [count, setCount] = useState(initialCount);

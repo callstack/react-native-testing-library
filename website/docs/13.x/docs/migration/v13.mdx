@@ -35,7 +35,7 @@ import '@testing-library/react-native/extend-expect';
 
 We have removed this deprecated query as it is typically too general to give meaningful results. Use one of the following options:
 
-- [\*ByRole](#by-role) query with relevant state options: `disabled`, `selected`, `checked`, `expanded` and `busy`
+- [\*ByRole](/docs/api/queries#by-role) query with relevant state options: `disabled`, `selected`, `checked`, `expanded` and `busy`
 - use built-in Jest matchers to check the state of element found using some other query:
   - enabled state: [toBeEnabled() / toBeDisabled()](/docs/api/jest-matchers#tobeenabled)
   - checked state: [toBeChecked() / toBePartiallyChecked()](/docs/api/jest-matchers#tobechecked)
@@ -60,7 +60,7 @@ expect(view).toBeDisabled(); // Assert its accessibility state
 We have removed this deprecated query as it is typically too general to give meaningful results. Use one of the following options:
 
 - [toHaveAccessibilityValue()](/docs/api/jest-matchers#tohaveaccessibilityvalue) Jest matcher to check the state of element found using some other query
-- [\*ByRole](#by-role) query with `value` option
+- [\*ByRole](/docs/api/queries#by-role) query with `value` option
 
 ```ts
 // Replace this:
