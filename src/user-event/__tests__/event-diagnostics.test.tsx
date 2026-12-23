@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
 
 import { render, screen, userEvent } from '../..';
 import { configure } from '../../config';
@@ -158,6 +158,48 @@ test('warns when interacting with an unmounted element', async () => {
       />"
   `);
 });
+
+test('does not warn when pullToRefresh() calls onRefresh of an unmounted element', async () => {
+  const onRefresh = jest.fn();
+  await render(
+    <View>
+      <ScrollView
+        testID="scroll"
+        refreshControl={<RefreshControl refreshing={false} onRefresh={onRefresh} />}
+      />
+    </View>,
+  );
+  const scrollView = screen.getByTestId('scroll');
+  await screen.rerender(<View />);
+  const user = userEvent.setup();
+
+  await user.pullToRefresh(scrollView);
+
+  expect(onRefresh).toHaveBeenCalledTimes(1);
+  expect(warnSpy).not.toHaveBeenCalled();
+});
+
+test.each([true, false])(
+  'does not throw after the whole tree is unmounted with eventDiagnostics: %s',
+  async (eventDiagnostics) => {
+    configure({ eventDiagnostics });
+    await render(
+      <View>
+        <View testID="view" />
+        <TextInput testID="input" editable={false} />
+      </View>,
+    );
+    const view = screen.getByTestId('view');
+    const input = screen.getByTestId('input');
+    await screen.unmount();
+    const user = userEvent.setup();
+
+    await user.press(view);
+    await user.type(input, 'Hello');
+
+    expect(warnSpy).toHaveBeenCalledTimes(eventDiagnostics ? 2 : 0);
+  },
+);
 
 test('does not warn when a handler unmounts the element', async () => {
   function Button() {
