@@ -9,6 +9,7 @@ const notImplemented = () => {
 };
 
 interface Screen extends RenderResult {
+  /** Set when nothing is rendered: before `render()`, and after `unmount()` or `cleanup()`. */
   isDetached?: boolean;
 }
 
@@ -84,6 +85,10 @@ export let screen: Screen = defaultScreen;
 
 export function setRenderResult(renderResult: RenderResult) {
   screen = renderResult;
+}
+
+export function markAsDetached(renderResult: Screen) {
+  renderResult.isDetached = true;
 }
 
 export function clearRenderResult() {

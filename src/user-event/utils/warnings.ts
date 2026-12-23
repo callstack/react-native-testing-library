@@ -4,6 +4,7 @@ import {
   formatDisabledTargets,
   getPointerEventsBlockedTargets,
   logEventWarning,
+  UNMOUNTED_ELEMENT_HINT,
 } from '../../events';
 import { computeAriaDisabled } from '../../helpers/accessibility';
 import type { Interaction } from './interaction';
@@ -17,8 +18,21 @@ export function warnAboutUnhandledInteraction(interaction: Interaction) {
     return;
   }
 
+  if (interaction.hasCalledHandler) {
+    return;
+  }
+
+  // Events on an unmounted element have no effect, even if they updated its native state.
+  if (!interaction.isTargetMounted) {
+    logEventWarning({
+      message: `${interaction.name}() interaction did not call any event handlers. The element is unmounted. ${UNMOUNTED_ELEMENT_HINT}`,
+      elements: [interaction.target],
+    });
+    return;
+  }
+
   // The interaction had an effect, e.g. typing into an uncontrolled TextInput updates its value.
-  if (interaction.hasCalledHandler || interaction.hasUpdatedNativeState) {
+  if (interaction.hasUpdatedNativeState) {
     return;
   }
 

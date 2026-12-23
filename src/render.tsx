@@ -15,7 +15,7 @@ import type { DebugOptions } from './helpers/debug';
 import { debug } from './helpers/debug';
 import { HOST_TEXT_NAMES } from './helpers/host-component-names';
 import { validateOptions } from './helpers/validate-options';
-import { setRenderResult } from './screen';
+import { markAsDetached, setRenderResult } from './screen';
 import { getQueriesForInstance } from './within';
 
 export interface RenderOptions {
@@ -62,6 +62,7 @@ export async function render<T>(element: React.ReactElement<T>, options: RenderO
   };
 
   const unmount = async () => {
+    markAsDetached(result);
     await act(() => {
       renderer.unmount();
     });

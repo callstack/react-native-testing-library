@@ -41,6 +41,22 @@ export function warnAboutUnhandledEvent(
 }
 
 /**
+ * Warns when `fireEvent` skips an element that was unmounted after the test queried it.
+ */
+export function warnAboutUnmountedElement(instance: TestInstance, eventType: string) {
+  if (!getConfig().eventDiagnostics) {
+    return;
+  }
+
+  logEventWarning({
+    message: `Cannot fire the "${eventType}" event on an unmounted element. ${UNMOUNTED_ELEMENT_HINT}`,
+    elements: [instance],
+  });
+}
+
+export const UNMOUNTED_ELEMENT_HINT = 'Query the element again after the update that removed it.';
+
+/**
  * Warns when `fireEvent` bubbles a direct event from the fired element up to `owner`. React Native
  * delivers direct events only to the emitting element, so the event should be fired on `owner`.
  */

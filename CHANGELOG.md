@@ -5,8 +5,18 @@ with v14.
 
 ## Unreleased
 
+### Features
+
+- `eventDiagnostics` warns when `fireEvent` or `userEvent` gets an element that was unmounted
+  after the test queried it. Before, `fireEvent` skipped the event silently, `userEvent.type()`
+  didn't warn either, and `userEvent.press()` warned about missing `responderGrant` and
+  `responderRelease` handlers.
+
 ### Bug fixes
 
+- `fireEvent` and `userEvent` threw an internal "Cannot access .container on unmounted test renderer"
+  error when used after `screen.unmount()`. Now they skip the event, as for any other unmounted
+  element.
 - `toBeDisabled()` and `toBeEnabled()` incorrectly reported an element as disabled when one of
   its ancestors was disabled. This is not how React Native works: it doesn't pass the disabled
   state down to children, so a `Pressable` inside a disabled `View` or `Pressable` still responds
