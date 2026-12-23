@@ -1,0 +1,5 @@
+// For React versions before 19.2. These tests use APIs that only React 19.2 and later have.
+{
+  "extends": "./tsconfig.json",
+  "exclude": ["src/__tests__/react-19_2/**/*"]
+}

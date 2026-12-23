@@ -15,6 +15,5 @@
     "types": ["jest", "node"],
     "outDir": "dist"
   },
-  "include": ["src/**/*"],
-  "exclude": ["src/__tests__/react-19_2/**/*"]
+  "include": ["src/**/*"]
 }
