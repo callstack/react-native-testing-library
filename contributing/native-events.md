@@ -38,7 +38,7 @@ Both rules depend on the Jest mock. The `FlatList` cases in `src/events/__tests_
 
 ## Sources
 
-The table is based on `react-native@0.88.0-rc.1`. Re-check it after React Native upgrades. In `node_modules/react-native`:
+The table is based on `react-native@0.89.1`. Re-check it after React Native upgrades. In `node_modules/react-native`:
 
 - Events shared by all components: `Libraries/NativeComponent/BaseViewConfig.{ios,android}.js`
 - Component-specific events: each component's `*NativeComponent.js` or `*ViewConfig.js` file
