@@ -1,3 +1,5 @@
+> For AI agents: the complete documentation index is available at /react-native-testing-library/llms.txt, the full documentation bundle is available at /react-native-testing-library/llms-full.txt.
+
 # Quick Start
 
 ## Installation
@@ -21,6 +23,7 @@ pnpm add -D @testing-library/react-native
 bun add -D @testing-library/react-native
 ```
 
+
 This library has a peer dependency on [Test Renderer](https://github.com/mdjastrzebski/test-renderer). Make sure to install it:
 
 
@@ -39,6 +42,7 @@ pnpm add -D test-renderer
 ```sh [bun]
 bun add -D test-renderer
 ```
+
 
 Test Renderer has better compatibility with React 19 and improved type safety compared to the deprecated [React Test Renderer](https://reactjs.org/docs/test-renderer.html).
 
@@ -83,6 +87,7 @@ pnpm add -D eslint-plugin-testing-library
 ```sh [bun]
 bun add -D eslint-plugin-testing-library
 ```
+
 
 Then, add this to your ESLint config (e.g., `.eslintrc.js`). Extend the `react` plugin:
 

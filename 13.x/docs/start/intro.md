@@ -1,3 +1,5 @@
+> For AI agents: the complete documentation index is available at /react-native-testing-library/13.x/llms.txt, the full documentation bundle is available at /react-native-testing-library/13.x/llms-full.txt.
+
 # Introduction
 
 ## The problem
@@ -16,6 +18,7 @@ This project is inspired by [React Testing Library](https://github.com/testing-l
 
 ```jsx
 import { render, screen, userEvent } from '@testing-library/react-native';
+
 import { QuestionsBoard } from '../QuestionsBoard';
 
 test('form submits two answers', async () => {

@@ -1,3 +1,5 @@
+> For AI agents: the complete documentation index is available at /react-native-testing-library/13.x/llms.txt, the full documentation bundle is available at /react-native-testing-library/13.x/llms-full.txt.
+
 # Configuration
 
 ## `configure`
@@ -19,13 +21,13 @@ Default timeout, in ms, for async helper functions (`waitFor`, `waitForElementTo
 
 ### `defaultIncludeHiddenElements` option
 
-Default value for [includeHiddenElements](/react-native-testing-library/13.x/docs/api/queries.md#includehiddenelements-option) query option for all queries. The default value is `false`, so all queries won't match [elements hidden from accessibility](#ishiddenfromaccessibility). This is because users of the app wouldn't be able to see such elements.
+Default value for [includeHiddenElements](/react-native-testing-library/13.x/docs/api/queries.md#includehiddenelements-option) query option for all queries. The default value is `false`, so all queries won't match [elements hidden from accessibility](/react-native-testing-library/13.x/docs/api/misc/accessibility.md#ishiddenfromaccessibility). This is because users of the app wouldn't be able to see such elements.
 
 This option is also available as `defaultHidden` alias for compatibility with [React Testing Library](https://testing-library.com/docs/dom-testing-library/api-configuration/#defaulthidden).
 
 ### `defaultDebugOptions` option
 
-Default [debug options](#debug) used when calling `debug()`. These default options are overridden by the ones you specify directly when calling `debug()`.
+Default [debug options](/react-native-testing-library/13.x/docs/api/screen.md#debug) used when calling `debug()`. These default options are overridden by the ones you specify directly when calling `debug()`.
 
 ### `concurrentRoot` option \{#concurrent-root}
 

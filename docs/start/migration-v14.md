@@ -1,3 +1,5 @@
+> For AI agents: the complete documentation index is available at /react-native-testing-library/llms.txt, the full documentation bundle is available at /react-native-testing-library/llms-full.txt.
+
 # Migration to 14.x
 
 This guide describes the migration to React Native Testing Library version 14 from version 13.x.
@@ -46,6 +48,7 @@ bunx codemod@latest rntl-v14-update-deps --target .
 bun install
 ```
 
+
 **Step 2: Update test code to async**
 
 
@@ -65,6 +68,7 @@ pnpm dlx codemod@latest rntl-v14-async-functions --target ./src
 bunx codemod@latest rntl-v14-async-functions --target ./src
 ```
 
+
 After running the codemods, review the changes and run your tests.
 
 If your project uses coding agents, add the RNTL package-docs instruction snippet from the [Quick Start](/react-native-testing-library/docs/start/quick-start.md#agent-docs-in-the-package) so agents read the docs that match your installed package version.
@@ -75,10 +79,10 @@ If your project uses coding agents, add the RNTL package-docs instruction snippe
 
 **This version requires React 19+, React Native 0.78+, and Node.js `^22.13.0 || >=24`.** If you need to support React 18, please use the latest v13.x version.
 
-| RNTL Version | React Version | React Native Version | Node.js Version    |
-| ------------ | ------------- | -------------------- | ------------------ |
-| v14.x        | >= 19.0.0     | >= 0.78              | ^22.13.0 \|\| >=24 |
-| v13.x        | >= 18.0.0     | >= 0.71              | >= 18              |
+| RNTL Version | React Version | React Native Version | Node.js Version |
+| - | - | - | - |
+| v14.x | >= 19.0.0 | >= 0.78 | ^22.13.0 \|\| >=24 |
+| v13.x | >= 18.0.0 | >= 0.71 | >= 18 |
 
 ### Test Renderer replaces React Test Renderer
 
@@ -95,12 +99,12 @@ In v14, React Native Testing Library uses [Test Renderer](https://github.com/mdj
 
 Choose the Test Renderer version that matches your React 19 minor version:
 
-| React version | Recommended Test Renderer version | Notable React features                            |
-| ------------- | --------------------------------- | ------------------------------------------------- |
-| `19.3`        | `test-renderer@1.3`               | `<ViewTransition />`, Fragment Refs               |
-| `19.2`        | `test-renderer@1.2`               | `<Activity />`, `useEffectEvent`                  |
-| `19.1`        | `test-renderer@1.1`               | Owner Stack support, updated `useId()` format     |
-| `19.0`        | `test-renderer@1.0`               | Actions, `useActionState`, `useOptimistic`, `use` |
+| React version | Recommended Test Renderer version | Notable React features |
+| - | - | - |
+| `19.3` | `test-renderer@1.3` | `<ViewTransition />`, Fragment Refs |
+| `19.2` | `test-renderer@1.2` | `<Activity />`, `useEffectEvent` |
+| `19.1` | `test-renderer@1.1` | Owner Stack support, updated `useId()` format |
+| `19.0` | `test-renderer@1.0` | Actions, `useActionState`, `useOptimistic`, `use` |
 
 Using an older Test Renderer line can prevent RNTL from supporting newer React 19 features in your tests. Using a newer Test Renderer line than your React version can produce peer dependency warnings, or an install error with `npm`.
 
@@ -133,6 +137,7 @@ bunx codemod@latest rntl-v14-update-deps
 bun install
 ```
 
+
 ##### Manual changes
 
 Remove React Test Renderer and its type definitions from your dev dependencies, and add the Test Renderer line that matches your React minor version:
@@ -157,6 +162,7 @@ pnpm add -D test-renderer@1.2
 bun remove react-test-renderer @types/react-test-renderer
 bun add -D test-renderer@1.2
 ```
+
 
 The commands above use `test-renderer@1.2` for React 19.2. Use `test-renderer@1.3` for React 19.3, `test-renderer@1.1` for React 19.1, or `test-renderer@1.0` for React 19.0.
 
@@ -575,6 +581,7 @@ bunx codemod@latest rntl-v14-update-deps --target .
 bun install
 ```
 
+
 ### `rntl-v14-async-functions`
 
 Transforms test files:
@@ -599,6 +606,7 @@ pnpm dlx codemod@latest rntl-v14-async-functions --target ./src
 ```sh [bunx]
 bunx codemod@latest rntl-v14-async-functions --target ./src
 ```
+
 
 #### Custom render functions
 
@@ -628,6 +636,7 @@ bunx codemod@latest rntl-v14-async-functions \
   --target ./src \
   --param customRenderFunctions="renderWithProviders,renderWithTheme"
 ```
+
 
 This will add `await` to your custom render calls and make the containing test functions async, just like it does for the standard `render` function.
 

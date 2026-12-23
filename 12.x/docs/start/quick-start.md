@@ -1,3 +1,5 @@
+> For AI agents: the complete documentation index is available at /react-native-testing-library/12.x/llms.txt, the full documentation bundle is available at /react-native-testing-library/12.x/llms-full.txt.
+
 # Quick Start
 
 ## Installation
@@ -12,6 +14,7 @@ yarn add -D @testing-library/react-native
 ```sh [npm]
 npm install -D @testing-library/react-native
 ```
+
 
 This library has a peer dependency for `react-test-renderer` package. Make sure that your `react-test-renderer` version matches exactly your `react` version.
 
@@ -37,6 +40,7 @@ yarn add -D eslint-plugin-testing-library
 ```sh [npm]
 npm install -D eslint-plugin-testing-library
 ```
+
 
 Then, add relevant entry to your ESLint config (e.g., `.eslintrc.js`). We recommend extending the `react` plugin:
 

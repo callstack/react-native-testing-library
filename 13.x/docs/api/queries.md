@@ -1,3 +1,5 @@
+> For AI agents: the complete documentation index is available at /react-native-testing-library/13.x/llms.txt, the full documentation bundle is available at /react-native-testing-library/13.x/llms-full.txt.
+
 # Queries
 
 Queries are one of the main building blocks of React Native Testing Library. They let you find elements in the element tree, which represents your application's user interface when running under tests.
@@ -46,14 +48,14 @@ Consider the query `getByRole()`:
 
 The query variants describe the expected number (and timing) of matching elements, so they differ in return type.
 
-| Variant                                                                              | Assertion                     | Return type                            | Is Async? |
-| ------------------------------------------------------------------------------------ | ----------------------------- | -------------------------------------- | --------- |
-| [`getBy*`](/react-native-testing-library/13.x/docs/api/queries.md#get-by)            | Exactly one matching element  | `ReactTestInstance`                    | No        |
-| [`getAllBy*`](/react-native-testing-library/13.x/docs/api/queries.md#get-all-by)     | At least one matching element | `Array<ReactTestInstance>`             | No        |
-| [`queryBy*`](/react-native-testing-library/13.x/docs/api/queries.md#query-by)        | Zero or one matching element  | <code>ReactTestInstance \| null</code> | No        |
-| [`queryAllBy*`](/react-native-testing-library/13.x/docs/api/queries.md#query-all-by) | No assertion                  | `Array<ReactTestInstance>`             | No        |
-| [`findBy*`](/react-native-testing-library/13.x/docs/api/queries.md#find-by)          | Exactly one matching element  | `Promise<ReactTestInstance>`           | Yes       |
-| [`findAllBy*`](/react-native-testing-library/13.x/docs/api/queries.md#find-all-by)   | At least one matching element | `Promise<Array<ReactTestInstance>>`    | Yes       |
+| Variant | Assertion | Return type | Is Async? |
+| - | - | - | - |
+| [`getBy*`](/react-native-testing-library/13.x/docs/api/queries.md#get-by) | Exactly one matching element | `ReactTestInstance` | No |
+| [`getAllBy*`](/react-native-testing-library/13.x/docs/api/queries.md#get-all-by) | At least one matching element | `Array<ReactTestInstance>` | No |
+| [`queryBy*`](/react-native-testing-library/13.x/docs/api/queries.md#query-by) | Zero or one matching element | `ReactTestInstance | null` | No |
+| [`queryAllBy*`](/react-native-testing-library/13.x/docs/api/queries.md#query-all-by) | No assertion | `Array<ReactTestInstance>` | No |
+| [`findBy*`](/react-native-testing-library/13.x/docs/api/queries.md#find-by) | Exactly one matching element | `Promise<ReactTestInstance>` | Yes |
+| [`findAllBy*`](/react-native-testing-library/13.x/docs/api/queries.md#find-all-by) | At least one matching element | `Promise<Array<ReactTestInstance>>` | Yes |
 
 Queries work as implicit assertions on the number of matching elements and throw an error when the assertion fails.
 
@@ -199,19 +201,19 @@ const element3 = screen.getByRole('button', { name: 'Hello', disabled: true });
   - See [React Native's accessibilityState](https://reactnative.dev/docs/accessibility#accessibilitystate) docs to learn more about the `selected` state.
   - This option can alternatively be expressed using the [`toBeSelected()`](/react-native-testing-library/13.x/docs/api/jest-matchers.md#tobeselected) Jest matcher.
 
-- `checked`: You can filter elements by their checked state (coming either from `aria-checked` prop or `accessibilityState.checked` prop). The possible values are `true`, `false`, or `"mixed"`.
+* `checked`: You can filter elements by their checked state (coming either from `aria-checked` prop or `accessibilityState.checked` prop). The possible values are `true`, `false`, or `"mixed"`.
   - See [React Native's accessibilityState](https://reactnative.dev/docs/accessibility#accessibilitystate) docs to learn more about the `checked` state.
   - This option can alternatively be expressed using the [`toBeChecked()` / `toBePartiallyChecked()`](/react-native-testing-library/13.x/docs/api/jest-matchers.md#tobechecked) Jest matchers.
 
-- `busy`: You can filter elements by their busy state (coming either from `aria-busy` prop or `accessibilityState.busy` prop). The possible values are `true` or `false`. Querying `busy: false` will also match elements with `busy: undefined` (see the [wiki](https://github.com/callstack/react-native-testing-library/wiki/Accessibility:-State) for more details).
+* `busy`: You can filter elements by their busy state (coming either from `aria-busy` prop or `accessibilityState.busy` prop). The possible values are `true` or `false`. Querying `busy: false` will also match elements with `busy: undefined` (see the [wiki](https://github.com/callstack/react-native-testing-library/wiki/Accessibility:-State) for more details).
   - See [React Native's accessibilityState](https://reactnative.dev/docs/accessibility#accessibilitystate) docs to learn more about the `busy` state.
   - This option can alternatively be expressed using the [`toBeBusy()`](/react-native-testing-library/13.x/docs/api/jest-matchers.md#tobebusy) Jest matcher.
 
-- `expanded`: You can filter elements by their expanded state (coming either from `aria-expanded` prop or `accessibilityState.expanded` prop). The possible values are `true` or `false`.
+* `expanded`: You can filter elements by their expanded state (coming either from `aria-expanded` prop or `accessibilityState.expanded` prop). The possible values are `true` or `false`.
   - See [React Native's accessibilityState](https://reactnative.dev/docs/accessibility#accessibilitystate) docs to learn more about the `expanded` state.
   - This option can alternatively be expressed using the [`toBeExpanded()` / `toBeCollapsed()`](/react-native-testing-library/13.x/docs/api/jest-matchers.md#tobeexpanded) Jest matchers.
 
-- `value`: Filter elements by their accessibility value, based on either `aria-valuemin`, `aria-valuemax`, `aria-valuenow`, `aria-valuetext`, or `accessibilityValue` props. Accessibility value conceptually consists of numeric `min`, `max`, and `now` entries, as well as string `text` entry.
+* `value`: Filter elements by their accessibility value, based on either `aria-valuemin`, `aria-valuemax`, `aria-valuenow`, `aria-valuetext`, or `accessibilityValue` props. Accessibility value conceptually consists of numeric `min`, `max`, and `now` entries, as well as string `text` entry.
   - See React Native [accessibilityValue](https://reactnative.dev/docs/accessibility#accessibilityvalue) docs to learn more about the accessibility value concept.
   - This option can alternatively be expressed using the [`toHaveAccessibilityValue()`](/react-native-testing-library/13.x/docs/api/jest-matchers.md#tohaveaccessibilityvalue) Jest matcher.
 
@@ -376,7 +378,7 @@ In the spirit of [the guiding principles](https://testing-library.com/docs/guidi
 
 ### Common options
 
-Usually the query's first argument can be a **string** or a **regex**. All queries take at least the [`hidden`](#hidden-option) option as an optional second argument, and some queries accept more options that change string matching behavior. See [TextMatch](#textmatch) for more info.
+Usually the query's first argument can be a **string** or a **regex**. All queries take at least the [`hidden`](#includehiddenelements-option) option as an optional second argument, and some queries accept more options that change string matching behavior. See [TextMatch](#textmatch-type) for more info.
 
 #### `includeHiddenElements` option
 
@@ -511,7 +513,7 @@ The interface is the same as for other queries, but we won't provide full names 
 
 ### `UNSAFE_ByType`
 
-> UNSAFE\_getByType, UNSAFE\_getAllByType, UNSAFE\_queryByType, UNSAFE\_queryAllByType
+> UNSAFE_getByType, UNSAFE_getAllByType, UNSAFE_queryByType, UNSAFE_queryAllByType
 
 Returns a `ReactTestInstance` with a matching React component type.
 
@@ -521,7 +523,7 @@ This query has been marked unsafe because it requires knowledge about implementa
 
 ### `UNSAFE_ByProps`
 
-> UNSAFE\_getByProps, UNSAFE\_getAllByProps, UNSAFE\_queryByProps, UNSAFE\_queryAllByProps
+> UNSAFE_getByProps, UNSAFE_getAllByProps, UNSAFE_queryByProps, UNSAFE_queryAllByProps
 
 Returns a `ReactTestInstance` with matching props.
 

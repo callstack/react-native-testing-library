@@ -1,3 +1,5 @@
+> For AI agents: the complete documentation index is available at /react-native-testing-library/llms.txt, the full documentation bundle is available at /react-native-testing-library/llms-full.txt.
+
 # JavaScript Integration testing for React Native
 
 > The more your tests resemble the way your software is used, the more confidence they can give you.<br/>— Kent C. Dodds

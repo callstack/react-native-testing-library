@@ -1,3 +1,5 @@
+> For AI agents: the complete documentation index is available at /react-native-testing-library/llms.txt, the full documentation bundle is available at /react-native-testing-library/llms-full.txt.
+
 # LLM Guidelines for React Native Testing Library
 
 Actionable guidelines for writing tests with React Native Testing Library (RNTL) v14.
@@ -10,18 +12,18 @@ Actionable guidelines for writing tests with React Native Testing Library (RNTL)
 const result = await render(<Component />, options?);
 ```
 
-| Option    | Description                                                      |
-| --------- | ---------------------------------------------------------------- |
+| Option | Description |
+| - | - |
 | `wrapper` | React component to wrap the rendered component (e.g., providers) |
 
-| Return                | Description                                      |
-| --------------------- | ------------------------------------------------ |
-| `rerender(component)` | Re-render with a new component (async)           |
-| `unmount()`           | Unmount the rendered component (async)           |
-| `toJSON()`            | Get JSON representation for snapshots            |
-| `debug(options?)`     | Print the component tree to console              |
-| `container`           | Root host element of the rendered tree           |
-| `root`                | First child host element (your component's root) |
+| Return | Description |
+| - | - |
+| `rerender(component)` | Re-render with a new component (async) |
+| `unmount()` | Unmount the rendered component (async) |
+| `toJSON()` | Get JSON representation for snapshots |
+| `debug(options?)` | Print the component tree to console |
+| `container` | Root host element of the rendered tree |
+| `root` | First child host element (your component's root) |
 
 ### screen
 
@@ -38,16 +40,16 @@ screen.getByRole('button'); // Access queries via screen
 const { result, rerender, unmount } = await renderHook(() => useMyHook(), options?);
 ```
 
-| Option         | Description                                        |
-| -------------- | -------------------------------------------------- |
-| `initialProps` | Initial props passed to the hook                   |
-| `wrapper`      | React component to wrap the hook (e.g., providers) |
+| Option | Description |
+| - | - |
+| `initialProps` | Initial props passed to the hook |
+| `wrapper` | React component to wrap the hook (e.g., providers) |
 
-| Return             | Description                           |
-| ------------------ | ------------------------------------- |
-| `result.current`   | Current return value of the hook      |
+| Return | Description |
+| - | - |
+| `result.current` | Current return value of the hook |
 | `rerender(props?)` | Re-render hook with new props (async) |
-| `unmount()`        | Unmount the hook (async)              |
+| `unmount()` | Unmount the hook (async) |
 
 ## Query Selection
 
@@ -67,26 +69,26 @@ const { result, rerender, unmount } = await renderHook(() => useMyHook(), option
 
 ## Jest Matchers Reference
 
-| Matcher                           | Description                                                                                 |
-| --------------------------------- | ------------------------------------------------------------------------------------------- |
-| `toBeOnTheScreen()`               | Element is present in the element tree                                                      |
-| `toBeVisible()`                   | Element is visible (checks style, `aria-hidden`, `accessibilityElementsHidden`, ancestors)  |
-| `toBeEmptyElement()`              | Element has no children or text content                                                     |
-| `toContainElement(element)`       | Element contains another element                                                            |
-| `toBeEnabled()`                   | Element is not disabled (checks `aria-disabled`, `accessibilityState`)                      |
-| `toBeDisabled()`                  | Element has `aria-disabled` or `accessibilityState={{ disabled: true }}` (not from parents) |
-| `toBeBusy()`                      | Element has `aria-busy` or `accessibilityState={{ busy: true }}`                            |
-| `toBeChecked()`                   | Element has `aria-checked` or `accessibilityState={{ checked: true }}`                      |
-| `toBePartiallyChecked()`          | Element has `aria-checked="mixed"` or `accessibilityState={{ checked: 'mixed' }}`           |
-| `toBeSelected()`                  | Element has `aria-selected` or `accessibilityState={{ selected: true }}`                    |
-| `toBeExpanded()`                  | Element has `aria-expanded` or `accessibilityState={{ expanded: true }}`                    |
-| `toBeCollapsed()`                 | Element has `aria-expanded={false}` or `accessibilityState={{ expanded: false }}`           |
-| `toHaveTextContent(text)`         | Element has matching text content                                                           |
-| `toHaveDisplayValue(value)`       | TextInput has matching display value                                                        |
-| `toHaveAccessibleName(name?)`     | Element has matching `aria-label`, `accessibilityLabel`, or text content                    |
-| `toHaveAccessibilityValue(value)` | Element has matching `aria-value*` or `accessibilityValue`                                  |
-| `toHaveStyle(style)`              | Element has matching style                                                                  |
-| `toHaveProp(name, value?)`        | Element has prop (use semantic matchers when possible)                                      |
+| Matcher | Description |
+| - | - |
+| `toBeOnTheScreen()` | Element is present in the element tree |
+| `toBeVisible()` | Element is visible (checks style, `aria-hidden`, `accessibilityElementsHidden`, ancestors) |
+| `toBeEmptyElement()` | Element has no children or text content |
+| `toContainElement(element)` | Element contains another element |
+| `toBeEnabled()` | Element is not disabled (checks `aria-disabled`, `accessibilityState`) |
+| `toBeDisabled()` | Element has `aria-disabled` or `accessibilityState={{ disabled: true }}` (not from parents) |
+| `toBeBusy()` | Element has `aria-busy` or `accessibilityState={{ busy: true }}` |
+| `toBeChecked()` | Element has `aria-checked` or `accessibilityState={{ checked: true }}` |
+| `toBePartiallyChecked()` | Element has `aria-checked="mixed"` or `accessibilityState={{ checked: 'mixed' }}` |
+| `toBeSelected()` | Element has `aria-selected` or `accessibilityState={{ selected: true }}` |
+| `toBeExpanded()` | Element has `aria-expanded` or `accessibilityState={{ expanded: true }}` |
+| `toBeCollapsed()` | Element has `aria-expanded={false}` or `accessibilityState={{ expanded: false }}` |
+| `toHaveTextContent(text)` | Element has matching text content |
+| `toHaveDisplayValue(value)` | TextInput has matching display value |
+| `toHaveAccessibleName(name?)` | Element has matching `aria-label`, `accessibilityLabel`, or text content |
+| `toHaveAccessibilityValue(value)` | Element has matching `aria-value*` or `accessibilityValue` |
+| `toHaveStyle(style)` | Element has matching style |
+| `toHaveProp(name, value?)` | Element has prop (use semantic matchers when possible) |
 
 ## User Interactions
 
@@ -98,25 +100,25 @@ const { result, rerender, unmount } = await renderHook(() => useMyHook(), option
 const user = userEvent.setup();
 ```
 
-| Method                               | Description                                                                         |
-| ------------------------------------ | ----------------------------------------------------------------------------------- |
-| `user.press(element)`                | Press an element (triggers `pressIn`, `pressOut`, `press`)                          |
-| `user.longPress(element, options?)`  | Long press with optional `{ duration }`                                             |
+| Method | Description |
+| - | - |
+| `user.press(element)` | Press an element (triggers `pressIn`, `pressOut`, `press`) |
+| `user.longPress(element, options?)` | Long press with optional `{ duration }` |
 | `user.type(element, text, options?)` | Type into TextInput (triggers `focus`, `keyPress`, `change`, `changeText` per char) |
-| `user.clear(element)`                | Clear TextInput (select all + backspace)                                            |
-| `user.paste(element, text)`          | Paste text into TextInput                                                           |
-| `user.scrollTo(element, options)`    | Scroll a ScrollView with `{ y }` or `{ x }` offset                                  |
+| `user.clear(element)` | Clear TextInput (select all + backspace) |
+| `user.paste(element, text)` | Paste text into TextInput |
+| `user.scrollTo(element, options)` | Scroll a ScrollView with `{ y }` or `{ x }` offset |
 
 ### fireEvent (Low-level)
 
 Use only when `userEvent` doesn't support the event or when you need direct control.
 
-| Method                                   | Description                                   |
-| ---------------------------------------- | --------------------------------------------- |
-| `fireEvent(element, eventType, ...data)` | Fire any event by name                        |
-| `fireEvent.press(element)`               | Fire `onPress` only (no `pressIn`/`pressOut`) |
-| `fireEvent.changeText(element, text)`    | Fire `onChangeText` directly                  |
-| `fireEvent.scroll(element, eventData)`   | Fire `onScroll` with event data               |
+| Method | Description |
+| - | - |
+| `fireEvent(element, eventType, ...data)` | Fire any event by name |
+| `fireEvent.press(element)` | Fire `onPress` only (no `pressIn`/`pressOut`) |
+| `fireEvent.changeText(element, text)` | Fire `onChangeText` directly |
+| `fireEvent.scroll(element, eventData)` | Fire `onScroll` with event data |
 
 ## Async/Await (v14)
 

@@ -1,3 +1,5 @@
+> For AI agents: the complete documentation index is available at /react-native-testing-library/13.x/llms.txt, the full documentation bundle is available at /react-native-testing-library/13.x/llms-full.txt.
+
 # LLM Guidelines for React Native Testing Library
 
 Actionable guidelines for writing tests with React Native Testing Library (RNTL) v13.
@@ -10,18 +12,18 @@ Actionable guidelines for writing tests with React Native Testing Library (RNTL)
 const result = render(<Component />, options?);  // Sync in v13
 ```
 
-| Option           | Description                                                      |
-| ---------------- | ---------------------------------------------------------------- |
-| `wrapper`        | React component to wrap the rendered component (e.g., providers) |
-| `createNodeMock` | Function to create mock refs                                     |
+| Option | Description |
+| - | - |
+| `wrapper` | React component to wrap the rendered component (e.g., providers) |
+| `createNodeMock` | Function to create mock refs |
 
-| Return                | Description                            |
-| --------------------- | -------------------------------------- |
-| `rerender(component)` | Re-render with a new component         |
-| `unmount()`           | Unmount the rendered component         |
-| `toJSON()`            | Get JSON representation for snapshots  |
-| `debug(options?)`     | Print the component tree to console    |
-| `root`                | Root element of the rendered component |
+| Return | Description |
+| - | - |
+| `rerender(component)` | Re-render with a new component |
+| `unmount()` | Unmount the rendered component |
+| `toJSON()` | Get JSON representation for snapshots |
+| `debug(options?)` | Print the component tree to console |
+| `root` | Root element of the rendered component |
 
 ### screen
 
@@ -38,16 +40,16 @@ screen.getByRole('button'); // Access queries via screen
 const { result, rerender, unmount } = renderHook(() => useMyHook(), options?);  // Sync in v13
 ```
 
-| Option         | Description                                        |
-| -------------- | -------------------------------------------------- |
-| `initialProps` | Initial props passed to the hook                   |
-| `wrapper`      | React component to wrap the hook (e.g., providers) |
+| Option | Description |
+| - | - |
+| `initialProps` | Initial props passed to the hook |
+| `wrapper` | React component to wrap the hook (e.g., providers) |
 
-| Return             | Description                      |
-| ------------------ | -------------------------------- |
-| `result.current`   | Current return value of the hook |
-| `rerender(props?)` | Re-render hook with new props    |
-| `unmount()`        | Unmount the hook                 |
+| Return | Description |
+| - | - |
+| `result.current` | Current return value of the hook |
+| `rerender(props?)` | Re-render hook with new props |
+| `unmount()` | Unmount the hook |
 
 ## Query Selection
 
@@ -67,26 +69,26 @@ const { result, rerender, unmount } = renderHook(() => useMyHook(), options?);  
 
 ## Jest Matchers Reference
 
-| Matcher                           | Description                                                                                 |
-| --------------------------------- | ------------------------------------------------------------------------------------------- |
-| `toBeOnTheScreen()`               | Element is present in the element tree                                                      |
-| `toBeVisible()`                   | Element is visible (checks style, `aria-hidden`, `accessibilityElementsHidden`, ancestors)  |
-| `toBeEmptyElement()`              | Element has no children or text content                                                     |
-| `toContainElement(element)`       | Element contains another element                                                            |
-| `toBeEnabled()`                   | Element is not disabled (checks `aria-disabled`, `accessibilityState`, ancestors)           |
-| `toBeDisabled()`                  | Element has `aria-disabled` or `accessibilityState={{ disabled: true }}` (checks ancestors) |
-| `toBeBusy()`                      | Element has `aria-busy` or `accessibilityState={{ busy: true }}`                            |
-| `toBeChecked()`                   | Element has `aria-checked` or `accessibilityState={{ checked: true }}`                      |
-| `toBePartiallyChecked()`          | Element has `aria-checked="mixed"` or `accessibilityState={{ checked: 'mixed' }}`           |
-| `toBeSelected()`                  | Element has `aria-selected` or `accessibilityState={{ selected: true }}`                    |
-| `toBeExpanded()`                  | Element has `aria-expanded` or `accessibilityState={{ expanded: true }}`                    |
-| `toBeCollapsed()`                 | Element has `aria-expanded={false}` or `accessibilityState={{ expanded: false }}`           |
-| `toHaveTextContent(text)`         | Element has matching text content                                                           |
-| `toHaveDisplayValue(value)`       | TextInput has matching display value                                                        |
-| `toHaveAccessibleName(name?)`     | Element has matching `aria-label`, `accessibilityLabel`, or text content                    |
-| `toHaveAccessibilityValue(value)` | Element has matching `aria-value*` or `accessibilityValue`                                  |
-| `toHaveStyle(style)`              | Element has matching style                                                                  |
-| `toHaveProp(name, value?)`        | Element has prop (use semantic matchers when possible)                                      |
+| Matcher | Description |
+| - | - |
+| `toBeOnTheScreen()` | Element is present in the element tree |
+| `toBeVisible()` | Element is visible (checks style, `aria-hidden`, `accessibilityElementsHidden`, ancestors) |
+| `toBeEmptyElement()` | Element has no children or text content |
+| `toContainElement(element)` | Element contains another element |
+| `toBeEnabled()` | Element is not disabled (checks `aria-disabled`, `accessibilityState`, ancestors) |
+| `toBeDisabled()` | Element has `aria-disabled` or `accessibilityState={{ disabled: true }}` (checks ancestors) |
+| `toBeBusy()` | Element has `aria-busy` or `accessibilityState={{ busy: true }}` |
+| `toBeChecked()` | Element has `aria-checked` or `accessibilityState={{ checked: true }}` |
+| `toBePartiallyChecked()` | Element has `aria-checked="mixed"` or `accessibilityState={{ checked: 'mixed' }}` |
+| `toBeSelected()` | Element has `aria-selected` or `accessibilityState={{ selected: true }}` |
+| `toBeExpanded()` | Element has `aria-expanded` or `accessibilityState={{ expanded: true }}` |
+| `toBeCollapsed()` | Element has `aria-expanded={false}` or `accessibilityState={{ expanded: false }}` |
+| `toHaveTextContent(text)` | Element has matching text content |
+| `toHaveDisplayValue(value)` | TextInput has matching display value |
+| `toHaveAccessibleName(name?)` | Element has matching `aria-label`, `accessibilityLabel`, or text content |
+| `toHaveAccessibilityValue(value)` | Element has matching `aria-value*` or `accessibilityValue` |
+| `toHaveStyle(style)` | Element has matching style |
+| `toHaveProp(name, value?)` | Element has prop (use semantic matchers when possible) |
 
 ## User Interactions
 
@@ -98,25 +100,25 @@ const { result, rerender, unmount } = renderHook(() => useMyHook(), options?);  
 const user = userEvent.setup();
 ```
 
-| Method                                     | Description                                                                         |
-| ------------------------------------------ | ----------------------------------------------------------------------------------- |
-| `await user.press(element)`                | Press an element (triggers `pressIn`, `pressOut`, `press`)                          |
-| `await user.longPress(element, options?)`  | Long press with optional `{ duration }`                                             |
+| Method | Description |
+| - | - |
+| `await user.press(element)` | Press an element (triggers `pressIn`, `pressOut`, `press`) |
+| `await user.longPress(element, options?)` | Long press with optional `{ duration }` |
 | `await user.type(element, text, options?)` | Type into TextInput (triggers `focus`, `keyPress`, `change`, `changeText` per char) |
-| `await user.clear(element)`                | Clear TextInput (select all + backspace)                                            |
-| `await user.paste(element, text)`          | Paste text into TextInput                                                           |
-| `await user.scrollTo(element, options)`    | Scroll a ScrollView with `{ y }` or `{ x }` offset                                  |
+| `await user.clear(element)` | Clear TextInput (select all + backspace) |
+| `await user.paste(element, text)` | Paste text into TextInput |
+| `await user.scrollTo(element, options)` | Scroll a ScrollView with `{ y }` or `{ x }` offset |
 
 ### fireEvent (Low-level, Sync in v13)
 
 Use only when `userEvent` doesn't support the event or when you need direct control.
 
-| Method                                   | Description                                   |
-| ---------------------------------------- | --------------------------------------------- |
-| `fireEvent(element, eventName, ...data)` | Fire any event by name                        |
-| `fireEvent.press(element)`               | Fire `onPress` only (no `pressIn`/`pressOut`) |
-| `fireEvent.changeText(element, text)`    | Fire `onChangeText` directly                  |
-| `fireEvent.scroll(element, eventData)`   | Fire `onScroll` with event data               |
+| Method | Description |
+| - | - |
+| `fireEvent(element, eventName, ...data)` | Fire any event by name |
+| `fireEvent.press(element)` | Fire `onPress` only (no `pressIn`/`pressOut`) |
+| `fireEvent.changeText(element, text)` | Fire `onChangeText` directly |
+| `fireEvent.scroll(element, eventData)` | Fire `onScroll` with event data |
 
 ## Sync vs Async APIs (v13)
 

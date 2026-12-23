@@ -1,3 +1,5 @@
+> For AI agents: the complete documentation index is available at /react-native-testing-library/12.x/llms.txt, the full documentation bundle is available at /react-native-testing-library/12.x/llms-full.txt.
+
 # Network Requests
 
 ## Introduction
@@ -25,11 +27,12 @@ This is how the root of the application looks like:
 ```tsx title=network-requests/Phonebook.tsx
 import React, { useEffect, useState } from 'react';
 import { Text } from 'react-native';
-import { User } from './types';
-import ContactsList from './components/ContactsList';
-import FavoritesList from './components/FavoritesList';
+
 import getAllContacts from './api/getAllContacts';
 import getAllFavorites from './api/getAllFavorites';
+import ContactsList from './components/ContactsList';
+import FavoritesList from './components/FavoritesList';
+import { User } from './types';
 
 export default () => {
   const [usersData, setUsersData] = useState<User[]>([]);

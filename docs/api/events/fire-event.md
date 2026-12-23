@@ -1,3 +1,5 @@
+> For AI agents: the complete documentation index is available at /react-native-testing-library/llms.txt, the full documentation bundle is available at /react-native-testing-library/llms-full.txt.
+
 # Fire Event API
 
 ## `fireEvent` \{#fire-event}
@@ -144,7 +146,7 @@ await fireEvent.changeText(screen.getByPlaceholderText('Enter data'), CHANGE_TEX
 ### `fireEvent.scroll` \{#scroll}
 
 :::note
-Prefer [`user.scrollTo`](/react-native-testing-library/docs/api/events/user-event.md#scrollto) over `fireEvent.scroll` for `ScrollView`, `FlatList`, and `SectionList` components. User Event simulates events more realistically based on React Native runtime behavior.
+Prefer [`user.scrollTo`](/react-native-testing-library/docs/api/events/user-event.md#scroll-to) over `fireEvent.scroll` for `ScrollView`, `FlatList`, and `SectionList` components. User Event simulates events more realistically based on React Native runtime behavior.
 :::
 
 ```tsx

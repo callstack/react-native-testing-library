@@ -1,3 +1,5 @@
+> For AI agents: the complete documentation index is available at /react-native-testing-library/13.x/llms.txt, the full documentation bundle is available at /react-native-testing-library/13.x/llms-full.txt.
+
 # `renderHook` function
 
 ## `renderHook`
@@ -9,7 +11,7 @@ function renderHook<Result, Props>(
 ): RenderHookResult<Result, Props>;
 ```
 
-Renders a test component that calls the provided `callback`, including any hooks it calls, every time it renders. Returns a [`RenderHookResult`](#renderhookresult) object that you can interact with.
+Renders a test component that calls the provided `callback`, including any hooks it calls, every time it renders. Returns a [`RenderHookResult`](#result) object that you can interact with.
 
 ```ts
 import { renderHook } from '@testing-library/react-native';

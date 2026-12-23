@@ -1,3 +1,5 @@
+> For AI agents: the complete documentation index is available at /react-native-testing-library/13.x/llms.txt, the full documentation bundle is available at /react-native-testing-library/13.x/llms-full.txt.
+
 # React 19 & Suspense Support
 
 React 19 introduced full support for React Suspense, [`React.use()`](https://react.dev/reference/react/use), and other async rendering features to React Native [0.78.0](https://github.com/facebook/react-native/releases/tag/v0.78.0).
@@ -11,8 +13,8 @@ RNTL 13.3 introduces async versions of the core testing APIs to handle React 19'
 **Rendering APIs:**
 
 - **[`renderAsync`](/react-native-testing-library/13.x/docs/api/render.md#render-async)** - async version of `render`
-- **[`screen.rerenderAsync`](/react-native-testing-library/13.x/docs/api/screen.md#rerender-async)** - async version of `screen.rerender`
-- **[`screen.unmountAsync`](/react-native-testing-library/13.x/docs/api/screen.md#unmount-async)** - async version of `screen.unmount`
+- **[`screen.rerenderAsync`](/react-native-testing-library/13.x/docs/api/screen.md#rerenderasync)** - async version of `screen.rerender`
+- **[`screen.unmountAsync`](/react-native-testing-library/13.x/docs/api/screen.md#unmountasync)** - async version of `screen.unmount`
 
 **Event APIs:**
 
@@ -30,7 +32,7 @@ Many existing APIs continue to work without modification:
 
 ### Making tests async
 
-The main change is using [`renderAsync`](/react-native-testing-library/13.x/docs/api/render.md#renderasync) instead of `render`, which requires:
+The main change is using [`renderAsync`](/react-native-testing-library/13.x/docs/api/render.md#render-async) instead of `render`, which requires:
 
 1. Making your test function `async`
 2. Adding `await` before `renderAsync`

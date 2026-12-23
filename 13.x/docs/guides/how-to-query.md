@@ -1,3 +1,5 @@
+> For AI agents: the complete documentation index is available at /react-native-testing-library/13.x/llms.txt, the full documentation bundle is available at /react-native-testing-library/13.x/llms-full.txt.
+
 # How should I query?
 
 React Native Testing Library provides various query types for finding views in your tests. The number of queries might be confusing. This guide helps you pick the right queries for your test scenarios.
@@ -18,14 +20,14 @@ For this query, `getBy*` is the query variant, and `*ByRole` is the predicate.
 
 The query variants describe the expected number (and timing) of matching elements, so they differ in their return type.
 
-| Variant                                                                              | Assertion                     | Return type                            | Is Async? |
-| ------------------------------------------------------------------------------------ | ----------------------------- | -------------------------------------- | --------- |
-| [`getBy*`](/react-native-testing-library/13.x/docs/api/queries.md#get-by)            | Exactly one matching element  | `ReactTestInstance`                    | No        |
-| [`getAllBy*`](/react-native-testing-library/13.x/docs/api/queries.md#get-all-by)     | At least one matching element | `Array<ReactTestInstance>`             | No        |
-| [`queryBy*`](/react-native-testing-library/13.x/docs/api/queries.md#query-by)        | Zero or one matching element  | <code>ReactTestInstance \| null</code> | No        |
-| [`queryAllBy*`](/react-native-testing-library/13.x/docs/api/queries.md#query-all-by) | No assertion                  | `Array<ReactTestInstance>`             | No        |
-| [`findBy*`](/react-native-testing-library/13.x/docs/api/queries.md#find-by)          | Exactly one matching element  | `Promise<ReactTestInstance>`           | Yes       |
-| [`findAllBy*`](/react-native-testing-library/13.x/docs/api/queries.md#find-all-by)   | At least one matching element | `Promise<Array<ReactTestInstance>>`    | Yes       |
+| Variant | Assertion | Return type | Is Async? |
+| - | - | - | - |
+| [`getBy*`](/react-native-testing-library/13.x/docs/api/queries.md#get-by) | Exactly one matching element | `ReactTestInstance` | No |
+| [`getAllBy*`](/react-native-testing-library/13.x/docs/api/queries.md#get-all-by) | At least one matching element | `Array<ReactTestInstance>` | No |
+| [`queryBy*`](/react-native-testing-library/13.x/docs/api/queries.md#query-by) | Zero or one matching element | `ReactTestInstance | null` | No |
+| [`queryAllBy*`](/react-native-testing-library/13.x/docs/api/queries.md#query-all-by) | No assertion | `Array<ReactTestInstance>` | No |
+| [`findBy*`](/react-native-testing-library/13.x/docs/api/queries.md#find-by) | Exactly one matching element | `Promise<ReactTestInstance>` | Yes |
+| [`findAllBy*`](/react-native-testing-library/13.x/docs/api/queries.md#find-all-by) | At least one matching element | `Promise<Array<ReactTestInstance>>` | Yes |
 
 Queries work as implicit assertions on the number of matching elements and will throw an error when the assertion fails.
 
@@ -46,15 +48,17 @@ Avoid using `queryAllBy*` in regular tests, as it provides no assertions on the 
 
 The query predicate describes how you decide whether to match the given element.
 
-| Predicate                                                                                          | Supported elements | Inspected props                                                                             |
-| -------------------------------------------------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------- |
-| [`*ByRole`](/react-native-testing-library/13.x/docs/api/queries.md#by-role)                        | all host elements  | `role`, `accessibilityRole`,<br /> optional: accessible name, accessibility state and value |
-| [`*ByLabelText`](/react-native-testing-library/13.x/docs/api/queries.md#by-label-text)             | all host elements  | `aria-label`, `aria-labelledby`,<br /> `accessibilityLabel`, `accessibilityLabelledBy`      |
-| [`*ByDisplayValue`](/react-native-testing-library/13.x/docs/api/queries.md#by-display-value)       | `TextInput`        | `value`, `defaultValue`                                                                     |
-| [`*ByPlaceholderText`](/react-native-testing-library/13.x/docs/api/queries.md#by-placeholder-text) | `TextInput`        | `placeholder`                                                                               |
-| [`*ByText`](/react-native-testing-library/13.x/docs/api/queries.md#by-text)                        | `Text`             | `children` (text content)                                                                   |
-| [`*ByHintText`](/react-native-testing-library/13.x/docs/api/queries.md#by-hint-text)               | all host elements  | `accessibilityHint`                                                                         |
-| [`*ByTestId`](/react-native-testing-library/13.x/docs/api/queries.md#by-test-id)                   | all host elements  | `testID`                                                                                    |
+| Predicate | Supported elements | Inspected props |
+| - | - | - |
+| [`*ByRole`](/react-native-testing-library/13.x/docs/api/queries.md#by-role) | all host elements | `role`, `accessibilityRole`,
+ optional: accessible name, accessibility state and value |
+| [`*ByLabelText`](/react-native-testing-library/13.x/docs/api/queries.md#by-label-text) | all host elements | `aria-label`, `aria-labelledby`,
+ `accessibilityLabel`, `accessibilityLabelledBy` |
+| [`*ByDisplayValue`](/react-native-testing-library/13.x/docs/api/queries.md#by-display-value) | `TextInput` | `value`, `defaultValue` |
+| [`*ByPlaceholderText`](/react-native-testing-library/13.x/docs/api/queries.md#by-placeholder-text) | `TextInput` | `placeholder` |
+| [`*ByText`](/react-native-testing-library/13.x/docs/api/queries.md#by-text) | `Text` | `children` (text content) |
+| [`*ByHintText`](/react-native-testing-library/13.x/docs/api/queries.md#by-hint-text) | all host elements | `accessibilityHint` |
+| [`*ByTestId`](/react-native-testing-library/13.x/docs/api/queries.md#by-test-id) | all host elements | `testID` |
 
 ### Idiomatic query predicates
 

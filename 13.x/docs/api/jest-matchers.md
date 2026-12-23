@@ -1,3 +1,5 @@
+> For AI agents: the complete documentation index is available at /react-native-testing-library/13.x/llms.txt, the full documentation bundle is available at /react-native-testing-library/13.x/llms-full.txt.
+
 # Jest matchers
 
 This guide describes built-in Jest matchers. These matchers provide readable assertions with accessibility support.

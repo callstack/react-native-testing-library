@@ -1,3 +1,5 @@
+> For AI agents: the complete documentation index is available at /react-native-testing-library/llms.txt, the full documentation bundle is available at /react-native-testing-library/llms-full.txt.
+
 # Custom `render` function
 
 ### Summary
@@ -28,6 +30,7 @@ export async function renderWithProviders<T>(
 
 ```tsx title=custom-render/index.test.tsx
 import { screen } from '@testing-library/react-native';
+
 import { renderWithProviders } from '../test-utils';
 // ...
 

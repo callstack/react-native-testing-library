@@ -2,6 +2,8 @@
 url: /react-native-testing-library/12.x/cookbook/advanced/network-requests.md
 ---
 
+> For AI agents: the complete documentation index is available at /react-native-testing-library/12.x/llms.txt, the full documentation bundle is available at /react-native-testing-library/12.x/llms-full.txt.
+
 # Network Requests
 
 ## Introduction
@@ -29,11 +31,12 @@ This is how the root of the application looks like:
 ```tsx title=network-requests/Phonebook.tsx
 import React, { useEffect, useState } from 'react';
 import { Text } from 'react-native';
-import { User } from './types';
-import ContactsList from './components/ContactsList';
-import FavoritesList from './components/FavoritesList';
+
 import getAllContacts from './api/getAllContacts';
 import getAllFavorites from './api/getAllFavorites';
+import ContactsList from './components/ContactsList';
+import FavoritesList from './components/FavoritesList';
+import { User } from './types';
 
 export default () => {
   const [usersData, setUsersData] = useState<User[]>([]);
@@ -389,6 +392,8 @@ Explore more advanced scenarios for mocking network requests with MSW:
 url: /react-native-testing-library/12.x/cookbook/basics/async-tests.md
 ---
 
+> For AI agents: the complete documentation index is available at /react-native-testing-library/12.x/llms.txt, the full documentation bundle is available at /react-native-testing-library/12.x/llms-full.txt.
+
 # Async tests
 
 ## Summary
@@ -538,6 +543,8 @@ Note: you do not need to advance timers by hand when using User Event API, as it
 url: /react-native-testing-library/12.x/cookbook/basics/custom-render.md
 ---
 
+> For AI agents: the complete documentation index is available at /react-native-testing-library/12.x/llms.txt, the full documentation bundle is available at /react-native-testing-library/12.x/llms-full.txt.
+
 # Custom `render` function
 
 ### Summary
@@ -568,6 +575,7 @@ export function renderWithProviders<T>(
 
 ```tsx title=custom-render/index.test.tsx
 import { screen } from '@testing-library/react-native';
+
 import { renderWithProviders } from '../test-utils';
 // ...
 
@@ -623,6 +631,8 @@ test('renders SomeScreen', async () => {
 url: /react-native-testing-library/12.x/cookbook/index.md
 ---
 
+> For AI agents: the complete documentation index is available at /react-native-testing-library/12.x/llms.txt, the full documentation bundle is available at /react-native-testing-library/12.x/llms-full.txt.
+
 # Introduction
 
 Welcome to the **React Native Testing Library (RNTL) Cookbook**!
@@ -659,6 +669,8 @@ ideas, ask questions, or provide feedback.
 url: /react-native-testing-library/12.x/cookbook/state-management/jotai.md
 ---
 
+> For AI agents: the complete documentation index is available at /react-native-testing-library/12.x/llms.txt, the full documentation bundle is available at /react-native-testing-library/12.x/llms-full.txt.
+
 # Jotai
 
 ## Introduction
@@ -674,10 +686,11 @@ Let's assume we have a simple task list component that uses Jotai for state mana
 component has a list of tasks, a text input for typing new task name and a button to add a new task to the list.
 
 ```tsx title=state-management/jotai/TaskList.tsx
-import * as React from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
 import { useAtom } from 'jotai';
 import { nanoid } from 'nanoid';
+import * as React from 'react';
+import { Pressable, Text, TextInput, View } from 'react-native';
+
 import { newTaskTitleAtom, tasksAtom } from './state';
 
 export function TaskList() {
@@ -727,11 +740,12 @@ function. Although it is sufficient to test the empty state of the `TaskList` co
 enough to test the component with initial tasks present in the list.
 
 ```tsx title=status-management/jotai/__tests__/TaskList.test.tsx
-import * as React from 'react';
 import { render, screen, userEvent } from '@testing-library/react-native';
-import { renderWithAtoms } from './test-utils';
-import { TaskList } from './TaskList';
+import * as React from 'react';
+
 import { newTaskTitleAtom, tasksAtom } from './state';
+import { TaskList } from './TaskList';
+import { renderWithAtoms } from './test-utils';
 import { Task } from './types';
 
 jest.useFakeTimers();
@@ -750,10 +764,10 @@ hydrate the atoms with initial values. This function will accept the initial ato
 corresponding values as an argument.
 
 ```tsx title=status-management/jotai/test-utils.tsx
-import * as React from 'react';
 import { render } from '@testing-library/react-native';
 import { useHydrateAtoms } from 'jotai/utils';
 import { PrimitiveAtom } from 'jotai/vanilla/atom';
+import * as React from 'react';
 
 // Jotai types are not well exported, so we will make our life easier by using `any`.
 export type AtomInitialValueTuple<T> = [PrimitiveAtom<T>, T];
@@ -836,6 +850,7 @@ we have a set of functions to get tasks and set tasks, which change the state of
 
 ```tsx title=state-management/jotai/state.ts
 import { atom, createStore } from 'jotai';
+
 import { Task } from './types';
 
 export const tasksAtom = atom<Task[]>([]);
@@ -891,6 +906,8 @@ in different states and scenarios, ensuring they behave as expected.
 ---
 url: /react-native-testing-library/12.x/docs/advanced/testing-env.md
 ---
+
+> For AI agents: the complete documentation index is available at /react-native-testing-library/12.x/llms.txt, the full documentation bundle is available at /react-native-testing-library/12.x/llms-full.txt.
 
 # Testing environment
 
@@ -1044,6 +1061,8 @@ Only `UNSAFE_*ByType` and `UNSAFE_*ByProps` queries can return both host and com
 ---
 url: /react-native-testing-library/12.x/docs/advanced/understanding-act.md
 ---
+
+> For AI agents: the complete documentation index is available at /react-native-testing-library/12.x/llms.txt, the full documentation bundle is available at /react-native-testing-library/12.x/llms-full.txt.
 
 # Understanding `act` function
 
@@ -1276,6 +1295,8 @@ The exact reasons why you might see async `act()` warnings vary, but finally it 
 url: /react-native-testing-library/12.x/docs/api.md
 ---
 
+> For AI agents: the complete documentation index is available at /react-native-testing-library/12.x/llms.txt, the full documentation bundle is available at /react-native-testing-library/12.x/llms-full.txt.
+
 # API Overview
 
 React Native Testing Library consists of following APIs:
@@ -1300,6 +1321,8 @@ React Native Testing Library consists of following APIs:
 ---
 url: /react-native-testing-library/12.x/docs/api/events/fire-event.md
 ---
+
+> For AI agents: the complete documentation index is available at /react-native-testing-library/12.x/llms.txt, the full documentation bundle is available at /react-native-testing-library/12.x/llms-full.txt.
 
 # Fire Event API
 
@@ -1456,7 +1479,7 @@ fireEvent.scroll(screen.getByText('scroll-view'), eventData);
 
 :::note
 
-Prefer using [`user.scrollTo`](/react-native-testing-library/12.x/docs/api/events/user-event.md#scrollto) over `fireEvent.scroll` for `ScrollView`, `FlatList`, and `SectionList` components. User Event provides a more realistic event simulation based on React Native runtime behavior.
+Prefer using [`user.scrollTo`](/react-native-testing-library/12.x/docs/api/events/user-event.md#scroll-to) over `fireEvent.scroll` for `ScrollView`, `FlatList`, and `SectionList` components. User Event provides a more realistic event simulation based on React Native runtime behavior.
 
 :::
 
@@ -1465,6 +1488,8 @@ Prefer using [`user.scrollTo`](/react-native-testing-library/12.x/docs/api/event
 ---
 url: /react-native-testing-library/12.x/docs/api/events/user-event.md
 ---
+
+> For AI agents: the complete documentation index is available at /react-native-testing-library/12.x/llms.txt, the full documentation bundle is available at /react-native-testing-library/12.x/llms-full.txt.
 
 # User Event interactions
 
@@ -1776,6 +1801,8 @@ The sequence of events depends on whether the scroll includes an optional moment
 url: /react-native-testing-library/12.x/docs/api/jest-matchers.md
 ---
 
+> For AI agents: the complete documentation index is available at /react-native-testing-library/12.x/llms.txt, the full documentation bundle is available at /react-native-testing-library/12.x/llms-full.txt.
+
 # Jest matchers
 
 :::info RNTL minimal version
@@ -2007,6 +2034,8 @@ This matcher should be treated as an escape hatch to be used when all other matc
 url: /react-native-testing-library/12.x/docs/api/misc/accessibility.md
 ---
 
+> For AI agents: the complete documentation index is available at /react-native-testing-library/12.x/llms.txt, the full documentation bundle is available at /react-native-testing-library/12.x/llms-full.txt.
+
 # Accessibility
 
 ## `isHiddenFromAccessibility`
@@ -2040,6 +2069,8 @@ Specifying `accessible={false}`, `accessiblityRole="none"`, or `importantForAcce
 ---
 url: /react-native-testing-library/12.x/docs/api/misc/async.md
 ---
+
+> For AI agents: the complete documentation index is available at /react-native-testing-library/12.x/llms.txt, the full documentation bundle is available at /react-native-testing-library/12.x/llms-full.txt.
 
 # Async utilities
 
@@ -2186,6 +2217,8 @@ If you receive warnings related to `act()` function consult our [Understanding A
 url: /react-native-testing-library/12.x/docs/api/misc/config.md
 ---
 
+> For AI agents: the complete documentation index is available at /react-native-testing-library/12.x/llms.txt, the full documentation bundle is available at /react-native-testing-library/12.x/llms-full.txt.
+
 # Configuration
 
 ## `configure`
@@ -2207,13 +2240,13 @@ Default timeout, in ms, for async helper functions (`waitFor`, `waitForElementTo
 
 ### `defaultIncludeHiddenElements` option
 
-Default value for [includeHiddenElements](/react-native-testing-library/12.x/docs/api/queries.md#includehiddenelements-option) query option for all queries. The default value is set to `false`, so all queries will not match [elements hidden from accessibility](#ishiddenfromaccessibility). This is because the users of the app would not be able to see such elements.
+Default value for [includeHiddenElements](/react-native-testing-library/12.x/docs/api/queries.md#includehiddenelements-option) query option for all queries. The default value is set to `false`, so all queries will not match [elements hidden from accessibility](/react-native-testing-library/12.x/docs/api/misc/accessibility.md#ishiddenfromaccessibility). This is because the users of the app would not be able to see such elements.
 
 This option is also available as `defaultHidden` alias for compatibility with [React Testing Library](https://testing-library.com/docs/dom-testing-library/api-configuration/#defaulthidden).
 
 ### `defaultDebugOptions` option
 
-Default [debug options](#debug) to be used when calling `debug()`. These default options will be overridden by the ones you specify directly when calling `debug()`.
+Default [debug options](/react-native-testing-library/12.x/docs/api/screen.md#debug) to be used when calling `debug()`. These default options will be overridden by the ones you specify directly when calling `debug()`.
 
 ### `concurrentRoot` option \{#concurrent-root}
 
@@ -2248,6 +2281,8 @@ $ RNTL_SKIP_AUTO_DETECT_FAKE_TIMERS=true jest
 ---
 url: /react-native-testing-library/12.x/docs/api/misc/other.md
 ---
+
+> For AI agents: the complete documentation index is available at /react-native-testing-library/12.x/llms.txt, the full documentation bundle is available at /react-native-testing-library/12.x/llms-full.txt.
 
 # Other helpers
 
@@ -2330,6 +2365,8 @@ Failing to call `cleanup` when you've called `render` could result in a memory l
 ---
 url: /react-native-testing-library/12.x/docs/api/misc/render-hook.md
 ---
+
+> For AI agents: the complete documentation index is available at /react-native-testing-library/12.x/llms.txt, the full documentation bundle is available at /react-native-testing-library/12.x/llms-full.txt.
 
 # `renderHook` function
 
@@ -2464,6 +2501,8 @@ it('should use context value', () => {
 url: /react-native-testing-library/12.x/docs/api/queries.md
 ---
 
+> For AI agents: the complete documentation index is available at /react-native-testing-library/12.x/llms.txt, the full documentation bundle is available at /react-native-testing-library/12.x/llms-full.txt.
+
 # Queries
 
 Queries are one of the main building blocks for the React Native Testing Library. They enable you to find relevant elements in the element tree, which represents your application's user interface when running under tests.
@@ -2515,14 +2554,14 @@ For this query, `getBy*` is the query variant, and `*ByRole` is the predicate.
 
 The query variants describe the expected number (and timing) of matching elements, so they differ in their return type.
 
-| Variant                                                                              | Assertion                     | Return type                            | Is Async? |
-| ------------------------------------------------------------------------------------ | ----------------------------- | -------------------------------------- | --------- |
-| [`getBy*`](/react-native-testing-library/12.x/docs/api/queries.md#get-by)            | Exactly one matching element  | `ReactTestInstance`                    | No        |
-| [`getAllBy*`](/react-native-testing-library/12.x/docs/api/queries.md#get-all-by)     | At least one matching element | `Array<ReactTestInstance>`             | No        |
-| [`queryBy*`](/react-native-testing-library/12.x/docs/api/queries.md#query-by)        | Zero or one matching element  | <code>ReactTestInstance \| null</code> | No        |
-| [`queryAllBy*`](/react-native-testing-library/12.x/docs/api/queries.md#query-all-by) | No assertion                  | `Array<ReactTestInstance>`             | No        |
-| [`findBy*`](/react-native-testing-library/12.x/docs/api/queries.md#find-by)          | Exactly one matching element  | `Promise<ReactTestInstance>`           | Yes       |
-| [`findAllBy*`](/react-native-testing-library/12.x/docs/api/queries.md#find-all-by)   | At least one matching element | `Promise<Array<ReactTestInstance>>`    | Yes       |
+| Variant | Assertion | Return type | Is Async? |
+| - | - | - | - |
+| [`getBy*`](/react-native-testing-library/12.x/docs/api/queries.md#get-by) | Exactly one matching element | `ReactTestInstance` | No |
+| [`getAllBy*`](/react-native-testing-library/12.x/docs/api/queries.md#get-all-by) | At least one matching element | `Array<ReactTestInstance>` | No |
+| [`queryBy*`](/react-native-testing-library/12.x/docs/api/queries.md#query-by) | Zero or one matching element | `ReactTestInstance | null` | No |
+| [`queryAllBy*`](/react-native-testing-library/12.x/docs/api/queries.md#query-all-by) | No assertion | `Array<ReactTestInstance>` | No |
+| [`findBy*`](/react-native-testing-library/12.x/docs/api/queries.md#find-by) | Exactly one matching element | `Promise<ReactTestInstance>` | Yes |
+| [`findAllBy*`](/react-native-testing-library/12.x/docs/api/queries.md#find-all-by) | At least one matching element | `Promise<Array<ReactTestInstance>>` | Yes |
 
 Queries work as implicit assertions on the number of matching elements and will throw an error when the assertion fails.
 
@@ -2668,19 +2707,19 @@ const element3 = screen.getByRole('button', { name: 'Hello', disabled: true });
   - See [React Native's accessibilityState](https://reactnative.dev/docs/accessibility#accessibilitystate) docs to learn more about the `selected` state.
   - This option can alternatively be expressed using the [`toBeSelected()`](/react-native-testing-library/12.x/docs/api/jest-matchers.md#tobeselected) Jest matcher.
 
-- `checked`: You can filter elements by their checked state (coming either from `aria-checked` prop or `accessbilityState.checked` prop). The possible values are `true`, `false`, or `"mixed"`.
+* `checked`: You can filter elements by their checked state (coming either from `aria-checked` prop or `accessbilityState.checked` prop). The possible values are `true`, `false`, or `"mixed"`.
   - See [React Native's accessibilityState](https://reactnative.dev/docs/accessibility#accessibilitystate) docs to learn more about the `checked` state.
   - This option can alternatively be expressed using the [`toBeChecked()` / `toBePartiallyChecked()`](/react-native-testing-library/12.x/docs/api/jest-matchers.md#tobechecked) Jest matchers.
 
-- `busy`: You can filter elements by their busy state (coming either from `aria-busy` prop or `accessbilityState.busy` prop). The possible values are `true` or `false`. Querying `busy: false` will also match elements with `busy: undefined` (see the [wiki](https://github.com/callstack/react-native-testing-library/wiki/Accessibility:-State) for more details).
+* `busy`: You can filter elements by their busy state (coming either from `aria-busy` prop or `accessbilityState.busy` prop). The possible values are `true` or `false`. Querying `busy: false` will also match elements with `busy: undefined` (see the [wiki](https://github.com/callstack/react-native-testing-library/wiki/Accessibility:-State) for more details).
   - See [React Native's accessibilityState](https://reactnative.dev/docs/accessibility#accessibilitystate) docs to learn more about the `busy` state.
   - This option can alternatively be expressed using the [`toBeBusy()`](/react-native-testing-library/12.x/docs/api/jest-matchers.md#tobebusy) Jest matcher.
 
-- `expanded`: You can filter elements by their expanded state (coming either from `aria-expanded` prop or `accessbilityState.expanded` prop). The possible values are `true` or `false`.
+* `expanded`: You can filter elements by their expanded state (coming either from `aria-expanded` prop or `accessbilityState.expanded` prop). The possible values are `true` or `false`.
   - See [React Native's accessibilityState](https://reactnative.dev/docs/accessibility#accessibilitystate) docs to learn more about the `expanded` state.
   - This option can alternatively be expressed using the [`toBeExpanded()` / `toBeCollapsed()`](/react-native-testing-library/12.x/docs/api/jest-matchers.md#tobeexpanded) Jest matchers.
 
-- `value`: Filter elements by their accessibility value, based on either `aria-valuemin`, `aria-valuemax`, `aria-valuenow`, `aria-valuetext` or `accessibilityValue` props. Accessiblity value conceptually consists of numeric `min`, `max` and `now` entries, as well as string `text` entry.
+* `value`: Filter elements by their accessibility value, based on either `aria-valuemin`, `aria-valuemax`, `aria-valuenow`, `aria-valuetext` or `accessibilityValue` props. Accessiblity value conceptually consists of numeric `min`, `max` and `now` entries, as well as string `text` entry.
   - See React Native [accessibilityValue](https://reactnative.dev/docs/accessibility#accessibilityvalue) docs to learn more about the accessibility value concept.
   - This option can alternatively be expressed using the [`toHaveAccessibilityValue()`](/react-native-testing-library/12.x/docs/api/jest-matchers.md#tohaveaccessibilityvalue) Jest matcher.
 
@@ -2845,7 +2884,7 @@ In the spirit of [the guiding principles](https://testing-library.com/docs/guidi
 
 ### Common options
 
-Usually query first argument can be a **string** or a **regex**. All queries take at least the [`hidden`](#hidden-option) option as an optionnal second argument and some queries accept more options which change string matching behaviour. See [TextMatch](#textmatch) for more info.
+Usually query first argument can be a **string** or a **regex**. All queries take at least the [`hidden`](#includehiddenelements-option) option as an optionnal second argument and some queries accept more options which change string matching behaviour. See [TextMatch](#textmatch-type) for more info.
 
 #### `includeHiddenElements` option
 
@@ -2980,7 +3019,7 @@ The interface is the same as for other queries, but we won't provide full names 
 
 ### `UNSAFE_ByType`
 
-> UNSAFE\_getByType, UNSAFE\_getAllByType, UNSAFE\_queryByType, UNSAFE\_queryAllByType
+> UNSAFE_getByType, UNSAFE_getAllByType, UNSAFE_queryByType, UNSAFE_queryAllByType
 
 Returns a `ReactTestInstance` with matching a React component type.
 
@@ -2990,7 +3029,7 @@ This query has been marked unsafe, since it requires knowledge about implementat
 
 ### `UNSAFE_ByProps`
 
-> UNSAFE\_getByProps, UNSAFE\_getAllByProps, UNSAFE\_queryByProps, UNSAFE\_queryAllByProps
+> UNSAFE_getByProps, UNSAFE_getAllByProps, UNSAFE_queryByProps, UNSAFE_queryAllByProps
 
 Returns a `ReactTestInstance` with matching props object.
 
@@ -3003,6 +3042,8 @@ This query has been marked unsafe, since it requires knowledge about implementat
 ---
 url: /react-native-testing-library/12.x/docs/api/render.md
 ---
+
+> For AI agents: the complete documentation index is available at /react-native-testing-library/12.x/llms.txt, the full documentation bundle is available at /react-native-testing-library/12.x/llms-full.txt.
 
 # `render` function
 
@@ -3075,6 +3116,8 @@ See [this article](https://kentcdodds.com/blog/common-mistakes-with-react-testin
 ---
 url: /react-native-testing-library/12.x/docs/api/screen.md
 ---
+
+> For AI agents: the complete documentation index is available at /react-native-testing-library/12.x/llms.txt, the full documentation bundle is available at /react-native-testing-library/12.x/llms-full.txt.
 
 # `screen` object
 
@@ -3233,6 +3276,8 @@ This API has been previously named `container` for compatibility with [React Tes
 url: /react-native-testing-library/12.x/docs/guides/community-resources.md
 ---
 
+> For AI agents: the complete documentation index is available at /react-native-testing-library/12.x/llms.txt, the full documentation bundle is available at /react-native-testing-library/12.x/llms-full.txt.
+
 # Community resources
 
 ## Recommended content
@@ -3252,6 +3297,8 @@ url: /react-native-testing-library/12.x/docs/guides/community-resources.md
 ---
 url: /react-native-testing-library/12.x/docs/guides/faq.md
 ---
+
+> For AI agents: the complete documentation index is available at /react-native-testing-library/12.x/llms.txt, the full documentation bundle is available at /react-native-testing-library/12.x/llms-full.txt.
 
 # FAQ
 
@@ -3299,6 +3346,8 @@ We encourage you to migrate existing tests to use the [User Event interactions](
 url: /react-native-testing-library/12.x/docs/guides/how-to-query.md
 ---
 
+> For AI agents: the complete documentation index is available at /react-native-testing-library/12.x/llms.txt, the full documentation bundle is available at /react-native-testing-library/12.x/llms-full.txt.
+
 # How should I query?
 
 React Native Testing Library provides various query types, allowing great flexibility in finding views appropriate for your tests. At the same time, the number of queries might be confusing. This guide aims to help you pick the correct queries for your test scenarios.
@@ -3319,14 +3368,14 @@ For this query, `getBy*` is the query variant, and `*ByRole` is the predicate.
 
 The query variants describe the expected number (and timing) of matching elements, so they differ in their return type.
 
-| Variant                                                                              | Assertion                     | Return type                            | Is Async? |
-| ------------------------------------------------------------------------------------ | ----------------------------- | -------------------------------------- | --------- |
-| [`getBy*`](/react-native-testing-library/12.x/docs/api/queries.md#get-by)            | Exactly one matching element  | `ReactTestInstance`                    | No        |
-| [`getAllBy*`](/react-native-testing-library/12.x/docs/api/queries.md#get-all-by)     | At least one matching element | `Array<ReactTestInstance>`             | No        |
-| [`queryBy*`](/react-native-testing-library/12.x/docs/api/queries.md#query-by)        | Zero or one matching element  | <code>ReactTestInstance \| null</code> | No        |
-| [`queryAllBy*`](/react-native-testing-library/12.x/docs/api/queries.md#query-all-by) | No assertion                  | `Array<ReactTestInstance>`             | No        |
-| [`findBy*`](/react-native-testing-library/12.x/docs/api/queries.md#find-by)          | Exactly one matching element  | `Promise<ReactTestInstance>`           | Yes       |
-| [`findAllBy*`](/react-native-testing-library/12.x/docs/api/queries.md#find-all-by)   | At least one matching element | `Promise<Array<ReactTestInstance>>`    | Yes       |
+| Variant | Assertion | Return type | Is Async? |
+| - | - | - | - |
+| [`getBy*`](/react-native-testing-library/12.x/docs/api/queries.md#get-by) | Exactly one matching element | `ReactTestInstance` | No |
+| [`getAllBy*`](/react-native-testing-library/12.x/docs/api/queries.md#get-all-by) | At least one matching element | `Array<ReactTestInstance>` | No |
+| [`queryBy*`](/react-native-testing-library/12.x/docs/api/queries.md#query-by) | Zero or one matching element | `ReactTestInstance | null` | No |
+| [`queryAllBy*`](/react-native-testing-library/12.x/docs/api/queries.md#query-all-by) | No assertion | `Array<ReactTestInstance>` | No |
+| [`findBy*`](/react-native-testing-library/12.x/docs/api/queries.md#find-by) | Exactly one matching element | `Promise<ReactTestInstance>` | Yes |
+| [`findAllBy*`](/react-native-testing-library/12.x/docs/api/queries.md#find-all-by) | At least one matching element | `Promise<Array<ReactTestInstance>>` | Yes |
 
 Queries work as implicit assertions on the number of matching elements and will throw an error when the assertion fails.
 
@@ -3347,15 +3396,17 @@ Avoid using `queryAllBy*` in regular tests, as it provides no assertions on the 
 
 The query predicate describes how you decide whether to match the given element.
 
-| Predicate                                                                                          | Supported elements | Inspected props                                                                             |
-| -------------------------------------------------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------- |
-| [`*ByRole`](/react-native-testing-library/12.x/docs/api/queries.md#by-role)                        | all host elements  | `role`, `accessibilityRole`,<br /> optional: accessible name, accessibility state and value |
-| [`*ByLabelText`](/react-native-testing-library/12.x/docs/api/queries.md#by-label-text)             | all host elements  | `aria-label`, `aria-labelledby`,<br /> `accessibilityLabel`, `accessibilityLabelledBy`      |
-| [`*ByDisplayValue`](/react-native-testing-library/12.x/docs/api/queries.md#by-display-value)       | `TextInput`        | `value`, `defaultValue`                                                                     |
-| [`*ByPlaceholderText`](/react-native-testing-library/12.x/docs/api/queries.md#by-placeholder-text) | `TextInput`        | `placeholder`                                                                               |
-| [`*ByText`](/react-native-testing-library/12.x/docs/api/queries.md#by-text)                        | `Text`             | `children` (text content)                                                                   |
-| [`*ByHintText`](/react-native-testing-library/12.x/docs/api/queries.md#by-hint-text)               | all host elements  | `accessibilityHint`                                                                         |
-| [`*ByTestId`](/react-native-testing-library/12.x/docs/api/queries.md#by-test-id)                   | all host elements  | `testID`                                                                                    |
+| Predicate | Supported elements | Inspected props |
+| - | - | - |
+| [`*ByRole`](/react-native-testing-library/12.x/docs/api/queries.md#by-role) | all host elements | `role`, `accessibilityRole`,
+ optional: accessible name, accessibility state and value |
+| [`*ByLabelText`](/react-native-testing-library/12.x/docs/api/queries.md#by-label-text) | all host elements | `aria-label`, `aria-labelledby`,
+ `accessibilityLabel`, `accessibilityLabelledBy` |
+| [`*ByDisplayValue`](/react-native-testing-library/12.x/docs/api/queries.md#by-display-value) | `TextInput` | `value`, `defaultValue` |
+| [`*ByPlaceholderText`](/react-native-testing-library/12.x/docs/api/queries.md#by-placeholder-text) | `TextInput` | `placeholder` |
+| [`*ByText`](/react-native-testing-library/12.x/docs/api/queries.md#by-text) | `Text` | `children` (text content) |
+| [`*ByHintText`](/react-native-testing-library/12.x/docs/api/queries.md#by-hint-text) | all host elements | `accessibilityHint` |
+| [`*ByTestId`](/react-native-testing-library/12.x/docs/api/queries.md#by-test-id) | all host elements | `testID` |
 
 ### Idiomatic query predicates
 
@@ -3430,6 +3481,8 @@ Note that using test IDs is a widespread technique in end-to-end testing due to 
 ---
 url: /react-native-testing-library/12.x/docs/guides/troubleshooting.md
 ---
+
+> For AI agents: the complete documentation index is available at /react-native-testing-library/12.x/llms.txt, the full documentation bundle is available at /react-native-testing-library/12.x/llms-full.txt.
 
 # Troubleshooting
 
@@ -3518,6 +3571,8 @@ In case of async `act()` function this might happen more or less randomly, espec
 url: /react-native-testing-library/12.x/docs/migration/jest-matchers.md
 ---
 
+> For AI agents: the complete documentation index is available at /react-native-testing-library/12.x/llms.txt, the full documentation bundle is available at /react-native-testing-library/12.x/llms-full.txt.
+
 # Migration to built-in Jest matchers
 
 This guide describes the steps necessary to migrate from [legacy Jest Native matchers v5](https://github.com/testing-library/jest-native) to [built-in Jest matchers](/react-native-testing-library/12.x/docs/api/jest-matchers.md).
@@ -3600,6 +3655,8 @@ You should be aware of the following details:
 url: /react-native-testing-library/12.x/docs/migration/previous/v11.md
 ---
 
+> For AI agents: the complete documentation index is available at /react-native-testing-library/12.x/llms.txt, the full documentation bundle is available at /react-native-testing-library/12.x/llms-full.txt.
+
 # Migration to 11.x
 
 Migration to React Native Testing Library version 11 from version 9.x or 10.x should be a relatively easy task due small amount of breaking changes.
@@ -3659,6 +3716,8 @@ From version 11, RNTL continues to disable `press` event for these targets but a
 ---
 url: /react-native-testing-library/12.x/docs/migration/previous/v2.md
 ---
+
+> For AI agents: the complete documentation index is available at /react-native-testing-library/12.x/llms.txt, the full documentation bundle is available at /react-native-testing-library/12.x/llms-full.txt.
 
 # Migration to 2.x
 
@@ -3791,6 +3850,8 @@ function flushMicrotasksQueue() {
 url: /react-native-testing-library/12.x/docs/migration/previous/v7.md
 ---
 
+> For AI agents: the complete documentation index is available at /react-native-testing-library/12.x/llms.txt, the full documentation bundle is available at /react-native-testing-library/12.x/llms-full.txt.
+
 # Migration to 7.x
 
 :::info
@@ -3913,6 +3974,8 @@ There are slight differences in how `fireEvent` works in both libraries:
 url: /react-native-testing-library/12.x/docs/migration/previous/v9.md
 ---
 
+> For AI agents: the complete documentation index is available at /react-native-testing-library/12.x/llms.txt, the full documentation bundle is available at /react-native-testing-library/12.x/llms-full.txt.
+
 # Migration to 9.x
 
 Version 7.0 brought React Native Testing Library into the `@testing-library` family. Since it has been implemented independently from its web counterpart – the React Testing Library – there are some differences in the API and behavior. Version 9.0 solves several of these problems.
@@ -3921,7 +3984,7 @@ Version 7.0 brought React Native Testing Library into the `@testing-library` fam
 
 This is a backward compatible change.
 
-When querying text, it is now possible to pass a [`TextMatch`](/react-native-testing-library/12.x/docs/api/queries.md#textmatch) to most text based queries, which lets you configure how `@testing-library/react-native` should match your text. For instance, passing `exact: false` will allow matching substrings and will ignore case:
+When querying text, it is now possible to pass a [`TextMatch`](/react-native-testing-library/12.x/docs/api/queries.md#textmatch-type) to most text based queries, which lets you configure how `@testing-library/react-native` should match your text. For instance, passing `exact: false` will allow matching substrings and will ignore case:
 
 ```jsx
 const { getByText } = render(<Text>Hello World</Text>);
@@ -3983,6 +4046,8 @@ Stay safe!
 ---
 url: /react-native-testing-library/12.x/docs/migration/v12.md
 ---
+
+> For AI agents: the complete documentation index is available at /react-native-testing-library/12.x/llms.txt, the full documentation bundle is available at /react-native-testing-library/12.x/llms-full.txt.
 
 # Migration to 12.x
 
@@ -4061,6 +4126,8 @@ If you use `toBeOnTheScreen` matcher from [@testing-library/jest-native](https:/
 url: /react-native-testing-library/12.x/docs/start/intro.md
 ---
 
+> For AI agents: the complete documentation index is available at /react-native-testing-library/12.x/llms.txt, the full documentation bundle is available at /react-native-testing-library/12.x/llms-full.txt.
+
 # Introduction
 
 ## The problem
@@ -4079,6 +4146,7 @@ This project is inspired by [React Testing Library](https://github.com/testing-l
 
 ```jsx
 import { render, screen, userEvent } from '@testing-library/react-native';
+
 import { QuestionsBoard } from '../QuestionsBoard';
 
 test('form submits two answers', async () => {
@@ -4108,6 +4176,8 @@ You can find the source of the `QuestionsBoard` component and this example [here
 url: /react-native-testing-library/12.x/docs/start/quick-start.md
 ---
 
+> For AI agents: the complete documentation index is available at /react-native-testing-library/12.x/llms.txt, the full documentation bundle is available at /react-native-testing-library/12.x/llms-full.txt.
+
 # Quick Start
 
 ## Installation
@@ -4122,6 +4192,7 @@ yarn add -D @testing-library/react-native
 ```sh [npm]
 npm install -D @testing-library/react-native
 ```
+
 
 This library has a peer dependency for `react-test-renderer` package. Make sure that your `react-test-renderer` version matches exactly your `react` version.
 
@@ -4148,6 +4219,7 @@ yarn add -D eslint-plugin-testing-library
 npm install -D eslint-plugin-testing-library
 ```
 
+
 Then, add relevant entry to your ESLint config (e.g., `.eslintrc.js`). We recommend extending the `react` plugin:
 
 ```js title=.eslintrc.js
@@ -4167,6 +4239,8 @@ module.exports = {
 ---
 url: /react-native-testing-library/12.x/index.md
 ---
+
+> For AI agents: the complete documentation index is available at /react-native-testing-library/12.x/llms.txt, the full documentation bundle is available at /react-native-testing-library/12.x/llms-full.txt.
 
 # JavaScript Integration testing for React Native
 
