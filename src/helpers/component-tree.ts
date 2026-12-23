@@ -10,8 +10,17 @@ export function isTestInstance(node?: TestNode | null): node is TestInstance {
   return typeof node !== 'string' && typeof node?.type === 'string';
 }
 
-export function isInstanceMounted(instance: TestInstance) {
-  return getContainerInstance(instance) === screen.container;
+/**
+ * Checks if the given element is in the currently rendered tree.
+ * @param instance The element to check.
+ */
+export function isInstanceMounted(instance: TestInstance): boolean {
+  try {
+    return getContainerInstance(instance) === screen.container;
+  } catch {
+    // `screen.container` throws when nothing is rendered, e.g. after `screen.unmount()`.
+    return false;
+  }
 }
 
 /**

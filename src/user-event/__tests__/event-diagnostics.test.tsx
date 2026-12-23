@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { Pressable, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
 
-import { render, screen, userEvent } from '../..';
+import { fireEvent, render, screen, userEvent } from '../..';
 import { configure } from '../../config';
 import { logger } from '../../helpers/logger';
 
@@ -183,12 +183,15 @@ test.each([true, false])(
   'does not throw after the whole tree is unmounted with eventDiagnostics: %s',
   async (eventDiagnostics) => {
     configure({ eventDiagnostics });
+    const onPress = jest.fn();
     await render(
       <View>
         <View testID="view" />
         <TextInput testID="input" editable={false} />
+        <Pressable testID="button" onPress={onPress} />
       </View>,
     );
+    const button = screen.getByTestId('button');
     const view = screen.getByTestId('view');
     const input = screen.getByTestId('input');
     await screen.unmount();
@@ -196,8 +199,11 @@ test.each([true, false])(
 
     await user.press(view);
     await user.type(input, 'Hello');
+    await user.press(button);
+    await fireEvent.press(button);
 
-    expect(warnSpy).toHaveBeenCalledTimes(eventDiagnostics ? 2 : 0);
+    expect(onPress).not.toHaveBeenCalled();
+    expect(warnSpy).toHaveBeenCalledTimes(eventDiagnostics ? 4 : 0);
   },
 );
 

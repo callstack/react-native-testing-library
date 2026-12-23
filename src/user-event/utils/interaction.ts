@@ -4,18 +4,6 @@ import { dispatchEvent } from '../../events';
 import { isInstanceMounted } from '../../helpers/component-tree';
 
 /**
- * Unlike `isInstanceMounted`, doesn't throw after the whole tree is unmounted. The check only
- * feeds diagnostics, so it must not make an interaction fail.
- */
-function isTargetMounted(target: TestInstance) {
-  try {
-    return isInstanceMounted(target);
-  } catch {
-    return false;
-  }
-}
-
-/**
  * Tracks what a single `userEvent` interaction did, so `warnAboutUnhandledInteraction`
  * can tell whether any of its events had an effect.
  */
@@ -37,7 +25,7 @@ export class Interaction {
     readonly name: string,
     public target: TestInstance,
   ) {
-    this.isTargetMounted = isTargetMounted(target);
+    this.isTargetMounted = isInstanceMounted(target);
   }
 
   async dispatchEvent(eventName: string, ...event: unknown[]) {
