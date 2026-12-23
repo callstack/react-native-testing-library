@@ -2,6 +2,8 @@ import { fixupPluginRules } from '@eslint/compat';
 import pluginJest from 'eslint-plugin-jest';
 import tseslint from 'typescript-eslint';
 
+import localPlugin from './eslint-rules/no-comments.mjs';
+
 // `@callstack/eslint-config` clears the option schema of ESLint's core `no-unused-expressions` rule
 // when it loads. `typescript-eslint` loads its rules lazily and copies that schema, so load its
 // version of the rule first.
@@ -43,6 +45,16 @@ export default [
       'import/order': 'off',
       'prettier/prettier': 'off',
       '@typescript-eslint/consistent-type-imports': 'error',
+    },
+  },
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    plugins: {
+      local: localPlugin,
+    },
+    rules: {
+      'local/no-comments': ['error', { entries: ['src/index.ts', 'src/matchers/types.ts'] }],
+      'local/no-comments-disable-reason': 'error',
     },
   },
   {

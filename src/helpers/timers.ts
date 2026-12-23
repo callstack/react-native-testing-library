@@ -1,10 +1,8 @@
-// Most content of this file sourced directly from https://github.com/testing-library/dom-testing-library/blob/main/src/helpers.js
 /* globals jest */
 const globalObj = typeof window === 'undefined' ? global : window;
 
 type FakeTimersTypes = 'modern' | 'legacy';
 
-// Currently this fn only supports jest timers, but it could support other test runners in the future.
 function runWithRealTimers<T>(callback: () => T): T {
   const fakeTimersType = getJestFakeTimersType();
   if (fakeTimersType) {
@@ -43,18 +41,22 @@ function getJestFakeTimersType(): FakeTimersTypes | null {
   if (
     // @ts-expect-error jest mutates setTimeout
     typeof globalObj.setTimeout.clock !== 'undefined' &&
-    typeof jest.getRealSystemTime !== 'undefined'
+    typeof jest.getRealSystemTime !== 'undefined' &&
+    areModernFakeTimersActive()
   ) {
-    try {
-      // jest.getRealSystemTime is only supported for Jest's `modern` fake timers and otherwise throws
-      jest.getRealSystemTime();
-      return 'modern';
-    } catch {
-      // not using Jest's modern fake timers
-    }
+    return 'modern';
   }
 
   return null;
+}
+
+function areModernFakeTimersActive(): boolean {
+  try {
+    jest.getRealSystemTime();
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function getFakeTimersConfigFromType(type: FakeTimersTypes) {
@@ -70,20 +72,15 @@ type BindTimeFunctions = {
 };
 
 function bindTimeFunctions(): BindTimeFunctions {
-  // Capture the current (real) `setTimeout` so the `setImmediate` polyfill keeps
-  // using real timers even after fake timers are re-applied. Reading
-  // `globalObj.setTimeout` lazily inside the polyfill would pick up fake timers.
   const realSetTimeout = globalObj.setTimeout;
 
-  // `setImmediate` exists in Node, but not in environments such as jsdom, so we
-  // fall back to a `setTimeout`-based polyfill there (see #1767).
-  function setImmediatePolyfill(fn: () => void) {
+  function setImmediatePolyfillOnRealTimers(fn: () => void) {
     return realSetTimeout(fn, 0);
   }
 
   return {
     clearTimeoutFn: globalObj.clearTimeout,
-    setImmediateFn: globalObj.setImmediate || setImmediatePolyfill,
+    setImmediateFn: globalObj.setImmediate || setImmediatePolyfillOnRealTimers,
     setTimeoutFn: realSetTimeout,
   };
 }
