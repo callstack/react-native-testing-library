@@ -188,7 +188,7 @@ jobs:
           react-native-version: ~0.82.1
 
       - name: Typecheck
-        run: yarn typecheck:react-19_1
+        run: yarn typecheck:pre-react-19_2
 
   typecheck-rn-0-81:
     runs-on: ubuntu-latest
@@ -204,7 +204,7 @@ jobs:
           react-native-version: ~0.81.6
 
       - name: Typecheck
-        run: yarn typecheck:react-19_1
+        run: yarn typecheck:pre-react-19_2
 
   typecheck-rn-0-80:
     runs-on: ubuntu-latest
@@ -220,7 +220,7 @@ jobs:
           react-native-version: 0.80.3
 
       - name: Typecheck
-        run: yarn typecheck:react-19_1
+        run: yarn typecheck:pre-react-19_2
 
   typecheck-rn-0-79:
     runs-on: ubuntu-latest
@@ -236,7 +236,7 @@ jobs:
           react-native-version: 0.79.7
 
       - name: Typecheck
-        run: yarn typecheck:react-19_1
+        run: yarn typecheck:pre-react-19_2
 
   typecheck-rn-0-78:
     runs-on: ubuntu-latest
@@ -252,7 +252,7 @@ jobs:
           react-native-version: 0.78.3
 
       - name: Typecheck
-        run: yarn typecheck:react-19_1
+        run: yarn typecheck:pre-react-19_2
 
   typecheck-rn-latest:
     runs-on: ubuntu-latest
