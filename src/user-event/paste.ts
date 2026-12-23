@@ -44,26 +44,32 @@ export async function paste(
   await interaction.dispatchEvent('selectionChange', buildTextSelectionChangeEvent(rangeToClear));
 
   // 3. Paste the text
-  nativeState.valueForInstance.set(instance, text);
+  const pastedText = truncateToMaxLength(instance, text);
+  nativeState.valueForInstance.set(instance, pastedText);
   interaction.hasUpdatedNativeState = true;
 
-  const rangeAfter = { start: text.length, end: text.length };
-  await interaction.dispatchEvent('change', buildTextChangeEvent(text, rangeAfter));
-  await interaction.dispatchEvent('changeText', text);
+  const rangeAfter = { start: pastedText.length, end: pastedText.length };
+  await interaction.dispatchEvent('change', buildTextChangeEvent(pastedText, rangeAfter));
+  await interaction.dispatchEvent('changeText', pastedText);
   await interaction.dispatchEvent('selectionChange', buildTextSelectionChangeEvent(rangeAfter));
 
   // According to the docs only multiline TextInput emits contentSizeChange event
   // @see: https://reactnative.dev/docs/textinput#oncontentsizechange
   const isMultiline = instance.props.multiline === true;
   if (isMultiline) {
-    const contentSize = getTextContentSize(text);
+    const contentSize = getTextContentSize(pastedText);
     await interaction.dispatchEvent('contentSizeChange', buildContentSizeChangeEvent(contentSize));
   }
 
   // 4. Exit instance
   await wait(this.config);
-  await interaction.dispatchEvent('endEditing', buildEndEditingEvent(text));
+  await interaction.dispatchEvent('endEditing', buildEndEditingEvent(pastedText));
   await interaction.dispatchEvent('blur', buildBlurEvent());
 
   warnAboutUnhandledInteraction(interaction);
+}
+
+function truncateToMaxLength(instance: TestInstance, text: string) {
+  const maxLength = instance.props.maxLength;
+  return maxLength === undefined ? text : text.slice(0, maxLength);
 }
