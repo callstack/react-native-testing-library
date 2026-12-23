@@ -1,7 +1,12 @@
-import callstackConfig from '@callstack/eslint-config/react-native.flat.js';
 import { fixupPluginRules } from '@eslint/compat';
 import pluginJest from 'eslint-plugin-jest';
 import tseslint from 'typescript-eslint';
+
+// `@callstack/eslint-config` clears the option schema of ESLint's core `no-unused-expressions` rule
+// when it loads. `typescript-eslint` loads its rules lazily and copies that schema, so load its
+// version of the rule first.
+void tseslint.plugin.rules['no-unused-expressions'];
+const { default: callstackConfig } = await import('@callstack/eslint-config/react-native.flat.js');
 
 const additionalTestBlockFunctions = ['testGateReact19_2'];
 

@@ -32,6 +32,7 @@ Detailed guides live in [`contributing/`](contributing/). They are written for b
 - [Accessibility model](contributing/accessibility.md): hidden elements, roles, accessible names, and state used by queries and matchers
 - [Async, `act`, and timers](contributing/async-and-timers.md): `act` environment, fake timer detection, `waitFor`, `userEvent` delays, and cleanup
 - [Example app regeneration](contributing/example-apps.md): upgrading the Expo apps in `examples/`
+- [Dependency updates](contributing/deps-update.md): update groups, version caps, and their end conditions
 - [Git, releases, and PR workflow](contributing/git-workflow.md): commit message convention, pull requests, releases
 
 ## Reporting issues

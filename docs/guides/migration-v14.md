@@ -122,7 +122,6 @@ If you were directly importing types from React Test Renderer, you may need to u
 ```ts
 // Before (v13)
 import type { ReactTestInstance } from 'react-test-renderer';
-
 // After (v14)
 import type { TestInstance } from 'test-renderer';
 ```

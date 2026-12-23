@@ -27,8 +27,8 @@ React Native Testing Library provides several query types. Here's the priority o
 Here's an example of using the right query:
 
 ```tsx
-import { TextInput, View } from 'react-native';
 import { render, screen } from '@testing-library/react-native';
+import { TextInput, View } from 'react-native';
 
 test('finds input by label', async () => {
   await render(
@@ -55,8 +55,8 @@ test('finds input by label', async () => {
 `getByRole` is the most accessible query and should be your first choice. It queries elements by their semantic role:
 
 ```tsx
-import { Pressable, Text, TextInput, View } from 'react-native';
 import { render, screen } from '@testing-library/react-native';
+import { Pressable, Text, TextInput, View } from 'react-native';
 
 test('uses role queries', async () => {
   await render(
@@ -97,8 +97,8 @@ Note: React Native supports both ARIA-compatible (`role`) and legacy (`accessibi
 React Native Testing Library provides built-in Jest matchers. Make sure you're using the right ones:
 
 ```tsx
-import { Pressable, Text } from 'react-native';
 import { render, screen } from '@testing-library/react-native';
+import { Pressable, Text } from 'react-native';
 
 test('button is disabled', async () => {
   await render(
@@ -132,8 +132,8 @@ Common matchers include:
 Use `queryBy*` only when checking that an element doesn't exist:
 
 ```tsx
-import { View, Text } from 'react-native';
 import { render, screen } from '@testing-library/react-native';
+import { View, Text } from 'react-native';
 
 test('checks non-existence', async () => {
   await render(
@@ -161,8 +161,8 @@ test('checks non-existence', async () => {
 Use `findBy*` queries instead of `waitFor` + `getBy*`:
 
 ```tsx
-import { View, Text } from 'react-native';
 import { render, screen, waitFor } from '@testing-library/react-native';
+import { View, Text } from 'react-native';
 
 test('waits for element', async () => {
   const Component = () => {
@@ -195,8 +195,8 @@ test('waits for element', async () => {
 Don't perform side-effects in `waitFor` callbacks:
 
 ```tsx
-import { Pressable, Text, View } from 'react-native';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react-native';
+import { Pressable, Text, View } from 'react-native';
 
 test('avoids side effects in waitFor', async () => {
   const Component = () => {
@@ -236,8 +236,8 @@ test('avoids side effects in waitFor', async () => {
 React Native Testing Library provides a `container` object that has a `queryAll` method, but you should avoid using it directly:
 
 ```tsx
-import { View, Text } from 'react-native';
 import { render } from '@testing-library/react-native';
+import { View, Text } from 'react-native';
 
 test('finds element incorrectly', async () => {
   const { container } = await render(
@@ -263,8 +263,8 @@ Instead, use the proper query methods from `screen` or the `render` result. The 
 Don't pass an empty callback to `waitFor`:
 
 ```tsx
-import { View } from 'react-native';
 import { render, waitFor } from '@testing-library/react-native';
+import { View } from 'react-native';
 
 test('waits correctly', async () => {
   await render(<View testID="test" />);
@@ -286,8 +286,8 @@ test('waits correctly', async () => {
 You can get all the queries from the `render` result:
 
 ```tsx
-import { View, Text } from 'react-native';
 import { render } from '@testing-library/react-native';
+import { View, Text } from 'react-native';
 
 test('renders component', async () => {
   const { getByText } = await render(
@@ -303,8 +303,8 @@ test('renders component', async () => {
 But you can also get them from the `screen` object:
 
 ```tsx
-import { View, Text } from 'react-native';
 import { render, screen } from '@testing-library/react-native';
+import { View, Text } from 'react-native';
 
 test('renders component', async () => {
   await render(
@@ -329,8 +329,8 @@ Using `screen` has several benefits:
 React Native Testing Library's `render`, `renderHook`, `userEvent`, and `fireEvent` are already wrapped in `act`, so you don't need to wrap them yourself:
 
 ```tsx
-import { Pressable, Text, View } from 'react-native';
 import { render, fireEvent, screen } from '@testing-library/react-native';
+import { Pressable, Text, View } from 'react-native';
 
 test('updates on press', async () => {
   const Component = () => {
@@ -367,8 +367,8 @@ test('updates on press', async () => {
 `userEvent` provides a more realistic way to simulate user interactions:
 
 ```tsx
-import { Pressable, Text, TextInput, View } from 'react-native';
 import { render, screen, userEvent } from '@testing-library/react-native';
+import { Pressable, Text, TextInput, View } from 'react-native';
 
 test('uses userEvent', async () => {
   const user = userEvent.setup();
@@ -415,8 +415,8 @@ test('uses userEvent', async () => {
 In React Native, text is rendered in `<Text>` components. You should query by the text content that users see:
 
 ```tsx
-import { Text, View } from 'react-native';
 import { render, screen } from '@testing-library/react-native';
+import { Text, View } from 'react-native';
 
 test('finds text correctly', async () => {
   await render(
@@ -482,8 +482,8 @@ But in most cases, you don't need to worry about cleanup at all - it's handled a
 `getBy*` queries throw errors when elements aren't found, so they work as assertions. However, for better error messages, you might want to combine them with explicit matchers:
 
 ```tsx
-import { View, Text } from 'react-native';
 import { render, screen } from '@testing-library/react-native';
+import { View, Text } from 'react-native';
 
 test('uses getBy as assertion', async () => {
   await render(
@@ -512,8 +512,8 @@ test('uses getBy as assertion', async () => {
 Keep `waitFor` callbacks focused on a single assertion:
 
 ```tsx
-import { View, Text } from 'react-native';
 import { render, screen, waitFor } from '@testing-library/react-native';
+import { View, Text } from 'react-native';
 
 test('waits with single assertion', async () => {
   const Component = () => {
@@ -555,8 +555,8 @@ test('waits with single assertion', async () => {
 This is not really a "mistake" per se, but it's a common pattern that can be improved. When you use the `wrapper` option in `render`, you might be tempted to name your wrapper component `Wrapper`:
 
 ```tsx
-import { View } from 'react-native';
 import { render, screen } from '@testing-library/react-native';
+import { View } from 'react-native';
 
 test('renders with wrapper', async () => {
   const Wrapper = ({ children }: { children: React.ReactNode }) => (
