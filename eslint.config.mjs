@@ -46,14 +46,6 @@ export default [
     },
   },
   {
-    files: ['src/__tests__/react-19_2/**/*.{ts,tsx}'],
-    languageOptions: {
-      parserOptions: {
-        project: './tsconfig.react-19_2.json',
-      },
-    },
-  },
-  {
     files: ['**/*.test.{ts,tsx}', 'src/test-utils/**'],
     plugins: {
       jest: pluginJest,

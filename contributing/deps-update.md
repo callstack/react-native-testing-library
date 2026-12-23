@@ -16,11 +16,11 @@ Keep the published `dependencies` and `peerDependencies` ranges when the library
 
 Default delivery is draft PRs, if the maintainer allows commits for the run.
 
-| Group        | Separate PR from | Additional checks           |
-| ------------ | ---------------- | --------------------------- |
-| React Native | minor            | `yarn typecheck:react-19_2` |
-| Rendering    | minor            |                             |
-| Expo SDK     | major            | Start both apps on web      |
+| Group        | Separate PR from | Additional checks      |
+| ------------ | ---------------- | ---------------------- |
+| React Native | minor            |                        |
+| Rendering    | minor            |                        |
+| Expo SDK     | major            | Start both apps on web |
 
 ## Caps
 
