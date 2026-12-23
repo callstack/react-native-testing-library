@@ -5356,7 +5356,7 @@ corresponding values as an argument.
 ```tsx title=state-management/jotai/__tests__/test-utils.tsx
 import { render } from '@testing-library/react-native';
 import { useHydrateAtoms } from 'jotai/utils';
-import { PrimitiveAtom } from 'jotai/vanilla/atom';
+import type { PrimitiveAtom } from 'jotai/vanilla';
 import * as React from 'react';
 
 // Jotai types are not well exported, so we will make our life easier by using `any`.
