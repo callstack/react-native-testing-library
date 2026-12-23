@@ -468,4 +468,68 @@ describe('fake timers behavior', () => {
       expect(onTimeout).toHaveBeenCalledTimes(1);
     },
   );
+
+  test.each(['fake', 'fake-legacy'] as const)(
+    'reaches the timer of the user when other code sets recursive %s timers rapidly',
+    async (timerType) => {
+      setupTimeType(timerType);
+
+      let isRecursing = true;
+      const startRecursiveTimer = () => {
+        setTimeout(() => {
+          if (isRecursing) startRecursiveTimer();
+        }, 1);
+      };
+      startRecursiveTimer();
+
+      let isReady = false;
+      setTimeout(() => {
+        isReady = true;
+      }, 500);
+
+      await waitFor(() => expect(isReady).toBe(true));
+      isRecursing = false;
+      expect(isReady).toBe(true);
+    },
+  );
+
+  test.each(['fake', 'fake-legacy'] as const)(
+    'accepts an async expectation that passes on the last interval with %s timers',
+    async (timerType) => {
+      setupTimeType(timerType);
+
+      let isReady = false;
+      setTimeout(() => {
+        isReady = true;
+      }, 100);
+      const expectReady = async () => {
+        await Promise.resolve();
+        expect(isReady).toBe(true);
+      };
+
+      await waitFor(expectReady, { timeout: 100, interval: 100 });
+      expect(isReady).toBe(true);
+    },
+  );
+
+  test.each(['fake', 'fake-legacy'] as const)(
+    'does not advance time after an async expectation passes with %s timers',
+    async (timerType) => {
+      setupTimeType(timerType);
+
+      let isReady = false;
+      const laterCallback = jest.fn();
+      setTimeout(() => {
+        isReady = true;
+      }, 100);
+      setTimeout(laterCallback, 200);
+      const expectReady = async () => {
+        await Promise.resolve();
+        expect(isReady).toBe(true);
+      };
+
+      await waitFor(expectReady, { interval: 100 });
+      expect(laterCallback).not.toHaveBeenCalled();
+    },
+  );
 });

@@ -13,13 +13,14 @@ The `local/no-comments` ESLint rule (`eslint-rules/no-comments.mjs`) allows only
 
 - **JSDoc on the public API:** exports of `src/index.ts`, their public members, and the Jest matcher types. Describe what the user gets, not how the code works.
 - **Tool directives:** `eslint-disable`, `@ts-expect-error`, `istanbul ignore`, `globals`, and `/// <reference />`.
+- **Short comments with a source link:** at most 4 lines with a URL. Use them for facts about React Native, React, or Jest that code cannot show.
 
 To keep a comment that nothing can replace, disable the rule with a reason: `// eslint-disable-next-line local/no-comments -- <reason>`.
 
-Lint checks only the files in `commentFreeFiles` in `eslint.config.mjs`, because older files still have comments. Follow the rule in all new code. When you rework a file:
+Lint checks all files in `src/`, except the older files in `eslint-rules/files-with-comments.mjs`. Never add a file to that list. When you rework a file on the list:
 
 1. Replace each comment with clearer code, or move its reason to a guide. Do not just delete it.
-2. Add the file or its folder to `commentFreeFiles`.
+2. Remove the file from the list.
 
 ## File Layout
 

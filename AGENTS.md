@@ -57,7 +57,7 @@ Notes:
 
 ### Comments
 
-- Do not write comments in `src/`, except JSDoc on the public API and tool directives. See [Comments](contributing/code-style.md#comments).
+- Do not write comments in `src/`, except JSDoc on the public API, tool directives, and short comments with a source link. See [Comments](contributing/code-style.md#comments).
 - Do not delete existing comments in unrelated code. When you rework a comment, move its reason to clearer code or to a guide.
 
 ### Yarn upgrades

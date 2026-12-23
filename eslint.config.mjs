@@ -2,6 +2,7 @@ import { fixupPluginRules } from '@eslint/compat';
 import pluginJest from 'eslint-plugin-jest';
 import tseslint from 'typescript-eslint';
 
+import { filesWithComments } from './eslint-rules/files-with-comments.mjs';
 import localPlugin from './eslint-rules/no-comments.mjs';
 
 // `@callstack/eslint-config` clears the option schema of ESLint's core `no-unused-expressions` rule
@@ -9,8 +10,6 @@ import localPlugin from './eslint-rules/no-comments.mjs';
 // version of the rule first.
 void tseslint.plugin.rules['no-unused-expressions'];
 const { default: callstackConfig } = await import('@callstack/eslint-config/react-native.flat.js');
-
-const commentFreeFiles = ['src/wait-for.ts', 'src/helpers/timers.ts'];
 
 const additionalTestBlockFunctions = ['testGateReact19_2'];
 
@@ -50,7 +49,8 @@ export default [
     },
   },
   {
-    files: commentFreeFiles,
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: filesWithComments,
     plugins: {
       local: localPlugin,
     },

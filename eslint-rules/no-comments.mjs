@@ -22,6 +22,9 @@ const GLOBALS_DIRECTIVE = /^globals?\s/u;
 const TRIPLE_SLASH_REFERENCE =
   /^\/\s*<reference\s+(?:path|types|lib|no-default-lib)\s*=\s*(?:"[^"]*"|'[^']*')\s*\/>\s*$/u;
 
+const SOURCE_LINK = /https?:\/\/\S/u;
+const MAX_LINKED_COMMENT_LINES = 4;
+
 const publicStartsByProgram = new WeakMap();
 
 function parseEslintDirective(comment) {
@@ -116,6 +119,38 @@ function isToolDirective(comment, sourceCode) {
 
 function isJsDoc(comment) {
   return comment.type === 'Block' && comment.value.startsWith('*') && comment.value !== '*';
+}
+
+function continuesLineComment(previous, comment, sourceCode) {
+  return (
+    previous?.type === 'Line' &&
+    comment.type === 'Line' &&
+    comment.loc.start.line === previous.loc.end.line + 1 &&
+    sourceCode.getTokenBefore(comment)?.range[0] === sourceCode.getTokenBefore(previous)?.range[0]
+  );
+}
+
+function groupComments(comments, sourceCode) {
+  const groups = [];
+  for (const comment of comments) {
+    const currentGroup = groups.at(-1);
+    if (continuesLineComment(currentGroup?.at(-1), comment, sourceCode)) {
+      currentGroup.push(comment);
+    } else {
+      groups.push([comment]);
+    }
+  }
+
+  return groups;
+}
+
+function isShortCommentWithSourceLink(group) {
+  const lineCount = group.at(-1).loc.end.line - group[0].loc.start.line + 1;
+  return (
+    !isJsDoc(group[0]) &&
+    lineCount <= MAX_LINKED_COMMENT_LINES &&
+    group.some((comment) => SOURCE_LINK.test(comment.value))
+  );
 }
 
 function addStart(startsByFile, node) {
@@ -291,7 +326,8 @@ export const noCommentsRule = {
   meta: {
     type: 'suggestion',
     docs: {
-      description: 'Disallow comments other than tool directives and JSDoc on the public API.',
+      description:
+        'Disallow comments other than tool directives, JSDoc on the public API, and short comments with a source link.',
     },
     schema: [
       {
@@ -303,8 +339,7 @@ export const noCommentsRule = {
       },
     ],
     messages: {
-      comment:
-        'Comments are not allowed. Only JSDoc on the public API and tool directives are permitted. See contributing/code-style.md.',
+      comment: `Do not explain the code in a comment. Fix the code: use a clearer name, extract a function or constant, or add a test that shows the reason. For a fact about React Native, React, or Jest, add its source URL and use at most ${MAX_LINKED_COMMENT_LINES} lines. See contributing/code-style.md.`,
     },
   },
 
@@ -315,24 +350,26 @@ export const noCommentsRule = {
       Program() {
         let publicStarts;
 
-        for (const comment of sourceCode.getAllComments()) {
-          if (comment.type === 'Shebang') {
+        const comments = sourceCode
+          .getAllComments()
+          .filter((comment) => comment.type !== 'Shebang' && !isToolDirective(comment, sourceCode));
+
+        for (const group of groupComments(comments, sourceCode)) {
+          if (isShortCommentWithSourceLink(group)) {
             continue;
           }
 
-          if (isToolDirective(comment, sourceCode)) {
-            continue;
-          }
-
-          if (isJsDoc(comment)) {
-            publicStarts ??= getPublicStartsInFile(context);
-            const nextToken = sourceCode.getTokenAfter(comment);
-            if (nextToken !== null && publicStarts.has(nextToken.range[0])) {
-              continue;
+          for (const comment of group) {
+            if (isJsDoc(comment)) {
+              publicStarts ??= getPublicStartsInFile(context);
+              const nextToken = sourceCode.getTokenAfter(comment);
+              if (nextToken !== null && publicStarts.has(nextToken.range[0])) {
+                continue;
+              }
             }
-          }
 
-          context.report({ loc: comment.loc, messageId: 'comment' });
+            context.report({ loc: comment.loc, messageId: 'comment' });
+          }
         }
       },
     };

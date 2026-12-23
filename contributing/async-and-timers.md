@@ -13,8 +13,8 @@ RNTL's API is async: `render`, `fireEvent`, `userEvent` and `waitFor` all return
 
 ## Why the code works this way
 
-- **`waitFor` advances fake time by one interval, not to the next timer.** With code that sets timers recursively and rapidly, the user's own timers could otherwise not run before the timeout. No RNTL test covers this.
-- **`waitFor` checks the expectation before it flushes microtasks.** This order comes from DOM Testing Library. Its authors found it necessary, but the reason is not known and no RNTL test covers it. Keep the order.
+- **`waitFor` advances fake time by one interval, not to the next timer.** With code that sets timers recursively and rapidly, the user's own timers could otherwise not run before the timeout.
+- **`waitFor` checks the expectation before it flushes microtasks.** The flush lets an async expectation settle before the next step. In the opposite order, `waitFor` advances fake time one interval too far, or times out although the expectation passes.
 - **`waitFor` creates its stack trace error first.** After an async step, the stack no longer shows the line in the user's test.
 - **`getRealSystemTime` detects modern fake timers.** Jest throws from it when modern fake timers are off.
 - **The `setImmediate` polyfill captures `setTimeout` early.** Environments such as jsdom have no `setImmediate`. Reading `setTimeout` later would return the fake one ([#1767](https://github.com/callstack/react-native-testing-library/issues/1767)).
