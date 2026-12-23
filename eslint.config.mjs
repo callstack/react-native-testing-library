@@ -10,6 +10,8 @@ import localPlugin from './eslint-rules/no-comments.mjs';
 void tseslint.plugin.rules['no-unused-expressions'];
 const { default: callstackConfig } = await import('@callstack/eslint-config/react-native.flat.js');
 
+const commentFreeFiles = ['src/wait-for.ts', 'src/helpers/timers.ts'];
+
 const additionalTestBlockFunctions = ['testGateReact19_2'];
 
 const patchedCallstackConfig = callstackConfig.map((configItem) => {
@@ -48,7 +50,7 @@ export default [
     },
   },
   {
-    files: ['src/**/*.{ts,tsx}'],
+    files: commentFreeFiles,
     plugins: {
       local: localPlugin,
     },

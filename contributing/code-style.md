@@ -16,12 +16,10 @@ The `local/no-comments` ESLint rule (`eslint-rules/no-comments.mjs`) allows only
 
 To keep a comment that nothing can replace, disable the rule with a reason: `// eslint-disable-next-line local/no-comments -- <reason>`.
 
-Comments written before this rule are recorded in `eslint-suppressions.json`, so only new ones fail lint. When you rework a file:
+Lint checks only the files in `commentFreeFiles` in `eslint.config.mjs`, because older files still have comments. Follow the rule in all new code. When you rework a file:
 
 1. Replace each comment with clearer code, or move its reason to a guide. Do not just delete it.
-2. Run `yarn lint --prune-suppressions` and commit the updated file.
-
-Do not add new entries to `eslint-suppressions.json`.
+2. Add the file or its folder to `commentFreeFiles`.
 
 ## File Layout
 
