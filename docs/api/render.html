@@ -5,12 +5,12 @@
 <title>render API - React Native Testing Library</title>
 <script>{;const saved = localStorage.getItem('rspress-theme-appearance');const preferDark = window.matchMedia('(prefers-color-scheme: dark)').matches;const defaultTheme = 'auto';const theme = saved === 'light' || saved === 'dark' || saved === 'auto' ? saved : defaultTheme;const isDark = theme === 'auto' ? preferDark : theme === 'dark';document.documentElement.classList.toggle('dark', isDark);document.documentElement.classList.toggle('rp-dark', isDark);document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';}</script>
 <link href="/react-native-testing-library/static/css/styles.03e38b4943.css" rel="stylesheet">
-<link rel="preload" href="/react-native-testing-library/static/js/async/route-89f69cc34f37.c0ed37fa8b.js" as="script">
+<link rel="preload" href="/react-native-testing-library/static/js/async/route-89f69cc34f37.8889e7fa8c.js" as="script">
 <script defer src="/react-native-testing-library/static/js/styles.e601c2d9fc.js"></script>
 <script defer src="/react-native-testing-library/static/js/lib-react.14e090e8e9.js"></script>
 <script defer src="/react-native-testing-library/static/js/lib-router.0705321517.js"></script>
 <script defer src="/react-native-testing-library/static/js/qy.214c432a4d.js"></script>
-<script defer src="/react-native-testing-library/static/js/index.f5d4c75edb.js"></script>
+<script defer src="/react-native-testing-library/static/js/index.5e0fce12f4.js"></script>
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="generator" content="Rspress v2.2.0">
 <meta property="og:url" content="https://oss.callstack.com/react-native-testing-library/">
@@ -40,6 +40,7 @@
 <blockquote>
 <p>When using React context providers like Redux Provider, you&#x27;ll likely want to wrap the rendered component with them. In such cases, create your own custom <code>render</code> method. <a href="https://testing-library.com/docs/react-testing-library/setup#custom-render" target="_blank" rel="noopener noreferrer" class="rp-link">Follow this guide on how to set it up</a>.</p>
 </blockquote>
+<div class="rp-callout rp-callout--note"><div class="rp-callout__title">One active render</div><div class="rp-callout__content"><p>Call <code>render</code> once per test. If you call it again, <code>screen</code>, <code>fireEvent</code> and <code>userEvent</code> work only with the latest tree. To update the rendered UI, use <a href="/react-native-testing-library/docs/api/screen#rerender" class="rp-link"><code>screen.rerender()</code></a>.</p></div></div>
 <h3 class="rp-toc-include" id="options"><a href="#options" class="rp-header-anchor rp-link" aria-hidden="true" tabindex="-1">#</a>Options</h3>
 <p>You can customize the <code>render</code> method by passing options as the second argument:</p>
 <h4 class="rp-toc-include" id="wrapper"><a href="#wrapper" class="rp-header-anchor rp-link" aria-hidden="true" tabindex="-1">#</a><code>wrapper</code></h4>

@@ -24,6 +24,12 @@ test('basic test', async () => {
 
 > When using React context providers like Redux Provider, you'll likely want to wrap the rendered component with them. In such cases, create your own custom `render` method. [Follow this guide on how to set it up](https://testing-library.com/docs/react-testing-library/setup#custom-render).
 
+:::note One active render
+
+Call `render` once per test. If you call it again, `screen`, `fireEvent` and `userEvent` work only with the latest tree. To update the rendered UI, use [`screen.rerender()`](/react-native-testing-library/docs/api/screen.md#rerender).
+
+:::
+
 ### Options
 
 You can customize the `render` method by passing options as the second argument:

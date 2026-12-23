@@ -846,6 +846,12 @@ test('basic test', async () => {
 
 > When using React context providers like Redux Provider, you'll likely want to wrap the rendered component with them. In such cases, create your own custom `render` method. [Follow this guide on how to set it up](https://testing-library.com/docs/react-testing-library/setup#custom-render).
 
+:::note One active render
+
+Call `render` once per test. If you call it again, `screen`, `fireEvent` and `userEvent` work only with the latest tree. To update the rendered UI, use [`screen.rerender()`](/react-native-testing-library/docs/api/screen.md#rerender).
+
+:::
+
 ### Options
 
 You can customize the `render` method by passing options as the second argument:
@@ -2697,6 +2703,7 @@ A warning is logged in these cases:
 - The element is a non-editable `TextInput` (`editable={false}`). It blocks most events, including `changeText`, `focus`, `blur`, `press` and `submitEditing`, also when the handler is on one of its ancestors. The warning shows the `TextInput`.
 - The element is blocked by `pointerEvents`, e.g. it is inside a `View` with `pointerEvents="none"`. The warning shows the element that sets `pointerEvents`. This takes precedence over the disabled warning, because the event wouldn't reach the element even if it were enabled.
 - Neither the element nor any of its ancestors has a handler for the event. For direct events like `layout`, which don't bubble, only the element itself is checked.
+- The element was unmounted after the test queried it, e.g. by a re-render, so the event is skipped. Query the element again after the update. This takes precedence over the native state exception below.
 
 A `userEvent` interaction, like `press()` or `type()`, dispatches several events. It warns only when none of them called a handler. For example, `longPress()` on an element that has only `onPress` warns, because `longPress()` doesn't dispatch a `press` event.
 

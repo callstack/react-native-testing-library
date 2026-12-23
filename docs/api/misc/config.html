@@ -5,12 +5,12 @@
 <title>Configuration - React Native Testing Library</title>
 <script>{;const saved = localStorage.getItem('rspress-theme-appearance');const preferDark = window.matchMedia('(prefers-color-scheme: dark)').matches;const defaultTheme = 'auto';const theme = saved === 'light' || saved === 'dark' || saved === 'auto' ? saved : defaultTheme;const isDark = theme === 'auto' ? preferDark : theme === 'dark';document.documentElement.classList.toggle('dark', isDark);document.documentElement.classList.toggle('rp-dark', isDark);document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';}</script>
 <link href="/react-native-testing-library/static/css/styles.03e38b4943.css" rel="stylesheet">
-<link rel="preload" href="/react-native-testing-library/static/js/async/route-60eca9c81f35.b24ba398dc.js" as="script">
+<link rel="preload" href="/react-native-testing-library/static/js/async/route-60eca9c81f35.afbc73a86c.js" as="script">
 <script defer src="/react-native-testing-library/static/js/styles.e601c2d9fc.js"></script>
 <script defer src="/react-native-testing-library/static/js/lib-react.14e090e8e9.js"></script>
 <script defer src="/react-native-testing-library/static/js/lib-router.0705321517.js"></script>
 <script defer src="/react-native-testing-library/static/js/qy.214c432a4d.js"></script>
-<script defer src="/react-native-testing-library/static/js/index.f5d4c75edb.js"></script>
+<script defer src="/react-native-testing-library/static/js/index.5e0fce12f4.js"></script>
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="generator" content="Rspress v2.2.0">
 <meta property="og:url" content="https://oss.callstack.com/react-native-testing-library/">
@@ -60,6 +60,7 @@
 <li>The element is a non-editable <code>TextInput</code> (<code>editable={false}</code>). It blocks most events, including <code>changeText</code>, <code>focus</code>, <code>blur</code>, <code>press</code> and <code>submitEditing</code>, also when the handler is on one of its ancestors. The warning shows the <code>TextInput</code>.</li>
 <li>The element is blocked by <code>pointerEvents</code>, e.g. it is inside a <code>View</code> with <code>pointerEvents=&quot;none&quot;</code>. The warning shows the element that sets <code>pointerEvents</code>. This takes precedence over the disabled warning, because the event wouldn&#x27;t reach the element even if it were enabled.</li>
 <li>Neither the element nor any of its ancestors has a handler for the event. For direct events like <code>layout</code>, which don&#x27;t bubble, only the element itself is checked.</li>
+<li>The element was unmounted after the test queried it, e.g. by a re-render, so the event is skipped. Query the element again after the update. This takes precedence over the native state exception below.</li>
 </ul>
 <p>A <code>userEvent</code> interaction, like <code>press()</code> or <code>type()</code>, dispatches several events. It warns only when none of them called a handler. For example, <code>longPress()</code> on an element that has only <code>onPress</code> warns, because <code>longPress()</code> doesn&#x27;t dispatch a <code>press</code> event.</p>
 <p>No warning is logged when the event updates native state, e.g. <code>fireEvent.changeText</code> or <code>userEvent.type</code> on an uncontrolled <code>TextInput</code>. Turn it on while debugging a test, or for the whole test suite in your Jest setup file:</p>
