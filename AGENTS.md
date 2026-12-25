@@ -55,6 +55,12 @@ Notes:
 - Read-only inspection is fine: `git status`, `git log`, `git diff`, `git show`, `git blame`.
 - When conflicts or staging are involved, resolve file contents in the working tree only, then hand off to the human to stage and commit. Describe the exact commands you would run instead of running them.
 
+### Comments
+
+- Do not write comments in `src/`, except JSDoc on exports, tool directives with a reason, and comments with a link to an issue, a pull request or an RFC. See [Comments](contributing/code-style.md#comments).
+- When a comment seems necessary, use clearer code or a test instead. Use a guide only if neither can show the reason.
+- Do not use a comment or a guide to excuse a workaround. Fix the cause, or tell the human.
+
 ### pnpm projects
 
 - The root, `website/`, and each app in `examples/` are separate pnpm projects. Each one has its own `pnpm-lock.yaml` and `pnpm-workspace.yaml`. Do not delete a nested `pnpm-workspace.yaml`: without it, pnpm uses the one from the root.

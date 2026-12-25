@@ -5,6 +5,16 @@ Tooling enforces the style. Run `pnpm lint` and `pnpm format:fix` before you pus
 - **Formatting:** oxfmt with single quotes, trailing commas, and sorted imports.
 - **Linting:** Oxlint with [`@callstack/oxlint-preset`](https://github.com/callstack/oxlint-preset) (`oxlint.config.mts`), with type-aware rules through `tsrs`. All rules are errors. If a rule does not fit the repo, turn it off in the config, not in many files.
 
+## Comments
+
+Do not write comments in `src/`, tests included. Make the code explain itself with names, small functions, and constants. If the reason is a behavior, add a test that fails without it. Use the guides in this folder only for facts that neither code nor a test can show. Do not use a comment or a guide to excuse a workaround: fix the cause, or tell the reviewer.
+
+The `no-excuses/no-comments` rule of the Oxlint preset allows only:
+
+- **JSDoc on exports.** Describe what the caller gets, not how the code works.
+- **Tool directives with a reason:** `// oxlint-disable-next-line <rule> -- <reason>`, `// @ts-expect-error: <reason>`, `/* istanbul ignore next -- <reason> */`.
+- **Links** to an issue, a pull request or an RFC, for facts about React Native, React, or Jest that code cannot show.
+
 ## File Layout
 
 Order each file top-down, so it reads from the public API to the details:

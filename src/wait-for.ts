@@ -21,6 +21,22 @@ export type WaitForOptions = {
   onTimeout?: (error: Error) => Error;
 };
 
+/**
+ * Waits until `expectation` stops throwing, or until the timeout passes.
+ *
+ * Works with both real and Jest fake timers. With fake timers, it moves the fake time forward.
+ *
+ * @param expectation Function to call repeatedly. When it returns a promise, `waitFor` waits for it.
+ * @param options Timeout and interval, in ms, and a callback to customize the timeout error.
+ * @returns The value returned by `expectation`, or the value its promise resolves to.
+ */
+export function waitFor<T>(expectation: () => T, options?: WaitForOptions): Promise<T> {
+  const callSiteError = new ErrorWithStack('STACK_TRACE_ERROR', waitFor);
+  const optionsWithStackTrace = { stackTraceError: callSiteError, ...options };
+
+  return wrapAsync(() => waitForInternal(expectation, optionsWithStackTrace));
+}
+
 function waitForInternal<T>(
   expectation: () => T,
   {
@@ -36,7 +52,7 @@ function waitForInternal<T>(
 
   // oxlint-disable-next-line no-async-promise-executor, typescript/no-misused-promises -- the fake timer loop awaits each interval
   return new Promise(async (resolve, reject) => {
-    let lastError: unknown;
+    let lastExpectationError: unknown;
     let intervalId: ReturnType<typeof setInterval> | null = null;
     let finished = false;
     let promiseStatus = 'idle';
@@ -48,10 +64,6 @@ function waitForInternal<T>(
 
     if (fakeTimersType) {
       checkExpectation();
-      // this is a dangerous rule to disable because it could lead to an
-      // infinite loop. However, eslint isn't smart enough to know that we're
-      // setting finished inside `onDone` which will be called when we're done
-      // waiting or when we've timed out.
       let fakeTimeRemaining = timeout;
       while (!finished) {
         if (!jestFakeTimersAreEnabled()) {
@@ -63,35 +75,15 @@ function waitForInternal<T>(
           return;
         }
 
-        // when fake timers are used we want to simulate the interval time passing
         if (fakeTimeRemaining <= 0) {
           handleTimeout();
           return;
-        } else {
-          fakeTimeRemaining -= interval;
         }
 
-        // we *could* (maybe should?) use `advanceTimersToNextTimer` but it's
-        // possible that could make this loop go on forever if someone is using
-        // third party code that's setting up recursive timers so rapidly that
-        // the user's timer's don't get a chance to resolve. So we'll advance
-        // by an interval instead. (We have a test for this case).
-        await act(() =>
-          fakeTimersType === 'modern'
-            ? jest.advanceTimersByTimeAsync(interval)
-            : jest.advanceTimersByTime(interval),
-        );
+        fakeTimeRemaining -= interval;
 
-        // It's really important that checkExpectation is run *before* we flush
-        // in-flight promises. To be honest, I'm not sure why, and I can't quite
-        // think of a way to reproduce the problem in a test, but I spent
-        // an entire day banging my head against a wall on this.
+        await advanceFakeTimersByInterval(fakeTimersType, interval);
         checkExpectation();
-
-        // In this rare case, we *need* to wait for in-flight promises
-        // to resolve before continuing. We don't need to take advantage
-        // of parallelization so we're fine.
-        // https://stackoverflow.com/a/59243586/971592
         await flushMicroTasks();
       }
     } else {
@@ -172,27 +164,25 @@ function waitForInternal<T>(
             },
             (error: unknown) => {
               promiseStatus = 'rejected';
-              lastError = error;
+              lastExpectationError = error;
             },
           );
         } else {
           onDone({ type: 'result', result });
         }
-        // If `callback` throws, wait for the next mutation, interval, or timeout.
       } catch (error) {
-        // Save the most recent callback error to reject the promise with it in the event of a timeout
-        lastError = error;
+        lastExpectationError = error;
       }
     }
 
     function handleTimeout() {
       let error: Error;
-      if (lastError) {
-        if (lastError instanceof Error) {
-          error = lastError;
+      if (lastExpectationError) {
+        if (lastExpectationError instanceof Error) {
+          error = lastExpectationError;
         } else {
           // oxlint-disable-next-line typescript/no-base-to-string -- an expectation can throw any value
-          error = new Error(String(lastError));
+          error = new Error(String(lastExpectationError));
         }
 
         copyStackTraceIfNeeded(error, stackTraceError);
@@ -217,12 +207,12 @@ function waitForInternal<T>(
   });
 }
 
-export function waitFor<T>(expectation: () => T, options?: WaitForOptions): Promise<T> {
-  // Being able to display a useful stack trace requires generating it before doing anything async
-  const stackTraceError = new ErrorWithStack('STACK_TRACE_ERROR', waitFor);
-  const optionsWithStackTrace = { stackTraceError, ...options };
-
-  return wrapAsync(() => waitForInternal(expectation, optionsWithStackTrace));
+function advanceFakeTimersByInterval(fakeTimersType: 'modern' | 'legacy', interval: number) {
+  return act(() =>
+    fakeTimersType === 'modern'
+      ? jest.advanceTimersByTimeAsync(interval)
+      : jest.advanceTimersByTime(interval),
+  );
 }
 
 function isPromiseLike<T>(value: T | PromiseLike<T>): value is PromiseLike<T> {
