@@ -23,10 +23,13 @@ export function matches(
       ? normalizedText === normalizedMatcher
       : normalizedText.toLowerCase().includes(normalizedMatcher.toLowerCase());
   } else {
-    // Reset state for global regexes: https://stackoverflow.com/a/1520839/484499
-    matcher.lastIndex = 0;
+    resetGlobalRegExp(matcher);
     return matcher.test(normalizedText);
   }
+}
+
+function resetGlobalRegExp(regExp: RegExp) {
+  regExp.lastIndex = 0;
 }
 
 type NormalizerConfig = {

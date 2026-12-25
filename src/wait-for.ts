@@ -94,7 +94,7 @@ function waitForInternal<T>(
     }
 
     function finalizeWaitFor({ rejectOnAbort = false } = {}) {
-      /* istanbul ignore next */
+      /* istanbul ignore next -- depends on the timing of callbacks */
       if (finished) {
         return;
       }
@@ -146,7 +146,7 @@ function waitForInternal<T>(
     }
 
     function checkExpectation() {
-      /* istanbul ignore next */
+      /* istanbul ignore next -- depends on the timing of callbacks */
       if (promiseStatus === 'pending') {
         return;
       }
@@ -156,7 +156,6 @@ function waitForInternal<T>(
 
         if (isPromiseLike(result)) {
           promiseStatus = 'pending';
-          // oxlint-disable-next-line promise/catch-or-return, promise/prefer-await-to-then
           result.then(
             (resolvedValue) => {
               promiseStatus = 'resolved';

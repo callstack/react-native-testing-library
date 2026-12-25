@@ -11,7 +11,8 @@ import type { Interaction } from './interaction';
 
 /**
  * Warns when none of the events of a `userEvent` interaction called a handler or updated
- * native state.
+ * native state. Events on an unmounted element have no effect, even if they updated its native
+ * state.
  */
 export function warnAboutUnhandledInteraction(interaction: Interaction) {
   if (!getConfig().eventDiagnostics) {
@@ -22,7 +23,6 @@ export function warnAboutUnhandledInteraction(interaction: Interaction) {
     return;
   }
 
-  // Events on an unmounted element have no effect, even if they updated its native state.
   if (!interaction.isTargetMounted) {
     logEventWarning({
       message: `${interaction.name}() interaction did not call any event handlers. The element is unmounted. ${UNMOUNTED_ELEMENT_HINT}`,
@@ -31,7 +31,6 @@ export function warnAboutUnhandledInteraction(interaction: Interaction) {
     return;
   }
 
-  // The interaction had an effect, e.g. typing into an uncontrolled TextInput updates its value.
   if (interaction.hasUpdatedNativeState) {
     return;
   }
@@ -50,7 +49,6 @@ function getUnhandledInteractionWarning({
 }: Interaction): EventWarning | null {
   const summary = `${name}() interaction did not call any event handlers.`;
 
-  // `pointerEvents` is checked first: it blocks the interaction even if the element is enabled.
   const blocked = getPointerEventsBlockedTargets(skippedTargets);
   if (blocked != null) {
     return {
@@ -62,7 +60,6 @@ function getUnhandledInteractionWarning({
     };
   }
 
-  // `computeAriaDisabled` also covers non-editable `TextInput`.
   const disabledTargets = skippedTargets.filter(computeAriaDisabled);
   if (disabledTargets.length > 0) {
     return {

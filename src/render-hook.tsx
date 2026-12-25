@@ -20,7 +20,7 @@ export type RenderHookOptions<Props> = {
    * Pass a React Component as the wrapper option to have it rendered around the inner element. This is most useful for creating
    * reusable custom render functions for common data providers.
    */
-  // oxlint-disable-next-line typescript/no-explicit-any
+  // oxlint-disable-next-line typescript/no-explicit-any -- users can wrap with components that have any props
   wrapper?: React.ComponentType<any>;
 };
 

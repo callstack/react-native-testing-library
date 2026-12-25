@@ -22,7 +22,7 @@ export interface RenderOptions {
    * Pass a React Component as the wrapper option to have it rendered around the inner element. This is most useful for creating
    * reusable custom render functions for common data providers.
    */
-  // oxlint-disable-next-line typescript/no-explicit-any
+  // oxlint-disable-next-line typescript/no-explicit-any -- users can wrap with components that have any props
   wrapper?: React.ComponentType<any>;
 }
 
@@ -94,7 +94,7 @@ export async function render<T>(element: React.ReactElement<T>, options: RenderO
     get root(): TestInstance | null {
       const firstChild = container.children[0];
       if (typeof firstChild === 'string') {
-        /* istanbul ignore next */
+        /* istanbul ignore next -- `test-renderer` rejects root strings before this */
         throw new Error(
           'Invariant Violation: Root element must be a host element. Detected attempt to render a string within the root element.',
         );

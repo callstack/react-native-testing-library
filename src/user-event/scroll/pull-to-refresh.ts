@@ -20,10 +20,8 @@ export async function pullToRefresh(
 
   const interaction = new Interaction('pullToRefresh', instance);
 
-  // `refreshControl` is an element prop, not a rendered host instance, so `dispatchEvent`
-  // can't reach its `onRefresh` handler.
-  const { refreshControl }: ScrollViewHostProps = instance.props;
-  const refreshControlProps = refreshControl?.props;
+  const { refreshControl: unrenderedRefreshControl }: ScrollViewHostProps = instance.props;
+  const refreshControlProps = unrenderedRefreshControl?.props;
   const hasHandler = typeof refreshControlProps?.onRefresh === 'function';
   if (hasHandler) {
     await act(() => {

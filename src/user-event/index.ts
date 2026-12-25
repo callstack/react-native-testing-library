@@ -8,10 +8,12 @@ import type { TypeOptions } from './type';
 
 export type { UserEventConfig, UserEventInstance } from './setup';
 
+/**
+ * Simulates user interactions. The methods other than `setup` give direct access, for compatibility
+ * with User Event v13.
+ */
 export const userEvent = {
   setup,
-
-  // Direct access for User Event v13 compatibility
   press: (instance: TestInstance) => setup().press(instance),
   longPress: (instance: TestInstance, options?: PressOptions) =>
     setup().longPress(instance, options),

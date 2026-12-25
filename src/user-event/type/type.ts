@@ -107,10 +107,8 @@ export async function emitTypingEvents(
   await wait(config);
   await interaction.dispatchEvent('keyPress', buildKeyPressEvent(key));
 
-  // Platform difference (based on experiments):
-  // - iOS and RN Web: TextInput emits only `keyPress` event when max length has been reached
-  // - Android: TextInputs does not emit any events
-  if (isAccepted === false) {
+  const hasReachedMaxLength = isAccepted === false;
+  if (hasReachedMaxLength) {
     return;
   }
 
@@ -126,8 +124,6 @@ export async function emitTypingEvents(
   await interaction.dispatchEvent('changeText', text);
   await interaction.dispatchEvent('selectionChange', buildTextSelectionChangeEvent(selectionRange));
 
-  // According to the docs only multiline TextInput emits contentSizeChange event
-  // @see: https://reactnative.dev/docs/textinput#oncontentsizechange
   if (isMultiline) {
     const contentSize = getTextContentSize(text);
     await interaction.dispatchEvent('contentSizeChange', buildContentSizeChangeEvent(contentSize));

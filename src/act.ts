@@ -1,5 +1,3 @@
-// This file and the act() implementation is sourced from react-testing-library
-// https://github.com/testing-library/react-testing-library/blob/3dcd8a9649e25054c0e650d95fca2317b7008576/types/index.d.ts
 import * as React from 'react';
 
 const reactAct = React.act;
@@ -24,7 +22,6 @@ function withGlobalActEnvironment(actImplementation: ReactAct) {
     setIsReactActEnvironment(true);
 
     try {
-      // The return value of `act` is always a thenable.
       let callbackNeedsToBeAwaited = false;
       const actResult = actImplementation(() => {
         const result = callback();
@@ -39,9 +36,7 @@ function withGlobalActEnvironment(actImplementation: ReactAct) {
         const thenable = actResult;
         return {
           then: (resolve: (value: unknown) => void, reject: (error: unknown) => void) => {
-            // oxlint-disable-next-line promise/catch-or-return, promise/prefer-await-to-then
             thenable.then(
-              // oxlint-disable-next-line promise/always-return
               (returnValue) => {
                 setIsReactActEnvironment(previousActEnvironment);
                 resolve(returnValue);
@@ -58,8 +53,6 @@ function withGlobalActEnvironment(actImplementation: ReactAct) {
         return actResult;
       }
     } catch (error) {
-      // Can't be a `finally {}` block since we don't know if we have to immediately restore IS_REACT_ACT_ENVIRONMENT
-      // or if we have to await the callback first.
       setIsReactActEnvironment(previousActEnvironment);
       throw error;
     }
@@ -69,6 +62,13 @@ function withGlobalActEnvironment(actImplementation: ReactAct) {
 // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the wrapper keeps the contract of `React.act`, but its overloads cannot be inferred
 const _act = withGlobalActEnvironment(reactAct) as ReactAct;
 
+/**
+ * Runs `callback` inside React's `act()` with the `act` environment enabled. Restores the previous
+ * environment when the callback settles.
+ *
+ * Based on React Testing Library:
+ * https://github.com/testing-library/react-testing-library/blob/3dcd8a9649e25054c0e650d95fca2317b7008576/types/index.d.ts
+ */
 export function act<T>(callback: () => T | Promise<T>): Promise<T> {
   return _act(async () => await callback());
 }
