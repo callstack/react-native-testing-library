@@ -227,6 +227,9 @@ importers:
       '@types/react':
         specifier: ~19.3.4
         version: 19.3.4
+      babel-preset-expo:
+        specifier: ~58.0.32
+        version: 58.0.32(@babel/core@7.29.21(supports-color@8.1.1))(@babel/runtime@7.29.7)(expo@58.1.5(@babel/core@7.29.21(supports-color@8.1.1))(react-dom@19.3.0(react@19.3.0))(react-native-web@0.21.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)(typescript@6.0.3))(react-refresh@0.14.2)(supports-color@8.1.1)
       eslint:
         specifier: ^10.17.0
         version: 10.17.0(supports-color@8.1.1)
