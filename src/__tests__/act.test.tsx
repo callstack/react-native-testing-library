@@ -47,6 +47,7 @@ test('should be able to await act', async () => {
 });
 
 test('should be able to await act when promise rejects', async () => {
+  // oxlint-disable-next-line typescript/prefer-promise-reject-errors -- `act` must also pass on values that are not errors
   await expect(act(() => Promise.reject('error'))).rejects.toBe('error');
 });
 
@@ -61,20 +62,16 @@ test('should restore act environment when callback throws synchronously', async 
     }),
   ).rejects.toBe(testError);
 
-  // Verify the act environment was restored even after error
   expect(getIsReactActEnvironment()).toBe(previousEnvironment);
 });
 
 test('should restore act environment when callback returns non-promise value', async () => {
   const previousEnvironment = getIsReactActEnvironment();
 
-  // Call act with a callback that returns a non-promise value
-  // This tests the else branch in withGlobalActEnvironment
   const result = await act(() => {
     return 42;
   });
 
   expect(result).toBe(42);
-  // Verify the act environment was restored
   expect(getIsReactActEnvironment()).toBe(previousEnvironment);
 });

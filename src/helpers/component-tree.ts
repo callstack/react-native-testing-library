@@ -23,15 +23,14 @@ export function isInstanceMounted(instance: TestInstance): boolean {
  * @param instance The element start traversing from.
  */
 export function getInstanceSiblings(instance: TestInstance): TestInstance[] {
-  // Should not happen
   const parent = instance.parent;
   if (!parent) {
     return [];
   }
 
   return parent.children.filter(
-    (sibling) => typeof sibling !== 'string' && sibling !== instance,
-  ) as TestInstance[];
+    (sibling): sibling is TestInstance => typeof sibling !== 'string' && sibling !== instance,
+  );
 }
 
 /**

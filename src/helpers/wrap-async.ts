@@ -1,10 +1,11 @@
-/* istanbul ignore file */
+/* istanbul ignore file -- `act` environment helpers run in every async test */
 
 import { getIsReactActEnvironment, setReactActEnvironment } from '../act';
 import { flushMicroTasks } from '../flush-micro-tasks';
 
 /**
- * Run given async callback with temporarily disabled `act` environment and flushes microtasks queue.
+ * Run given async callback with temporarily disabled `act` environment. Flushes microtasks queue
+ * before it restores the `act` environment.
  *
  * @param callback Async callback to run
  * @returns Result of the callback
@@ -15,7 +16,6 @@ export async function wrapAsync<Result>(callback: () => Promise<Result>): Promis
 
   try {
     const result = await callback();
-    // Flush the microtask queue before restoring the `act` environment
     await flushMicroTasks();
     return result;
   } finally {

@@ -29,10 +29,8 @@ export async function clear(this: UserEventInstance, instance: TestInstance): Pr
     return;
   }
 
-  // 1. Enter instance
   await interaction.dispatchEvent('focus', buildFocusEvent());
 
-  // 2. Select all
   const textToClear = getTextInputValue(instance);
   const selectionRange = {
     start: 0,
@@ -40,7 +38,6 @@ export async function clear(this: UserEventInstance, instance: TestInstance): Pr
   };
   await interaction.dispatchEvent('selectionChange', buildTextSelectionChangeEvent(selectionRange));
 
-  // 3. Press backspace with selected text
   const emptyText = '';
   await emitTypingEvents(instance, {
     config: this.config,
@@ -49,7 +46,6 @@ export async function clear(this: UserEventInstance, instance: TestInstance): Pr
     text: emptyText,
   });
 
-  // 4. Exit instance
   await wait(this.config);
   await interaction.dispatchEvent('endEditing', buildEndEditingEvent(emptyText));
   await interaction.dispatchEvent('blur', buildBlurEvent());

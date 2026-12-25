@@ -11,7 +11,7 @@ beforeEach(() => {
 
 interface ManagedTextInputProps {
   valueTransformer?: (text: string) => string;
-  logEvent: (name: string) => (event: any) => void;
+  logEvent: (name: string) => (event: unknown) => void;
   initialValue?: string;
 }
 
@@ -123,11 +123,9 @@ describe('type() for managed TextInput', () => {
 
     const eventNames = getEventsNames(events);
 
-    // Ensure 'endEditing' and 'blur' are not present
     expect(eventNames).not.toContain('endEditing');
     expect(eventNames).not.toContain('blur');
 
-    // Verify the exact events that should be present
     expect(eventNames).toEqual([
       'pressIn',
       'focus',

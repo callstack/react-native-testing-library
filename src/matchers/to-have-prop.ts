@@ -14,7 +14,7 @@ export function toHaveProp(
 
   const isExpectedValueDefined = expectedValue !== undefined;
   const hasProp = name in instance.props;
-  const receivedValue = instance.props[name];
+  const receivedValue: unknown = instance.props[name];
 
   const pass = isExpectedValueDefined
     ? hasProp && this.equals(expectedValue, receivedValue)
@@ -34,10 +34,8 @@ export function toHaveProp(
       );
       return formatMessage(
         matcher,
-        `Expected instance ${to} have prop`,
-        formatProp(name, expectedValue),
-        'Received',
-        hasProp ? formatProp(name, receivedValue) : undefined,
+        { label: `Expected instance ${to} have prop`, value: formatProp(name, expectedValue) },
+        { label: 'Received', value: hasProp ? formatProp(name, receivedValue) : undefined },
       );
     },
   };

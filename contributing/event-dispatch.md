@@ -43,4 +43,21 @@ For the `eventDiagnostics` warning, each action tracks itself with an `Interacti
 - To change which handler gets a single event, change `fireEvent`. To make an interaction more realistic, change the `userEvent` action.
 - Keep `dispatchEvent()` simple.
 - Put event rules that both need, like the `pointerEvents` and `editable` checks, in `src/events/`. They may build on general helpers from `src/helpers/` (for example `isEditableTextInput`). Code used only by `userEvent`, like delays and scroll steps, stays in `src/user-event/`.
-- Event sequences should match a real device. Check on a device before changing one, and keep the code comments explaining the observed behavior.
+- Event sequences should match a real device. Check on a device before changing one, and update [Observed device behavior](#observed-device-behavior).
+
+## Observed device behavior
+
+- **Press:** `longPress` comes before `pressOut`. `press` comes after `pressOut`, as [the React Native docs](https://reactnative.dev/docs/pressable#onpress) say. On a device, a very short press (less than 130 ms) can emit `press` before `pressOut`. `userEvent` ignores this, because most real presses are longer.
+- **Press duration:** React Native delays `pressOut` until 130 ms have passed since press in, measured with `Date.now()`. `press()` waits for the rest of that time, so that it does not return before `pressOut`. It uses the measured time and not the requested duration, because real timers can fire slightly early relative to `Date.now()`.
+- **Maximum text length:** when a `TextInput` has reached `maxLength`, iOS and React Native Web emit only `keyPress`. Android emits no events.
+- **Content size:** only a multiline `TextInput` emits [`contentSizeChange`](https://reactnative.dev/docs/textinput#oncontentsizechange).
+- **Caret position:** since React Native 0.85, `change` reports the caret in `nativeEvent.selection` on all platforms. Older React Native types do not declare it.
+- **Scroll:** `scroll` is emitted for every drag and momentum step, including the last. `scrollEndDrag` and `momentumScrollEnd` repeat the last offset. A vertical scroll has no horizontal part, and the other way around.
+- **Pull to refresh:** `refreshControl` is an element in a prop, not a rendered host instance. `dispatchEvent()` cannot reach its `onRefresh` handler, so `pullToRefresh()` calls it.
+
+## Warnings
+
+- `pointerEvents` is checked before the disabled state, because it blocks an event even if the element is enabled.
+- A responder that declines the touch is a deliberate way to block events, so it does not cause a warning.
+- An event that updates native state had an effect, so it does not cause a warning. An example is `changeText` on an uncontrolled `TextInput`.
+- Blockers are often large containers, so they are printed without their children.

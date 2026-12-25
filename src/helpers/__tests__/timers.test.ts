@@ -15,15 +15,14 @@ describe('timers', () => {
     delete process.env.RNTL_SKIP_AUTO_DETECT_FAKE_TIMERS;
     jest.useRealTimers();
 
-    // Simulate a missing native `setImmediate` before the module captures its functions.
     const originalSetImmediate = globalThis.setImmediate;
-    // @ts-expect-error force the polyfill fallback
+    // @ts-expect-error simulates a missing native `setImmediate`, to use the polyfill
     delete globalThis.setImmediate;
 
     let setImmediate!: (fn: () => void) => unknown;
     try {
       jest.isolateModules(() => {
-        // oxlint-disable-next-line typescript/no-require-imports
+        // oxlint-disable-next-line typescript/no-require-imports -- the module must load after the test changes the environment
         setImmediate = require('../timers').setImmediate;
       });
     } finally {
@@ -32,8 +31,6 @@ describe('timers', () => {
 
     jest.useFakeTimers({ legacyFakeTimers: false });
     try {
-      // Before the fix this never resolved (the polyfill read the fake `setTimeout`),
-      // so the test would hang until the Jest timeout.
       const resolved = await new Promise<boolean>((resolve) => setImmediate(() => resolve(true)));
       expect(resolved).toBe(true);
     } finally {

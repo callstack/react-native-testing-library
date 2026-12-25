@@ -6,7 +6,7 @@ import { act, renderHook } from '..';
 import { _console } from '../helpers/logger';
 import { excludeConsoleMessage } from '../test-utils/console';
 
-// oxlint-disable-next-line no-console
+// oxlint-disable-next-line no-console -- the test replaces `console.error` to hide expected errors
 const originalConsoleError = console.error;
 
 beforeEach(() => {
@@ -14,7 +14,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  // oxlint-disable-next-line no-console
+  // oxlint-disable-next-line no-console -- the test replaces `console.error` to hide expected errors
   console.error = originalConsoleError;
   jest.restoreAllMocks();
 });
@@ -201,10 +201,8 @@ test('handles hook with suspense', async () => {
     ),
   });
 
-  // Initially suspended, result should not be available
   expect(result.current).toBeNull();
 
-  // oxlint-disable-next-line require-await
   await act(async () => resolvePromise('resolved'));
   expect(result.current).toBe('resolved');
 });
@@ -229,7 +227,7 @@ class ErrorBoundary extends React.Component<
 
 test('handles hook suspense with error boundary', async () => {
   const ERROR_MESSAGE = 'Hook Promise Rejected In Test';
-  // oxlint-disable-next-line no-console
+  // oxlint-disable-next-line no-console -- the test replaces `console.error` to hide expected errors
   console.error = excludeConsoleMessage(console.error, ERROR_MESSAGE);
 
   let rejectPromise: (error: Error) => void;
@@ -246,13 +244,10 @@ test('handles hook suspense with error boundary', async () => {
     ),
   });
 
-  // Initially suspended
   expect(result.current).toBeNull();
 
-  // oxlint-disable-next-line require-await
   await act(async () => rejectPromise(new Error(ERROR_MESSAGE)));
 
-  // After error, result should still be null (error boundary caught it)
   expect(result.current).toBeNull();
 });
 
@@ -278,19 +273,16 @@ test('handles custom hooks with complex logic', async () => {
   const { result } = await renderHook(useCounter, { initialProps: 5 });
   expect(result.current.count).toBe(5);
 
-  // oxlint-disable-next-line require-await
   await act(async () => {
     result.current.increment();
   });
   expect(result.current.count).toBe(6);
 
-  // oxlint-disable-next-line require-await
   await act(async () => {
     result.current.reset();
   });
   expect(result.current.count).toBe(5);
 
-  // oxlint-disable-next-line require-await
   await act(async () => {
     result.current.decrement();
   });
@@ -328,7 +320,9 @@ test('warns when unknown option is passed', async () => {
     return React.useState(0);
   }
 
-  await renderHook(useTestHook, { unknownOption: 'value' } as any);
+  // @ts-expect-error: checks a value that the types do not permit
+
+  await renderHook(useTestHook, { unknownOption: 'value' });
 
   expect(_console.warn).toHaveBeenCalledTimes(1);
   expect(jest.mocked(_console.warn).mock.calls[0][0]).toContain(

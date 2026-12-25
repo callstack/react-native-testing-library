@@ -8,6 +8,7 @@ import {
   isHostText,
   isHostTextInput,
 } from '../helpers/host-component-names';
+import { isObject } from '../helpers/object';
 import { getEventHandlerFromProps, normalizeEventType } from './handler';
 import { isEventEnabled, isTouchResponder } from './is-enabled';
 import type { EventHandler } from './types';
@@ -82,11 +83,7 @@ function findBubblingHandlerOwner(
       return { owner: { handler, instance }, skippedTargets };
     }
 
-    // Handlers on the same touch responder report it only once.
-    const skippedTarget = touchResponder ?? instance;
-    if (!skippedTargets.includes(skippedTarget)) {
-      skippedTargets.push(skippedTarget);
-    }
+    addIfMissing(skippedTargets, touchResponder ?? instance);
   }
 
   if (instance.parent === null) {
@@ -94,6 +91,12 @@ function findBubblingHandlerOwner(
   }
 
   return findBubblingHandlerOwner(instance.parent, eventType, touchResponder, skippedTargets);
+}
+
+function addIfMissing<T>(items: T[], item: T) {
+  if (!items.includes(item)) {
+    items.push(item);
+  }
 }
 
 const COMMON_DIRECT_EVENTS = [
@@ -118,14 +121,6 @@ const SCROLL_VIEW_DIRECT_EVENTS = [
 ];
 const MODAL_DIRECT_EVENTS = ['requestClose', 'show', 'dismiss', 'orientationChange'];
 
-/**
- * Direct events are delivered by React Native only to the host element that emitted them and do
- * not bubble. Whether an event is direct depends on the host element type, e.g. `load` is direct
- * for `Image` elements, while custom `onLoad` props of composite components still bubble.
- *
- * `fireEvent` still bubbles these events with a warning, until the next major version. See
- * `contributing/native-events.md`.
- */
 function isDirectEvent(instance: TestInstance, eventType: string) {
   if (COMMON_DIRECT_EVENTS.includes(eventType)) {
     return true;
@@ -159,25 +154,20 @@ function findEventHandlerFromFiber(fiber: Fiber | null, eventType: string): Even
     return null;
   }
 
-  // Like react-test-renderer's `ReactTestInstance._currentFiber()`.
   const currentFiber = getCurrentFiber(fiber);
 
-  // Container fibers have memoizedProps set to null
-  if (!currentFiber.memoizedProps) {
+  const props: unknown = currentFiber.memoizedProps;
+  const isContainerFiber = !props;
+  if (isContainerFiber) {
     return null;
   }
 
-  const handler = getEventHandlerFromProps(currentFiber.memoizedProps, eventType, {
-    loose: true,
-  });
+  const handler = isObject(props) && getEventHandlerFromProps(props, eventType, { loose: true });
   if (handler) {
     return handler;
   }
 
-  // No parent fiber or we reached another host element
-  if (currentFiber.return === null || typeof currentFiber.return.type === 'string') {
-    return null;
-  }
-
-  return findEventHandlerFromFiber(currentFiber.return, eventType);
+  const parentFiber = currentFiber.return;
+  const isHostParent = typeof parentFiber?.type === 'string';
+  return isHostParent ? null : findEventHandlerFromFiber(parentFiber, eventType);
 }

@@ -307,9 +307,8 @@ describe('isHiddenFromAccessibility', () => {
     });
     const cache = new WeakMap();
 
-    // First call populates the cache
-    isHiddenFromAccessibility(element, { cache });
-    // Second call should use the cache
+    const populateCache = () => isHiddenFromAccessibility(element, { cache });
+    populateCache();
     expect(isHiddenFromAccessibility(element, { cache })).toBe(false);
   });
 
@@ -627,7 +626,6 @@ describe('computeAriaDisabled', () => {
     expect(computeAriaDisabled(screen.getByText('Disabled Text'))).toBe(true);
     expect(computeAriaDisabled(screen.getByText('ARIA Disabled Text'))).toBe(true);
     expect(computeAriaDisabled(screen.getByText('State Disabled Text'))).toBe(true);
-    // React Native's `Text` prefers `disabled` over `aria-disabled` and `accessibilityState`.
     expect(computeAriaDisabled(screen.getByText('Disabled False ARIA Disabled Text'))).toBe(false);
     expect(computeAriaDisabled(screen.getByText('Disabled False State Disabled Text'))).toBe(false);
   });

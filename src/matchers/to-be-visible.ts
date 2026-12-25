@@ -6,6 +6,7 @@ import type { TestInstance } from 'test-renderer';
 import { isHiddenFromAccessibility } from '../helpers/accessibility';
 import { formatElement } from '../helpers/format-element';
 import { isHostModal } from '../helpers/host-component-names';
+import { getHostProps } from '../helpers/host-props';
 import type { MatcherContext } from './utils';
 import { checkHostElement } from './utils';
 
@@ -32,7 +33,6 @@ function isElementVisible(
   instance: TestInstance,
   accessibilityCache?: WeakMap<TestInstance, boolean>,
 ): boolean {
-  // Use cache to speed up repeated searches by `isHiddenFromAccessibility`.
   const cache = accessibilityCache ?? new WeakMap<TestInstance, boolean>();
   if (isHiddenFromAccessibility(instance, { cache })) {
     return false;
@@ -57,6 +57,7 @@ function isElementVisible(
 }
 
 function isHiddenForStyles(instance: TestInstance) {
-  const flatStyle = StyleSheet.flatten(instance.props.style);
+  const props = getHostProps(instance);
+  const flatStyle = StyleSheet.flatten(props.style);
   return flatStyle?.display === 'none' || flatStyle?.opacity === 0;
 }

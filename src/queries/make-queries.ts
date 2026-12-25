@@ -27,17 +27,21 @@ export type QueryAllByQuery<Predicate, Options = void> = (
   options?: Options,
 ) => TestInstance[];
 
+/**
+ * `findBy*` and `findAllBy*` queries still read these options from query options, to avoid a breaking
+ * change, but warn. Pass them in the last parameter instead.
+ */
+export type DeprecatedWaitForOptions = WaitForOptions;
+
 export type FindByQuery<Predicate, Options = void> = (
   predicate: Predicate,
-  // Remove `& WaitForOptions` when all queries have been migrated to support 2nd arg query options.
-  options?: Options & WaitForOptions,
+  options?: Options & DeprecatedWaitForOptions,
   waitForOptions?: WaitForOptions,
 ) => Promise<TestInstance>;
 
 export type FindAllByQuery<Predicate, Options = void> = (
   predicate: Predicate,
-  // Remove `& WaitForOptions` when all queries have been migrated to support 2nd arg query options.
-  options?: Options & WaitForOptions,
+  options?: Options & DeprecatedWaitForOptions,
   waitForOptions?: WaitForOptions,
 ) => Promise<TestInstance[]>;
 
@@ -54,8 +58,6 @@ export type UnboundQueries<Predicate, Options> = {
 
 const deprecatedKeys: (keyof WaitForOptions)[] = ['timeout', 'interval', 'stackTraceError'];
 
-// The WaitForOptions has been moved to the second option param of findBy* methods with the adding of TextMatchOptions
-// To make the migration easier and avoid a breaking change, keep reading this options from the first param but warn
 function extractDeprecatedWaitForOptions(options?: WaitForOptions) {
   if (!options) {
     return undefined;
@@ -103,8 +105,8 @@ function appendElementTreeToError(error: Error) {
   const oldMessage = error.message;
   error.message = formatErrorMessage(oldMessage, true);
 
-  // Required to make Jest print the element tree on error
-  error.stack = error.stack?.replace(oldMessage, error.message);
+  const stackPrintedByJest = error.stack?.replace(oldMessage, error.message);
+  error.stack = stackPrintedByJest;
 
   return error;
 }
@@ -172,7 +174,7 @@ export function makeQueries<Predicate, Options>(
   function findAllByQuery(instance: TestInstance) {
     return function findAllFn(
       predicate: Predicate,
-      queryOptions?: Options & WaitForOptions,
+      queryOptions?: Options & DeprecatedWaitForOptions,
       {
         onTimeout = (error) => appendElementTreeToError(error),
         ...waitForOptions
@@ -196,7 +198,7 @@ export function makeQueries<Predicate, Options>(
   function findByQuery(instance: TestInstance) {
     return function findFn(
       predicate: Predicate,
-      queryOptions?: Options & WaitForOptions,
+      queryOptions?: Options & DeprecatedWaitForOptions,
       {
         onTimeout = (error) => appendElementTreeToError(error),
         ...waitForOptions

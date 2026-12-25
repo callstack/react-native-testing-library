@@ -8,7 +8,8 @@ const HOST_SCROLL_VIEW_NAMES = ['RCTScrollView'];
 const HOST_MODAL_NAMES = ['Modal'];
 
 /**
- * Checks if the given element is a host Text element.
+ * Checks if the given element is a host Text element. That includes the raw `RCTText`, which some
+ * apps use directly for performance: https://blog.theodo.com/2023/10/native-views-rn-performance/
  * @param instance The instance to check.
  */
 export function isHostText(instance: TestInstance | null) {

@@ -10,7 +10,6 @@ import { checkHostElement } from './utils';
 export function toBeEmptyElement(this: MatcherContext, instance: TestInstance) {
   checkHostElement(instance, toBeEmptyElement, this);
 
-  // TODO check
   const children = instance.children.filter((child) => isTestInstance(child));
 
   return {
@@ -20,7 +19,7 @@ export function toBeEmptyElement(this: MatcherContext, instance: TestInstance) {
         matcherHint(`${this.isNot ? '.not' : ''}.toBeEmptyElement`, 'instance', ''),
         '',
         'Received:',
-        `${RECEIVED_COLOR(redent(formatElementList(children), 2))}`,
+        RECEIVED_COLOR(redent(formatElementList(children), 2)),
       ].join('\n');
     },
   };

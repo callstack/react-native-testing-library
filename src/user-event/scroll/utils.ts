@@ -27,8 +27,8 @@ export function createScrollSteps(
 }
 
 function interpolate(end: number, start: number, interpolator: InterpolatorFn): number[] {
-  // No movement: a single step, so no `scroll` event is emitted for an unchanged offset.
-  if (end === start) {
+  const hasNoMovement = end === start;
+  if (hasNoMovement) {
     return [start];
   }
 

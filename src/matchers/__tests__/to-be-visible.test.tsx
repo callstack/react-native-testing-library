@@ -152,7 +152,7 @@ test('toBeVisible() on not visible Modal', async () => {
 
   expect(screen.queryByTestId('modal')).not.toBeVisible();
 
-  // Children elements of not visible modals are not rendered.
+  expect(screen.queryByTestId('view-within-modal')).toBeNull();
   expect(screen.queryByTestId('view-within-modal')).not.toBeVisible();
   expect(() => expect(screen.queryByTestId('view-within-modal')).toBeVisible())
     .toThrowErrorMatchingInlineSnapshot(`
@@ -256,8 +256,7 @@ test('toBeVisible() on non-React elements', () => {
 });
 
 test('toBeVisible() does not throw on invalid style', async () => {
-  // @ts-expect-error: intentionally passing invalid style to
-  // trigger StyleSheet.flatten() returning undefined.
+  // @ts-expect-error: `StyleSheet.flatten()` must return `undefined` for this invalid style
   await render(<View testID="view" style={0} />);
 
   const view = screen.getByTestId('view');

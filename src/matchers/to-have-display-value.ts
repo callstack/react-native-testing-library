@@ -32,10 +32,11 @@ export function toHaveDisplayValue(
       return [
         formatMessage(
           matcherHint(`${this.isNot ? '.not' : ''}.toHaveDisplayValue`, 'instance', ''),
-          `Expected instance ${this.isNot ? 'not to' : 'to'} have display value`,
-          expectedValue,
-          'Received',
-          receivedValue,
+          {
+            label: `Expected instance ${this.isNot ? 'not to' : 'to'} have display value`,
+            value: expectedValue,
+          },
+          { label: 'Received', value: receivedValue },
         ),
       ].join('\n');
     },

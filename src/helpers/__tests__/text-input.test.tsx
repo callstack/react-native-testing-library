@@ -38,7 +38,7 @@ test('isEditableTextInput basic test', async () => {
   expect(isEditableTextInput(screen.getByTestId('view'))).toBe(false);
 });
 
-test('isEditableTextInput supports readOnly prop', async () => {
+test('isEditableTextInput supports readOnly prop, which React Native prefers over editable', async () => {
   await render(
     <View>
       <TextInput testID="read-only" readOnly />
@@ -50,7 +50,6 @@ test('isEditableTextInput supports readOnly prop', async () => {
 
   expect(isEditableTextInput(screen.getByTestId('read-only'))).toBe(false);
   expect(isEditableTextInput(screen.getByTestId('read-only-false'))).toBe(true);
-  // React Native's `TextInput` prefers `readOnly` over `editable`.
   expect(isEditableTextInput(screen.getByTestId('read-only-false-non-editable'))).toBe(true);
   expect(isEditableTextInput(screen.getByTestId('read-only-editable'))).toBe(false);
 });

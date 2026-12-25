@@ -70,7 +70,9 @@ test('does not warn when no options are passed', async () => {
 test('supports null options', async () => {
   const TestComponent = () => <Text testID="test">Test</Text>;
 
-  await render(<TestComponent />, null as any);
+  // @ts-expect-error: checks a value that the types do not permit
+
+  await render(<TestComponent />, null);
 
   expect(screen.getByTestId('test')).toBeOnTheScreen();
   expect(_console.warn).not.toHaveBeenCalled();
@@ -88,7 +90,9 @@ test('does not warn when only valid options are passed', async () => {
 test('warns when unknown option is passed', async () => {
   const TestComponent = () => <Text testID="test">Test</Text>;
 
-  await render(<TestComponent />, { unknownOption: 'value' } as any);
+  // @ts-expect-error: checks a value that the types do not permit
+
+  await render(<TestComponent />, { unknownOption: 'value' });
 
   expect(_console.warn).toHaveBeenCalledTimes(1);
   expect(jest.mocked(_console.warn).mock.calls[0][0]).toContain(

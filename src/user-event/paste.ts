@@ -35,15 +35,12 @@ export async function paste(
     return;
   }
 
-  // 1. Enter instance
   await interaction.dispatchEvent('focus', buildFocusEvent());
 
-  // 2. Select all
   const textToClear = getTextInputValue(instance);
   const rangeToClear = { start: 0, end: textToClear.length };
   await interaction.dispatchEvent('selectionChange', buildTextSelectionChangeEvent(rangeToClear));
 
-  // 3. Paste the text
   nativeState.valueForInstance.set(instance, text);
   interaction.hasUpdatedNativeState = true;
 
@@ -52,15 +49,12 @@ export async function paste(
   await interaction.dispatchEvent('changeText', text);
   await interaction.dispatchEvent('selectionChange', buildTextSelectionChangeEvent(rangeAfter));
 
-  // According to the docs only multiline TextInput emits contentSizeChange event
-  // @see: https://reactnative.dev/docs/textinput#oncontentsizechange
   const isMultiline = instance.props.multiline === true;
   if (isMultiline) {
     const contentSize = getTextContentSize(text);
     await interaction.dispatchEvent('contentSizeChange', buildContentSizeChangeEvent(contentSize));
   }
 
-  // 4. Exit instance
   await wait(this.config);
   await interaction.dispatchEvent('endEditing', buildEndEditingEvent(text));
   await interaction.dispatchEvent('blur', buildBlurEvent());

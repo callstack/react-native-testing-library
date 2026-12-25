@@ -28,7 +28,7 @@ class HostElementTypeError extends Error {
   constructor(received: unknown, matcherFn: CustomMatcher, context: MatcherContext) {
     super();
 
-    /* istanbul ignore next */
+    /* istanbul ignore next -- V8 always has `captureStackTrace` */
     if (Error.captureStackTrace) {
       Error.captureStackTrace(this, matcherFn);
     }
@@ -36,7 +36,7 @@ class HostElementTypeError extends Error {
     let withType = '';
     try {
       withType = printWithType('Received', received, printReceived);
-      /* istanbul ignore next */
+      /* istanbul ignore next -- no value makes `printWithType` throw in tests */
     } catch {
       // Deliberately empty.
     }
@@ -67,17 +67,16 @@ export function checkHostElement(
   }
 }
 
-export function formatMessage(
-  matcher: string,
-  expectedLabel: string,
-  expectedValue: string | RegExp | null | undefined,
-  receivedLabel: string,
-  receivedValue: string | null | undefined,
-) {
+type LabeledValue = {
+  label: string;
+  value: string | RegExp | null | undefined;
+};
+
+export function formatMessage(matcher: string, expected: LabeledValue, received: LabeledValue) {
   return [
     `${matcher}\n`,
-    `${expectedLabel}:\n${EXPECTED_COLOR(redent(formatValue(expectedValue), 2))}`,
-    `${receivedLabel}:\n${RECEIVED_COLOR(redent(formatValue(receivedValue), 2))}`,
+    `${expected.label}:\n${EXPECTED_COLOR(redent(formatValue(expected.value), 2))}`,
+    `${received.label}:\n${RECEIVED_COLOR(redent(formatValue(received.value), 2))}`,
   ].join('\n');
 }
 

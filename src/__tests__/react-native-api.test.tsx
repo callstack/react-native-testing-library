@@ -5,11 +5,6 @@ import { render, screen } from '..';
 import { mapJsonProps } from '../test-utils/json';
 import { getReactNativeVersion } from '../test-utils/version';
 
-/**
- * Tests in this file are intended to give us an proactive warning that React Native behavior has
- * changed in a way that may impact our code like queries or event handling.
- */
-
 test('React Native API assumption: <View> renders a single host element', async () => {
   await render(<View testID="test" />);
 
@@ -225,8 +220,8 @@ test('React Native API assumption: <Modal> renders a single host element', async
   );
 
   const rnVersion = getReactNativeVersion();
-  if (rnVersion.major == 0 && rnVersion.minor <= 79) {
-    // oxlint-disable-next-line jest/no-conditional-expect
+  if (rnVersion.major === 0 && rnVersion.minor <= 79) {
+    // oxlint-disable-next-line jest/no-conditional-expect -- the output depends on the React Native version
     expect(screen).toMatchInlineSnapshot(`
     <Modal
       hardwareAccelerated={false}
@@ -239,7 +234,7 @@ test('React Native API assumption: <Modal> renders a single host element', async
     </Modal>
   `);
   } else {
-    // oxlint-disable-next-line jest/no-conditional-expect
+    // oxlint-disable-next-line jest/no-conditional-expect -- the output depends on the React Native version
     expect(screen).toMatchInlineSnapshot(`
     <Modal
       testID="test"

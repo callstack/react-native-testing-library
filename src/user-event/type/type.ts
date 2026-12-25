@@ -15,6 +15,7 @@ import {
 } from '../../events';
 import { ErrorWithStack } from '../../helpers/errors';
 import { isHostTextInput } from '../../helpers/host-component-names';
+import { getTextInputHostProps } from '../../helpers/host-props';
 import { getTextInputValue, isEditableTextInput } from '../../helpers/text-input';
 import type { UserEventConfig, UserEventInstance } from '../setup';
 import { Interaction, getTextContentSize, wait, warnAboutUnhandledInteraction } from '../utils';
@@ -106,10 +107,8 @@ export async function emitTypingEvents(
   await wait(config);
   await interaction.dispatchEvent('keyPress', buildKeyPressEvent(key));
 
-  // Platform difference (based on experiments):
-  // - iOS and RN Web: TextInput emits only `keyPress` event when max length has been reached
-  // - Android: TextInputs does not emit any events
-  if (isAccepted === false) {
+  const hasReachedMaxLength = isAccepted === false;
+  if (hasReachedMaxLength) {
     return;
   }
 
@@ -125,8 +124,6 @@ export async function emitTypingEvents(
   await interaction.dispatchEvent('changeText', text);
   await interaction.dispatchEvent('selectionChange', buildTextSelectionChangeEvent(selectionRange));
 
-  // According to the docs only multiline TextInput emits contentSizeChange event
-  // @see: https://reactnative.dev/docs/textinput#oncontentsizechange
   if (isMultiline) {
     const contentSize = getTextContentSize(text);
     await interaction.dispatchEvent('contentSizeChange', buildContentSizeChangeEvent(contentSize));
@@ -146,6 +143,6 @@ function applyKey(text: string, key: string) {
 }
 
 function isTextChangeAccepted(instance: TestInstance, text: string) {
-  const maxLength = instance.props.maxLength;
-  return maxLength === undefined || text.length <= maxLength;
+  const props = getTextInputHostProps(instance);
+  return props.maxLength === undefined || text.length <= props.maxLength;
 }

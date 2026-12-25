@@ -11,6 +11,14 @@ RNTL's API is async: `render`, `fireEvent`, `userEvent` and `waitFor` all return
 - **`userEvent` delays.** Waits between steps go through `wait()` in `src/user-event/utils/wait.ts`. It moves fake timers forward when they're on, so actions like `longPress` work with either kind of timer.
 - **Cleanup.** `render` and `waitFor` add themselves to a cleanup queue (`src/cleanup.ts`). The default entry point runs `cleanup()` after each test.
 
+## Why the code works this way
+
+- **`waitFor` advances fake time by one interval, not to the next timer.** With code that sets timers recursively and rapidly, the user's own timers could otherwise not run before the timeout.
+- **`waitFor` checks the expectation before it flushes microtasks.** The flush lets an async expectation settle before the next step. In the opposite order, `waitFor` advances fake time one interval too far, or times out although the expectation passes.
+- **`waitFor` creates its stack trace error first.** After an async step, the stack no longer shows the line in the user's test.
+- **`getRealSystemTime` detects modern fake timers.** Jest throws from it when modern fake timers are off.
+- **Source:** `src/helpers/timers.ts` is mostly from [DOM Testing Library](https://github.com/testing-library/dom-testing-library/blob/main/src/helpers.js).
+
 ## Guidelines
 
 - Wrap every new React update in RNTL's `act()`. Run code that waits on time through `wrapAsync()`.

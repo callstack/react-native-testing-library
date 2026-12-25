@@ -1,3 +1,4 @@
+import { isObject } from '../../helpers/object';
 import type { EventProps } from '../types';
 
 /**
@@ -5,9 +6,9 @@ import type { EventProps } from '../types';
  * Nested objects are merged, other values (including arrays) are replaced. Mutates and returns
  * the passed event.
  */
-export function mergeEventProps<T extends object>(event: T, eventProps?: EventProps): T {
+export function mergeEventProps<T extends EventProps>(event: T, eventProps?: EventProps): T {
   if (eventProps) {
-    mergeInto(event as EventProps, eventProps);
+    mergeInto(event, eventProps);
   }
 
   return event;
@@ -29,8 +30,4 @@ function mergeInto(target: EventProps, source: EventProps) {
       target[key] = sourceValue;
     }
   }
-}
-
-function isObject(value: unknown): value is EventProps {
-  return value !== null && typeof value === 'object' && !Array.isArray(value);
 }

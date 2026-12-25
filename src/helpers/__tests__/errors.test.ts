@@ -44,10 +44,9 @@ describe('copyStackTraceIfNeeded', () => {
       'Error: Source error\n    at test.js:1:1\nError: Source error\n    at test.js:2:2';
 
     copyStackTraceIfNeeded(target2, source2);
-    // Should replace only the first occurrence
-    expect(target2.stack).toBe(
-      'Error: Target error\n    at test.js:1:1\nError: Source error\n    at test.js:2:2',
-    );
+    const stackWithFirstOccurrenceReplaced =
+      'Error: Target error\n    at test.js:1:1\nError: Source error\n    at test.js:2:2';
+    expect(target2.stack).toBe(stackWithFirstOccurrenceReplaced);
   });
 
   test('should not modify target when conditions are not met', () => {
@@ -64,7 +63,8 @@ describe('copyStackTraceIfNeeded', () => {
     copyStackTraceIfNeeded(target, undefined);
     expect(target.stack).toBe(originalStack);
 
-    copyStackTraceIfNeeded(target, null as unknown as Error);
+    // @ts-expect-error: checks a value that the types do not permit
+    copyStackTraceIfNeeded(target, null);
     expect(target.stack).toBe(originalStack);
 
     const sourceNotError = { message: 'Not an error' };

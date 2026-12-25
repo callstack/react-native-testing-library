@@ -13,9 +13,9 @@ import { userEvent } from '../..';
 import { render, screen } from '../../..';
 import { createEventLogger, getEventsNames } from '../../../test-utils/events';
 
-// Typical event order is pressIn, pressOut, press
-// But sometimes due to a race condition, the order is pressIn, press, pressOut.
-const VALID_PRESS_ORDERS = ['pressIn, pressOut, press', 'pressIn, press, pressOut'];
+const TYPICAL_PRESS_ORDER = 'pressIn, pressOut, press';
+const RACE_CONDITION_PRESS_ORDER = 'pressIn, press, pressOut';
+const VALID_PRESS_ORDERS = [TYPICAL_PRESS_ORDER, RACE_CONDITION_PRESS_ORDER];
 
 describe('userEvent.press with real timers', () => {
   beforeEach(() => {

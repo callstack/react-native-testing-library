@@ -2,7 +2,7 @@ import { ErrorWithStack } from './helpers/errors';
 import type { WaitForOptions } from './wait-for';
 import { waitFor } from './wait-for';
 
-function isRemoved<T>(result: T): boolean {
+function isRemoved(result: unknown): boolean {
   return !result || (Array.isArray(result) && !result.length);
 }
 
@@ -10,13 +10,11 @@ export async function waitForElementToBeRemoved<T>(
   expectation: () => T,
   options?: WaitForOptions,
 ): Promise<T> {
-  // Created here so we get a nice stacktrace
-  const timeoutError = new ErrorWithStack(
+  const callSiteTimeoutError = new ErrorWithStack(
     'Timed out in waitForElementToBeRemoved.',
     waitForElementToBeRemoved,
   );
 
-  // Elements have to be present initally and then removed.
   const initialElements = expectation();
   if (isRemoved(initialElements)) {
     throw new ErrorWithStack(
@@ -34,7 +32,7 @@ export async function waitForElementToBeRemoved<T>(
     }
 
     if (!isRemoved(result)) {
-      throw timeoutError;
+      throw callSiteTimeoutError;
     }
 
     return initialElements;

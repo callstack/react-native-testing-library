@@ -347,10 +347,7 @@ describe('userEvent.press with fake timers', () => {
     expect(mockOnPress).toHaveBeenCalled();
   });
 
-  test('disables act environmennt', async () => {
-    // In this test there is state update during await when typing
-    // Since wait is not wrapped by act there would be a warning
-    // if act environment was not disabled.
+  test('disables act environment, so a state update during the press does not warn', async () => {
     const consoleErrorSpy = jest.spyOn(console, 'error');
     jest.useFakeTimers();
 

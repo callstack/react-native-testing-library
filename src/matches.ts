@@ -23,10 +23,13 @@ export function matches(
       ? normalizedText === normalizedMatcher
       : normalizedText.toLowerCase().includes(normalizedMatcher.toLowerCase());
   } else {
-    // Reset state for global regexes: https://stackoverflow.com/a/1520839/484499
-    matcher.lastIndex = 0;
+    resetGlobalRegExp(matcher);
     return matcher.test(normalizedText);
   }
+}
+
+function resetGlobalRegExp(regExp: RegExp) {
+  regExp.lastIndex = 0;
 }
 
 type NormalizerConfig = {
@@ -41,7 +44,7 @@ export function getDefaultNormalizer({
   return (text: string) => {
     let normalizedText = text;
     normalizedText = trim ? normalizedText.trim() : normalizedText;
-    normalizedText = collapseWhitespace ? normalizedText.replace(/\s+/g, ' ') : normalizedText;
+    normalizedText = collapseWhitespace ? normalizedText.replaceAll(/\s+/g, ' ') : normalizedText;
     return normalizedText;
   };
 }

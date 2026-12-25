@@ -25,7 +25,8 @@ test('creates instance with valid options', () => {
 });
 
 test('warns when unknown option is passed', () => {
-  setup({ unknownOption: 'value' } as any);
+  // @ts-expect-error: checks a value that the types do not permit
+  setup({ unknownOption: 'value' });
 
   expect(_console.warn).toHaveBeenCalledTimes(1);
   expect(jest.mocked(_console.warn).mock.calls[0][0]).toContain(

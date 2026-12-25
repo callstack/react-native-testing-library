@@ -18,13 +18,13 @@ export function parseKeys(text: string) {
 }
 
 function getNextToken(text: string): [string, string] {
-  // Detect `{{` => escaped `{`
-  if (text[0] === '{' && text[1] === '{') {
+  const isEscapedBrace = text.startsWith('{{');
+  if (isEscapedBrace) {
     return ['{', text.slice(2)];
   }
 
-  // Detect `{key}` => special key
-  if (text[0] === '{') {
+  const isSpecialKey = text.startsWith('{');
+  if (isSpecialKey) {
     const endIndex = text.indexOf('}');
     if (endIndex === -1) {
       throw new Error(`Invalid key sequence "${text}"`);

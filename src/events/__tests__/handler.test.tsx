@@ -99,3 +99,17 @@ test('normalizeEventType strips the `on*` prefix', () => {
   expect(normalizeEventType('once')).toBe('once');
   expect(normalizeEventType('on')).toBe('on');
 });
+
+test('getEventHandlerFromProps does not read other props when it finds the "on*" handler', () => {
+  const onKey = jest.fn();
+  const readKey = jest.fn();
+  const props = {
+    onKey,
+    get key() {
+      return readKey();
+    },
+  };
+
+  expect(getEventHandlerFromProps(props, 'key', { loose: true })).toBe(onKey);
+  expect(readKey).not.toHaveBeenCalled();
+});

@@ -9,8 +9,8 @@ test('findByTestId detects screen being detached', async () => {
 
   const promise = screen.findByTestId('not-exists', {}, { timeout: 50 });
 
-  // Detach screen
-  clearRenderResult();
+  const detachScreen = clearRenderResult;
+  detachScreen();
 
   await expect(promise).rejects.toThrowErrorMatchingInlineSnapshot(`
     "Unable to find an element with testID: not-exists

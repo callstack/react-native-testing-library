@@ -1,11 +1,6 @@
 /**
- * check that each key value pair of the objects match
- * BE CAREFUL it works only for 1 level deep key value pairs
- * won't work for nested objects
- */
-
-/**
- * Matches whether given object prop contains all key/value pairs.
+ * Matches whether given object prop contains all key/value pairs. Compares only one level deep, so
+ * nested objects match only by reference.
  * @param prop - The object prop to match.
  * @param matcher - The key/value pairs to be included in the object.
  * @returns Whether the object prop contains all key/value pairs.

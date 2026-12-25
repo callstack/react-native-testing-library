@@ -23,10 +23,11 @@ export function toHaveTextContent(
       return [
         formatMessage(
           matcherHint(`${this.isNot ? '.not' : ''}.toHaveTextContent`, 'instance', ''),
-          `Expected instance ${this.isNot ? 'not to' : 'to'} have text content`,
-          expectedText,
-          'Received',
-          text,
+          {
+            label: `Expected instance ${this.isNot ? 'not to' : 'to'} have text content`,
+            value: expectedText,
+          },
+          { label: 'Received', value: text },
         ),
       ].join('\n');
     },

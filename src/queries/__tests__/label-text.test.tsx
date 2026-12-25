@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { Image, Pressable, Text, TextInput, View } from 'react-native';
+import type { TextProps } from 'react-native';
 
 import { render, screen } from '../..';
 import { logger } from '../../helpers/logger';
@@ -8,8 +9,7 @@ const BUTTON_LABEL = 'cool button';
 const BUTTON_HINT = 'click this button';
 const TEXT_LABEL = 'cool text';
 const TEXT_HINT = 'static text';
-// Little hack to make all the methods happy with type
-const NO_MATCHES_TEXT: any = 'not-existent-element';
+const NO_MATCHES_TEXT = 'not-existent-element';
 
 const getMultipleInstancesFoundMessage = (value: string) => {
   return `Found multiple elements with accessibility label: ${value}`;
@@ -19,7 +19,7 @@ const getNoInstancesFoundMessage = (value: string) => {
   return `Unable to find an element with accessibility label: ${value}`;
 };
 
-const Typography = ({ children, ...rest }: any) => {
+const Typography = ({ children, ...rest }: TextProps) => {
   return <Text {...rest}>{children}</Text>;
 };
 
@@ -115,11 +115,12 @@ describe('findBy options deprecations', () => {
 
   test('findByText queries warn on deprecated use of WaitForOptions', async () => {
     const options = { timeout: 10 };
-    // mock implementation to avoid warning in the test suite
     await render(<View />);
     await expect(screen.findByLabelText('Some Text', options)).rejects.toBeTruthy();
 
-    setTimeout(() => screen.rerender(<View accessibilityLabel="Some Text" />), 20);
+    setTimeout(() => {
+      void screen.rerender(<View accessibilityLabel="Some Text" />);
+    }, 20);
     await expect(screen.findByLabelText('Some Text')).resolves.toBeTruthy();
 
     expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('Use of option "timeout"'));

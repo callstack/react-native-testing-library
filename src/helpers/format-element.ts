@@ -1,9 +1,11 @@
 import type { NewPlugin } from 'pretty-format';
 import prettyFormat, { plugins } from 'pretty-format';
-import type { JsonNode, TestInstance } from 'test-renderer';
+import type { JsonElement, JsonNode, TestInstance } from 'test-renderer';
 
 import type { MapPropsFunction } from './map-props';
 import { defaultMapProps } from './map-props';
+
+const JSX_FORMATTED_ELEMENT_TYPE = Symbol.for('react.test.json');
 
 export type FormatElementOptions = {
   /** Minimize used space. */
@@ -34,19 +36,16 @@ export function formatElement(
 
   return prettyFormat(
     {
-      // This prop is needed persuade the prettyFormat that the element is
-      // a JsonNode instance, so it is formatted as JSX.
-      $$typeof: Symbol.for('react.test.json'),
-      type: `${instance.type}`,
+      $$typeof: JSX_FORMATTED_ELEMENT_TYPE,
+      type: instance.type,
       props: mapProps ? mapProps(props) : props,
       children: childrenToDisplay,
     },
-    // See: https://www.npmjs.com/package/pretty-format#usage-with-options
     {
       plugins: [plugins.ReactTestComponent, plugins.ReactElement],
       printFunctionName: false,
       printBasicPrototype: false,
-      highlight: highlight,
+      highlight,
       min: compact,
     },
   );
@@ -66,7 +65,7 @@ export function formatJson(
 ) {
   return prettyFormat(json, {
     plugins: [getElementJsonPlugin(mapProps), plugins.ReactElement],
-    highlight: highlight,
+    highlight,
     printBasicPrototype: false,
     min: compact,
   });
@@ -75,19 +74,10 @@ export function formatJson(
 function getElementJsonPlugin(mapProps?: MapPropsFunction | null): NewPlugin {
   return {
     test: (val) => plugins.ReactTestComponent.test(val),
-    serialize: (val, config, indentation, depth, refs, printer) => {
-      let newVal = val;
-      if (mapProps && val.props) {
-        newVal = { ...val, props: mapProps(val.props) };
-      }
-      return plugins.ReactTestComponent.serialize(
-        newVal,
-        config,
-        indentation,
-        depth,
-        refs,
-        printer,
-      );
+    serialize: (element: JsonElement, ...rest) => {
+      const elementToPrint =
+        mapProps && element.props ? { ...element, props: mapProps(element.props) } : element;
+      return plugins.ReactTestComponent.serialize(elementToPrint, ...rest);
     },
   };
 }

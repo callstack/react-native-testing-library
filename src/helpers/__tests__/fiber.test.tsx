@@ -5,7 +5,6 @@ import type { Fiber } from 'test-renderer';
 import { act, render, screen } from '../..';
 import { getCurrentFiber, getRootCurrentFiber } from '../fiber';
 
-// Labels instead of fibers, so a failure doesn't make Jest print the cyclic fiber graph.
 function getMisresolvedFibers(): string[] {
   return getCommittedFibers()
     .filter(
@@ -13,10 +12,13 @@ function getMisresolvedFibers(): string[] {
         getCurrentFiber(fiber) !== fiber ||
         (fiber.alternate !== null && getCurrentFiber(fiber.alternate) !== fiber),
     )
-    .map((fiber) => `${fiber.tag}:${fiber.type?.displayName ?? fiber.type?.name ?? fiber.type}`);
+    .map(formatAcyclicFiberLabel);
 }
 
-// React's own record of the committed tree: every fiber reachable from the root's `current`.
+function formatAcyclicFiberLabel(fiber: Fiber): string {
+  return [fiber.tag, fiber.type?.displayName ?? fiber.type?.name ?? fiber.type].join(':');
+}
+
 function getCommittedFibers(): Fiber[] {
   const fibers: Fiber[] = [];
   const visit = (fiber: Fiber | null) => {
@@ -25,7 +27,8 @@ function getCommittedFibers(): Fiber[] {
       visit(fiber.child);
     }
   };
-  visit(getRootCurrentFiber(getHostRoot()));
+  const committedRoot = getRootCurrentFiber(getHostRoot());
+  visit(committedRoot);
   return fibers;
 }
 
@@ -64,8 +67,11 @@ function Suspending(): React.ReactNode {
 
 type SetStep = (step: number) => void;
 
-// Each step re-renders, skips (memo, useMemo), reorders, mounts, unmounts or suspends some fibers.
-function App({ setStepRef }: { setStepRef: React.RefObject<SetStep | null> }) {
+function AppWithFiberChangesOnEachStep({
+  setStepRef,
+}: {
+  setStepRef: React.RefObject<SetStep | null>;
+}) {
   const [step, setStep] = React.useState(0);
   setStepRef.current = setStep;
   const keys = step % 2 === 0 ? ['a', 'b', 'c'] : ['c', 'a', 'b'];
@@ -88,7 +94,7 @@ function App({ setStepRef }: { setStepRef: React.RefObject<SetStep | null> }) {
 
 test('resolves both copies of every committed fiber to the committed one', async () => {
   const setStepRef = React.createRef<SetStep>();
-  await render(<App setStepRef={setStepRef} />);
+  await render(<AppWithFiberChangesOnEachStep setStepRef={setStepRef} />);
   expect(getMisresolvedFibers()).toEqual([]);
 
   for (let step = 1; step <= 8; step++) {
@@ -99,7 +105,7 @@ test('resolves both copies of every committed fiber to the committed one', async
 
 test('returns an unmounted fiber as is', async () => {
   const setStepRef = React.createRef<SetStep>();
-  await render(<App setStepRef={setStepRef} />);
+  await render(<AppWithFiberChangesOnEachStep setStepRef={setStepRef} />);
   await act(() => setStepRef.current?.(1));
   const fiber = getFiber('primary');
 

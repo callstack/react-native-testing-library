@@ -152,6 +152,14 @@ test('toBeDisabled()/toBeEnabled() supports Pressable with "disabled" prop', asy
   `);
 });
 
+function HostForTouchablesWithoutOwnHost(props: React.ComponentProps<typeof View>) {
+  return (
+    <View {...props}>
+      <Text>Button</Text>
+    </View>
+  );
+}
+
 test.each([
   ['Pressable', Pressable],
   ['TouchableOpacity', TouchableOpacity],
@@ -162,13 +170,10 @@ test.each([
   'toBeDisabled()/toBeEnabled() supports %s with "disabled" prop',
   async (_, Component) => {
     await render(
-      // oxlint-disable-next-line typescript/ban-ts-comment
+      // oxlint-disable-next-line typescript/ban-ts-comment -- the error occurs only with some React Native versions
       // @ts-ignore - JSX element type 'Component' does not have any construct or call signatures.
       <Component disabled testID="subject">
-        {/* `TouchableWithoutFeedback` and `TouchableNativeFeedback` render their child as the host. */}
-        <View>
-          <Text>Button</Text>
-        </View>
+        <HostForTouchablesWithoutOwnHost />
       </Component>,
     );
 
@@ -199,7 +204,7 @@ test.each([
   'toBeDisabled()/toBeEnabled() supports %s with "aria-disabled" prop',
   async (_, Component) => {
     await render(
-      // oxlint-disable-next-line typescript/ban-ts-comment
+      // oxlint-disable-next-line typescript/ban-ts-comment -- the error occurs only with some React Native versions
       // @ts-ignore - JSX element type 'Component' does not have any construct or call signatures.
       <Component testID="subject" aria-disabled>
         <Text>Hello</Text>
@@ -227,7 +232,7 @@ test.each([
   'toBeDisabled()/toBeEnabled() supports %s with "accessibilityState.disabled" prop',
   async (_, Component) => {
     await render(
-      // oxlint-disable-next-line typescript/ban-ts-comment
+      // oxlint-disable-next-line typescript/ban-ts-comment -- the error occurs only with some React Native versions
       // @ts-ignore - JSX element type 'Component' does not have any construct or call signatures.
       <Component testID="subject" accessibilityState={{ disabled: true }}>
         <Text>Hello</Text>

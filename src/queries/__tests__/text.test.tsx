@@ -108,20 +108,18 @@ test('getAllByText, queryAllByText', async () => {
 });
 
 test('findByText queries work asynchronously', async () => {
-  const options = { timeout: 10 }; // Short timeout so that this test runs quickly
+  const options = { timeout: 10 };
   await render(<View />);
   await expect(screen.findByText('Some Text', {}, options)).rejects.toBeTruthy();
   await expect(screen.findAllByText('Some Text', {}, options)).rejects.toBeTruthy();
 
-  setTimeout(
-    () =>
-      screen.rerender(
-        <View>
-          <Text>Some Text</Text>
-        </View>,
-      ),
-    20,
-  );
+  setTimeout(() => {
+    void screen.rerender(
+      <View>
+        <Text>Some Text</Text>
+      </View>,
+    );
+  }, 20);
 
   await expect(screen.findByText('Some Text')).resolves.toBeTruthy();
   await expect(screen.findAllByText('Some Text')).resolves.toHaveLength(1);

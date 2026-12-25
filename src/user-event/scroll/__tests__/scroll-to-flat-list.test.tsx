@@ -4,17 +4,19 @@ import { FlatList, Text, View } from 'react-native';
 
 import { userEvent } from '../..';
 import { render, screen } from '../../..';
+import type { buildScrollEvent } from '../../../events';
 import type { EventEntry } from '../../../test-utils/events';
 import { createEventLogger } from '../../../test-utils/events';
 
 const data = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
 
+type ScrollPayload = ReturnType<typeof buildScrollEvent>;
+
 function mapEventsToShortForm(events: EventEntry[]) {
-  return events.map((e) => [
-    e.name,
-    e.payload.nativeEvent.contentOffset.y,
-    e.payload.nativeEvent.contentOffset.x,
-  ]);
+  return events.map(({ name, payload }) => {
+    const { contentOffset } = (payload as ScrollPayload).nativeEvent;
+    return [name, contentOffset.y, contentOffset.x];
+  });
 }
 
 async function renderFlatListWithToolkit(props: ScrollViewProps = {}) {
@@ -90,6 +92,10 @@ function Scrollable() {
   );
 }
 
+async function unmountToPreventActWarning() {
+  await screen.unmount();
+}
+
 function Item({ title }: { title: string }) {
   return (
     <View>
@@ -116,8 +122,7 @@ test('scrollTo with contentSize and layoutMeasurement update FlatList content', 
   expect(screen.getByText('Item 7')).toBeOnTheScreen();
   expect(screen.getByText('Item 15')).toBeOnTheScreen();
 
-  // Prevent act warning by unmounting the component
-  await screen.unmount();
+  await unmountToPreventActWarning();
 });
 
 test('drag scroll delivers final offset to FlatList', async () => {
@@ -141,6 +146,5 @@ test('drag scroll delivers final offset to FlatList', async () => {
 
   expect(onEndReached).toHaveBeenCalledTimes(1);
 
-  // Prevent act warning by unmounting the component
-  await screen.unmount();
+  await unmountToPreventActWarning();
 });

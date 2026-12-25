@@ -119,21 +119,19 @@ test('getAllByDisplayValue, queryAllByDisplayValue', async () => {
 });
 
 test('findBy queries work asynchronously', async () => {
-  const options = { timeout: 10 }; // Short timeout so that this test runs quickly
+  const options = { timeout: 10 };
   await render(<View />);
 
   await expect(screen.findByDisplayValue('Display Value', {}, options)).rejects.toBeTruthy();
   await expect(screen.findAllByDisplayValue('Display Value', {}, options)).rejects.toBeTruthy();
 
-  setTimeout(
-    () =>
-      screen.rerender(
-        <View>
-          <TextInput value="Display Value" />
-        </View>,
-      ),
-    20,
-  );
+  setTimeout(() => {
+    void screen.rerender(
+      <View>
+        <TextInput value="Display Value" />
+      </View>,
+    );
+  }, 20);
 
   await expect(screen.findByDisplayValue('Display Value')).resolves.toBeTruthy();
   await expect(screen.findAllByDisplayValue('Display Value')).resolves.toHaveLength(1);

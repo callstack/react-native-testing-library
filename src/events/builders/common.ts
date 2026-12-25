@@ -88,14 +88,13 @@ export function buildAccessibilityActionEvent(actionName: string) {
  * Builds a layout event, as delivered to the `onLayout` handler when an element's
  * size or position is measured by the layout engine.
  *
- * The passed `layout` values are merged onto a zeroed rectangle, so only the
+ * Missing and explicitly `undefined` `layout` values fall back to `0`, so only the
  * fields relevant to the test need to be provided.
  */
 export function buildLayoutEvent(layout?: Partial<LayoutRectangle>) {
   return {
     ...baseSyntheticEvent(),
     nativeEvent: {
-      // `??` rather than spread, so that explicit `undefined` values fall back to `0`.
       layout: {
         x: layout?.x ?? 0,
         y: layout?.y ?? 0,

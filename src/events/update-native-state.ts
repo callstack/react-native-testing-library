@@ -1,6 +1,7 @@
 import type { TestInstance } from 'test-renderer';
 
 import { isHostScrollView } from '../helpers/host-component-names';
+import { isObject } from '../helpers/object';
 import { isEditableTextInput } from '../helpers/text-input';
 import type { Point, Size } from '../types';
 import { nativeState } from './native-state';
@@ -50,15 +51,14 @@ export function updateNativeStateFromEvent(
 
 function tryGetContentOffset(event: unknown): Point | null {
   try {
-    // @ts-expect-error: try to extract contentOffset from the event value
-    const contentOffset = event?.nativeEvent?.contentOffset;
+    const contentOffset = getNativeEventField(event, 'contentOffset');
     const x = contentOffset?.x;
     const y = contentOffset?.y;
 
     if (typeof x === 'number' || typeof y === 'number') {
       return {
-        x: Number.isFinite(x) ? x : 0,
-        y: Number.isFinite(y) ? y : 0,
+        x: toFiniteNumber(x),
+        y: toFiniteNumber(y),
       };
     }
   } catch {
@@ -70,15 +70,14 @@ function tryGetContentOffset(event: unknown): Point | null {
 
 function tryGetLayoutSize(event: unknown): Size | null {
   try {
-    // @ts-expect-error: try to extract layout from the event value
-    const layout = event?.nativeEvent?.layout;
+    const layout = getNativeEventField(event, 'layout');
     const width = layout?.width;
     const height = layout?.height;
 
     if (typeof width === 'number' || typeof height === 'number') {
       return {
-        width: Number.isFinite(width) ? width : 0,
-        height: Number.isFinite(height) ? height : 0,
+        width: toFiniteNumber(width),
+        height: toFiniteNumber(height),
       };
     }
   } catch {
@@ -86,4 +85,14 @@ function tryGetLayoutSize(event: unknown): Size | null {
   }
 
   return null;
+}
+
+function getNativeEventField(event: unknown, name: string) {
+  const nativeEvent = isObject(event) ? event.nativeEvent : undefined;
+  const field = isObject(nativeEvent) ? nativeEvent[name] : undefined;
+  return isObject(field) ? field : undefined;
+}
+
+function toFiniteNumber(value: unknown): number {
+  return typeof value === 'number' && Number.isFinite(value) ? value : 0;
 }

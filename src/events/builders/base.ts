@@ -1,11 +1,16 @@
 import type { BaseSyntheticEvent } from 'react';
 
-/** Builds base syntentic event stub, with prop values as inspected in RN runtime. */
-type BaseEvent = Partial<BaseSyntheticEvent<object, unknown, unknown>> & {
-  // `isPersistent` is not a standard prop, but it's used in RN runtime. See: https://react.dev/reference/react-dom/components/common#react-event-object-methods
+type NonStandardEventMethods = {
   isPersistent: () => boolean;
 };
 
+type BaseEvent = Partial<BaseSyntheticEvent<object, unknown, unknown>> & NonStandardEventMethods;
+
+/**
+ * Builds base synthetic event stub, with prop values as inspected in RN runtime.
+ *
+ * @see https://react.dev/reference/react-dom/components/common#react-event-object-methods
+ */
 export function baseSyntheticEvent(): BaseEvent {
   return {
     currentTarget: {},

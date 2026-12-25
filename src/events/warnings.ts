@@ -75,11 +75,11 @@ export function logEventWarning({ message, elements, pointerEventsBlockers = [] 
     .map((element) => element.toJSON())
     .filter((json) => json != null)
     .map((json) => redent(formatJson(json), 2));
-  // Blockers are often large containers, so they are printed without their children.
-  const blockerBlocks = [...new Set(pointerEventsBlockers)].map((blocker) =>
+  const blockersWithoutChildren = [...new Set(pointerEventsBlockers)].map((blocker) =>
     redent(formatElement(blocker), 2),
   );
-  const blockerSection = blockerBlocks.length > 0 ? ['Blocked by:', ...blockerBlocks] : [];
+  const blockerSection =
+    blockersWithoutChildren.length > 0 ? ['Blocked by:', ...blockersWithoutChildren] : [];
   logger.warn([header, ...elementBlocks, ...blockerSection].join('\n\n'));
 }
 
@@ -123,7 +123,6 @@ function getUnhandledEventWarning(
   { skippedTargets, hasUpdatedNativeState }: UnhandledEventInfo,
 ): EventWarning | null {
   if (skippedTargets.length === 0) {
-    // The event still had an effect, e.g. `changeText` on an uncontrolled TextInput updates its value.
     if (hasUpdatedNativeState) {
       return null;
     }
@@ -135,7 +134,6 @@ function getUnhandledEventWarning(
     };
   }
 
-  // `pointerEvents` is checked first: it blocks the event even if the element is enabled.
   const blocked = isEventBlockableByPointerEvents(normalizeEventType(eventType))
     ? getPointerEventsBlockedTargets(skippedTargets)
     : null;
@@ -149,10 +147,9 @@ function getUnhandledEventWarning(
     };
   }
 
-  // `computeAriaDisabled` also covers non-editable `TextInput`. A responder declining the touch
-  // is a deliberate way of blocking events, so it doesn't warn.
   const disabledTargets = skippedTargets.filter(computeAriaDisabled);
-  if (disabledTargets.length === 0) {
+  const isOnlyDeclinedByResponders = disabledTargets.length === 0;
+  if (isOnlyDeclinedByResponders) {
     return null;
   }
 
