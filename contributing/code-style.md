@@ -3,7 +3,7 @@
 Tooling enforces the style. Run `pnpm lint` and `pnpm format:fix` before you push.
 
 - **Formatting:** oxfmt with single quotes, trailing commas, and sorted imports.
-- **Linting:** Oxlint (`.oxlintrc.json`), with type-aware rules through `tsrs`. Notable rules: no `console`, and use `import type` for type-only imports.
+- **Linting:** Oxlint with [`@callstack/oxlint-preset`](https://github.com/callstack/oxlint-preset) (`oxlint.config.mts`), with type-aware rules through `tsrs`. All rules are errors. If a rule does not fit the repo, turn it off in the config, not in many files.
 
 ## File Layout
 

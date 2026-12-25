@@ -202,6 +202,7 @@ describe('timeout errors', () => {
         {
           timeout: 10,
           onTimeout: () => {
+            // oxlint-disable-next-line typescript/only-throw-error -- the test needs a thrown value that is not an Error
             throw 'onTimeout failed with string';
           },
         },
@@ -224,6 +225,7 @@ describe('error handling', () => {
     try {
       await waitFor(
         () => {
+          // oxlint-disable-next-line typescript/only-throw-error -- the test needs a thrown value that is not an Error
           throw errorMessage;
         },
         { timeout: 50 },

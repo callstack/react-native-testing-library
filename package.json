@@ -80,6 +80,7 @@
     "@babel/preset-react": "^7.29.17",
     "@babel/preset-typescript": "^7.29.17",
     "@babel/runtime": "^7.29.7",
+    "@callstack/oxlint-preset": "^0.1.0",
     "@jest/globals": "^30.5.2",
     "@react-native/babel-preset": "0.89.1",
     "@react-native/jest-preset": "0.89.1",
