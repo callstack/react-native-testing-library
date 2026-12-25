@@ -224,6 +224,19 @@ describe('paste()', () => {
     expect(parentHandler).not.toHaveBeenCalled();
   });
 
+  it('truncates pasted text to the "maxLength" prop', async () => {
+    const { textInput, events } = await renderTextInputWithToolkit({ maxLength: 5 });
+
+    const user = userEvent.setup();
+    await user.paste(textInput, 'Hello World');
+
+    expect(textInput).toHaveDisplayValue('Hello');
+    expect(events.find((event) => event.name === 'changeText')?.payload).toBe('Hello');
+    expect(events.find((event) => event.name === 'endEditing')?.payload.nativeEvent.text).toBe(
+      'Hello',
+    );
+  });
+
   it('sets native state value for unmanaged text inputs', async () => {
     await render(<TextInput testID="input" />);
 
