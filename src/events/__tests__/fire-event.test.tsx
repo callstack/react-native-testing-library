@@ -674,7 +674,7 @@ describe('fireEvent.layout', () => {
     await fireEvent.layout(view, { x: 10, y: 20, width: 100, height: 80 });
     expect(nativeState.layoutSizeForInstance.get(view)).toEqual({ width: 100, height: 80 });
 
-    await fireEvent(view, 'layout', { nativeEvent: { layout: { width: 50, height: NaN } } });
+    await fireEvent(view, 'layout', { nativeEvent: { layout: { width: 50, height: Number.NaN } } });
     expect(nativeState.layoutSizeForInstance.get(view)).toEqual({ width: 50, height: 0 });
   });
 
