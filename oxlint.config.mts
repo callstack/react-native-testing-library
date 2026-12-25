@@ -17,7 +17,6 @@ export default defineConfig({
     'import/no-cycle': 'off',
     'max-params': 'off',
     'no-excuses/no-comments': 'off',
-    'no-useless-return': 'off',
     'quality/no-chained-type-assertions': 'off',
     'quality/no-unknown-returns': 'off',
     'quality/no-unsafe-dictionary-type': 'off',
