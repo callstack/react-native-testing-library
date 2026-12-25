@@ -190,10 +190,5 @@
       }
     }
   ],
-  "jsPlugins": [
-    {
-      "name": "import-js",
-      "specifier": "eslint-plugin-import"
-    }
-  ]
+  "jsPlugins": ["./scripts/oxlint-plugin-import.mjs"]
 }
