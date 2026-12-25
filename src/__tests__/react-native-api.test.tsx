@@ -225,7 +225,7 @@ test('React Native API assumption: <Modal> renders a single host element', async
   );
 
   const rnVersion = getReactNativeVersion();
-  if (rnVersion.major == 0 && rnVersion.minor <= 79) {
+  if (rnVersion.major === 0 && rnVersion.minor <= 79) {
     // oxlint-disable-next-line jest/no-conditional-expect
     expect(screen).toMatchInlineSnapshot(`
     <Modal
