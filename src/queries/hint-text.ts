@@ -23,8 +23,8 @@ const getInstanceByHintText = (
   options: TextMatchOptions = {},
 ) => {
   const { exact, normalizer } = options;
-  const { accessibilityHint }: HostProps = instance.props;
-  return matches(text, accessibilityHint, normalizer, exact);
+  const props: HostProps = instance.props;
+  return matches(text, props.accessibilityHint, normalizer, exact);
 };
 
 const queryAllByHintText = (

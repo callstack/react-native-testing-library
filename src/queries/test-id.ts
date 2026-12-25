@@ -19,8 +19,8 @@ type ByTestIdOptions = CommonQueryOptions & TextMatchOptions;
 
 const matchTestId = (instance: TestInstance, testId: TextMatch, options: TextMatchOptions = {}) => {
   const { exact, normalizer } = options;
-  const { testID }: HostProps = instance.props;
-  return matches(testId, testID, normalizer, exact);
+  const props: HostProps = instance.props;
+  return matches(testId, props.testID, normalizer, exact);
 };
 
 const queryAllByTestId = (instance: TestInstance): QueryAllByQuery<TextMatch, ByTestIdOptions> =>

@@ -54,7 +54,8 @@ export async function accessibilityAction(
     );
   }
 
-  const { accessibilityActions: actions }: HostProps = instance.props;
+  const props: HostProps = instance.props;
+  const actions = props.accessibilityActions;
 
   if (!actions?.length) {
     throw new ErrorWithStack(

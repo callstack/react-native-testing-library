@@ -57,7 +57,7 @@ function isElementVisible(
 }
 
 function isHiddenForStyles(instance: TestInstance) {
-  const { style }: HostProps = instance.props;
-  const flatStyle = StyleSheet.flatten(style);
+  const props: HostProps = instance.props;
+  const flatStyle = StyleSheet.flatten(props.style);
   return flatStyle?.display === 'none' || flatStyle?.opacity === 0;
 }

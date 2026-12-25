@@ -113,8 +113,8 @@ export function isAccessibilityElement(instance: TestInstance | null): boolean {
  * @returns
  */
 export function getRole(instance: TestInstance): string {
-  const { role, accessibilityRole }: HostProps = instance.props;
-  const explicitRole = role ?? accessibilityRole;
+  const props: HostProps = instance.props;
+  const explicitRole = props.role ?? props.accessibilityRole;
   if (explicitRole) {
     return normalizeRole(explicitRole);
   }
@@ -179,11 +179,13 @@ export function computeAriaLabel(instance: TestInstance): string | undefined {
 }
 
 function getAriaLabelledByIds(instance: TestInstance): string[] {
-  const { 'aria-labelledby': ariaLabelledBy, accessibilityLabelledBy }: HostProps = instance.props;
+  const props: HostProps = instance.props;
+  const ariaLabelledBy = props['aria-labelledby'];
   if (typeof ariaLabelledBy === 'string') {
     return [ariaLabelledBy];
   }
 
+  const accessibilityLabelledBy = props.accessibilityLabelledBy;
   if (Array.isArray(accessibilityLabelledBy)) {
     return accessibilityLabelledBy;
   }
@@ -204,8 +206,8 @@ export function computeAriaBusy(instance: TestInstance): boolean {
 /** @see https://github.com/callstack/react-native-testing-library/wiki/Accessibility:-State#checked-state */
 export function computeAriaChecked(instance: TestInstance): AccessibilityState['checked'] {
   if (isHostSwitch(instance)) {
-    const { value }: SwitchHostProps = instance.props;
-    return value;
+    const switchProps: SwitchHostProps = instance.props;
+    return switchProps.value;
   }
 
   const props: HostProps = instance.props;
@@ -291,9 +293,9 @@ export function computeAccessibleName(
     return label;
   }
 
-  const { placeholder }: TextInputHostProps = instance.props;
-  if (isHostTextInput(instance) && placeholder && options?.root !== false) {
-    return placeholder;
+  const props: TextInputHostProps = instance.props;
+  if (isHostTextInput(instance) && props.placeholder && options?.root !== false) {
+    return props.placeholder;
   }
 
   const parts: AccessibleNamePart[] = [];

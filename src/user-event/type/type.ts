@@ -143,6 +143,6 @@ function applyKey(text: string, key: string) {
 }
 
 function isTextChangeAccepted(instance: TestInstance, text: string) {
-  const { maxLength }: TextInputHostProps = instance.props;
-  return maxLength === undefined || text.length <= maxLength;
+  const props: TextInputHostProps = instance.props;
+  return props.maxLength === undefined || text.length <= props.maxLength;
 }

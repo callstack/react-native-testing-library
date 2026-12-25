@@ -24,8 +24,8 @@ const matchPlaceholderText = (
   options: TextMatchOptions = {},
 ) => {
   const { exact, normalizer } = options;
-  const { placeholder: receivedPlaceholder }: TextInputHostProps = instance.props;
-  return matches(placeholder, receivedPlaceholder, normalizer, exact);
+  const props: TextInputHostProps = instance.props;
+  return matches(placeholder, props.placeholder, normalizer, exact);
 };
 
 const queryAllByPlaceholderText = (

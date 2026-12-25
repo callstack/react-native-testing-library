@@ -20,7 +20,8 @@ export async function pullToRefresh(
 
   const interaction = new Interaction('pullToRefresh', instance);
 
-  const { refreshControl: unrenderedRefreshControl }: ScrollViewHostProps = instance.props;
+  const props: ScrollViewHostProps = instance.props;
+  const unrenderedRefreshControl = props.refreshControl;
   const refreshControlProps = unrenderedRefreshControl?.props;
   const hasHandler = typeof refreshControlProps?.onRefresh === 'function';
   if (hasHandler) {

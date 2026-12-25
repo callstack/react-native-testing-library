@@ -14,8 +14,8 @@ export function isEditableTextInput(instance: TestInstance) {
     return false;
   }
 
-  const { readOnly, editable }: TextInputHostProps = instance.props;
-  return readOnly !== undefined ? !readOnly : editable !== false;
+  const props: TextInputHostProps = instance.props;
+  return props.readOnly !== undefined ? !props.readOnly : props.editable !== false;
 }
 
 export function getTextInputValue(instance: TestInstance) {
@@ -23,6 +23,6 @@ export function getTextInputValue(instance: TestInstance) {
     throw new Error(`Element is not a "TextInput", but it has type "${instance.type}".`);
   }
 
-  const { value, defaultValue }: TextInputHostProps = instance.props;
-  return value ?? nativeState.valueForInstance.get(instance) ?? defaultValue ?? '';
+  const props: TextInputHostProps = instance.props;
+  return props.value ?? nativeState.valueForInstance.get(instance) ?? props.defaultValue ?? '';
 }
