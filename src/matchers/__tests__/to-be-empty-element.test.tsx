@@ -3,7 +3,7 @@ import { View } from 'react-native';
 
 import { render, screen } from '../..';
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+// oxlint-disable-next-line no-unused-vars
 function DoNotRenderChildren({ children }: { children: React.ReactNode }) {
   // Intentionally do not render children.
   return null;

@@ -226,7 +226,7 @@ test('React Native API assumption: <Modal> renders a single host element', async
 
   const rnVersion = getReactNativeVersion();
   if (rnVersion.major == 0 && rnVersion.minor <= 79) {
-    // eslint-disable-next-line jest/no-conditional-expect
+    // oxlint-disable-next-line jest/no-conditional-expect
     expect(screen).toMatchInlineSnapshot(`
     <Modal
       hardwareAccelerated={false}
@@ -239,7 +239,7 @@ test('React Native API assumption: <Modal> renders a single host element', async
     </Modal>
   `);
   } else {
-    // eslint-disable-next-line jest/no-conditional-expect
+    // oxlint-disable-next-line jest/no-conditional-expect
     expect(screen).toMatchInlineSnapshot(`
     <Modal
       testID="test"

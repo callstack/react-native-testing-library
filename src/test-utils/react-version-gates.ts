@@ -1,5 +1,5 @@
 import React from 'react';
-// eslint-disable-next-line @typescript-eslint/no-require-imports
+// oxlint-disable-next-line typescript/no-require-imports
 const testRendererVersion = require('test-renderer/package.json').version;
 
 function isVersionAtLeast(

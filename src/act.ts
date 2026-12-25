@@ -39,9 +39,9 @@ function withGlobalActEnvironment(actImplementation: ReactAct) {
         const thenable = actResult;
         return {
           then: (resolve: (value: never) => never, reject: (value: never) => never) => {
-            // eslint-disable-next-line promise/catch-or-return, promise/prefer-await-to-then
+            // oxlint-disable-next-line promise/catch-or-return, promise/prefer-await-to-then
             thenable.then(
-              // eslint-disable-next-line promise/always-return
+              // oxlint-disable-next-line promise/always-return
               (returnValue) => {
                 setIsReactActEnvironment(previousActEnvironment);
                 resolve(returnValue as never);

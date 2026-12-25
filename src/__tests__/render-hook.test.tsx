@@ -6,7 +6,7 @@ import { act, renderHook } from '..';
 import { _console } from '../helpers/logger';
 import { excludeConsoleMessage } from '../test-utils/console';
 
-// eslint-disable-next-line no-console
+// oxlint-disable-next-line no-console
 const originalConsoleError = console.error;
 
 beforeEach(() => {
@@ -14,7 +14,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  // eslint-disable-next-line no-console
+  // oxlint-disable-next-line no-console
   console.error = originalConsoleError;
   jest.restoreAllMocks();
 });
@@ -204,7 +204,7 @@ test('handles hook with suspense', async () => {
   // Initially suspended, result should not be available
   expect(result.current).toBeNull();
 
-  // eslint-disable-next-line require-await
+  // oxlint-disable-next-line require-await
   await act(async () => resolvePromise('resolved'));
   expect(result.current).toBe('resolved');
 });
@@ -229,7 +229,7 @@ class ErrorBoundary extends React.Component<
 
 test('handles hook suspense with error boundary', async () => {
   const ERROR_MESSAGE = 'Hook Promise Rejected In Test';
-  // eslint-disable-next-line no-console
+  // oxlint-disable-next-line no-console
   console.error = excludeConsoleMessage(console.error, ERROR_MESSAGE);
 
   let rejectPromise: (error: Error) => void;
@@ -249,7 +249,7 @@ test('handles hook suspense with error boundary', async () => {
   // Initially suspended
   expect(result.current).toBeNull();
 
-  // eslint-disable-next-line require-await
+  // oxlint-disable-next-line require-await
   await act(async () => rejectPromise(new Error(ERROR_MESSAGE)));
 
   // After error, result should still be null (error boundary caught it)
@@ -278,19 +278,19 @@ test('handles custom hooks with complex logic', async () => {
   const { result } = await renderHook(useCounter, { initialProps: 5 });
   expect(result.current.count).toBe(5);
 
-  // eslint-disable-next-line require-await
+  // oxlint-disable-next-line require-await
   await act(async () => {
     result.current.increment();
   });
   expect(result.current.count).toBe(6);
 
-  // eslint-disable-next-line require-await
+  // oxlint-disable-next-line require-await
   await act(async () => {
     result.current.reset();
   });
   expect(result.current.count).toBe(5);
 
-  // eslint-disable-next-line require-await
+  // oxlint-disable-next-line require-await
   await act(async () => {
     result.current.decrement();
   });

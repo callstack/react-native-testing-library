@@ -23,7 +23,7 @@ export interface RenderOptions {
    * Pass a React Component as the wrapper option to have it rendered around the inner element. This is most useful for creating
    * reusable custom render functions for common data providers.
    */
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // oxlint-disable-next-line typescript/no-explicit-any
   wrapper?: React.ComponentType<any>;
 }
 

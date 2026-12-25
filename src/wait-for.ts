@@ -34,7 +34,7 @@ function waitForInternal<T>(
     throw new TypeError('Received `expectation` arg must be a function');
   }
 
-  // eslint-disable-next-line no-async-promise-executor
+  // oxlint-disable-next-line no-async-promise-executor
   return new Promise(async (resolve, reject) => {
     let lastError: unknown;
     let intervalId: ReturnType<typeof setInterval> | null = null;
@@ -165,7 +165,7 @@ function waitForInternal<T>(
         if (typeof result?.then === 'function') {
           const promiseResult: Promise<T> = result as unknown as Promise<T>;
           promiseStatus = 'pending';
-          // eslint-disable-next-line promise/catch-or-return, promise/prefer-await-to-then
+          // oxlint-disable-next-line promise/catch-or-return, promise/prefer-await-to-then
           promiseResult.then(
             (resolvedValue) => {
               promiseStatus = 'resolved';

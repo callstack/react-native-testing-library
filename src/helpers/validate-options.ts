@@ -12,7 +12,7 @@ import { logger } from './logger';
 export function validateOptions(
   functionName: string,
   restOptions: Record<string, unknown>,
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type
+  // oxlint-disable-next-line typescript/no-unsafe-function-type
   callsite: Function,
 ): void {
   const unknownKeys = Object.keys(restOptions);

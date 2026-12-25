@@ -6,10 +6,10 @@ import { excludeConsoleMessage } from '../test-utils/console';
 
 jest.useFakeTimers();
 
-// eslint-disable-next-line no-console
+// oxlint-disable-next-line no-console
 const originalConsoleError = console.error;
 afterEach(() => {
-  // eslint-disable-next-line no-console
+  // oxlint-disable-next-line no-console
   console.error = originalConsoleError;
 });
 
@@ -36,7 +36,7 @@ test('resolves manually-controlled promise', async () => {
   expect(screen.queryByTestId('content')).not.toBeOnTheScreen();
   expect(screen.queryByTestId('sibling')).not.toBeOnTheScreen();
 
-  // eslint-disable-next-line require-await
+  // oxlint-disable-next-line require-await
   await act(async () => resolvePromise(null));
   expect(screen.getByTestId('content')).toBeOnTheScreen();
   expect(screen.getByTestId('sibling')).toBeOnTheScreen();
@@ -86,7 +86,7 @@ class ErrorBoundary extends React.Component<
 
 test('handles promise rejection with error boundary', async () => {
   const ERROR_MESSAGE = 'Promise Rejected In Test';
-  // eslint-disable-next-line no-console
+  // oxlint-disable-next-line no-console
   console.error = excludeConsoleMessage(console.error, ERROR_MESSAGE);
 
   let rejectPromise: (error: Error) => void;
@@ -105,7 +105,7 @@ test('handles promise rejection with error boundary', async () => {
   expect(screen.getByText('Loading...')).toBeOnTheScreen();
   expect(screen.queryByTestId('content')).not.toBeOnTheScreen();
 
-  // eslint-disable-next-line require-await
+  // oxlint-disable-next-line require-await
   await act(async () => rejectPromise(new Error(ERROR_MESSAGE)));
 
   expect(screen.getByText('Error occurred')).toBeOnTheScreen();
@@ -137,13 +137,13 @@ test('handles multiple suspending components', async () => {
   expect(screen.queryByTestId('content-1')).not.toBeOnTheScreen();
   expect(screen.queryByTestId('content-2')).not.toBeOnTheScreen();
 
-  // eslint-disable-next-line require-await
+  // oxlint-disable-next-line require-await
   await act(async () => resolvePromise1(null));
   expect(screen.getByText('Loading...')).toBeOnTheScreen();
   expect(screen.queryByTestId('content-1')).not.toBeOnTheScreen();
   expect(screen.queryByTestId('content-2')).not.toBeOnTheScreen();
 
-  // eslint-disable-next-line require-await
+  // oxlint-disable-next-line require-await
   await act(async () => resolvePromise2(null));
   expect(screen.getByTestId('content-1')).toBeOnTheScreen();
   expect(screen.getByTestId('content-2')).toBeOnTheScreen();
@@ -177,13 +177,13 @@ test('handles multiple suspense boundaries independently', async () => {
   expect(screen.queryByTestId('content-1')).not.toBeOnTheScreen();
   expect(screen.queryByTestId('content-2')).not.toBeOnTheScreen();
 
-  // eslint-disable-next-line require-await
+  // oxlint-disable-next-line require-await
   await act(async () => resolvePromise1(null));
   expect(screen.getByTestId('content-1')).toBeOnTheScreen();
   expect(screen.queryByText('First Loading...')).not.toBeOnTheScreen();
   expect(screen.getByText('Second Loading...')).toBeOnTheScreen();
 
-  // eslint-disable-next-line require-await
+  // oxlint-disable-next-line require-await
   await act(async () => resolvePromise2(null));
   expect(screen.getByTestId('content-2')).toBeOnTheScreen();
   expect(screen.queryByText('Second Loading...')).not.toBeOnTheScreen();

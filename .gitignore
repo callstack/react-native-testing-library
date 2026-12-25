@@ -2,7 +2,6 @@
 node_modules
 coverage
 *.log
-.eslintcache
 *.tsbuildinfo
 build
 dist

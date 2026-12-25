@@ -78,7 +78,7 @@ export interface UserEventConfig {
 
 function createConfig(
   options: UserEventSetupOptions = {},
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type
+  // oxlint-disable-next-line typescript/no-unsafe-function-type
   callsite: Function,
 ): UserEventConfig {
   const { delay, advanceTimers, ...rest } = options;
@@ -218,7 +218,7 @@ function wrapAndBindImpl<
 >(instance: UserEventInstance, impl: Impl) {
   function method(...args: Args) {
     return wrapAsync(() =>
-      // eslint-disable-next-line promise/prefer-await-to-then
+      // oxlint-disable-next-line promise/prefer-await-to-then
       impl.apply(instance, args).then(async (result) => {
         await wait(instance.config);
         return result;

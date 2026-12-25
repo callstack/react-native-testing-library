@@ -23,7 +23,7 @@ describe('timers', () => {
     let setImmediate!: (fn: () => void) => unknown;
     try {
       jest.isolateModules(() => {
-        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        // oxlint-disable-next-line typescript/no-require-imports
         setImmediate = require('../timers').setImmediate;
       });
     } finally {

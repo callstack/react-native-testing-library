@@ -1,4 +1,4 @@
-// eslint-disable-next-line import/no-extraneous-dependencies
+// oxlint-disable-next-line import-js/no-extraneous-dependencies
 import { expect, test } from '@jest/globals';
 import * as React from 'react';
 import { Text } from 'react-native';
@@ -7,7 +7,6 @@ import { render, screen } from '../..';
 
 // Simulates a third-party `expect` augmentation (e.g. `expo-router`).
 declare module 'expect' {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   interface Matchers<R extends void | Promise<void>, T = unknown> {
     toBeCustom(): R;
   }

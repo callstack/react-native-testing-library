@@ -87,7 +87,7 @@ describe('successful waiting', () => {
         }, [color]);
 
         React.useEffect(() => {
-          // eslint-disable-next-line @typescript-eslint/no-floating-promises, promise/catch-or-return, promise/prefer-await-to-then
+          // oxlint-disable-next-line typescript/no-floating-promises, promise/catch-or-return, promise/prefer-await-to-then
           Promise.resolve('red').then((c) => setColor(c));
         }, []);
 
