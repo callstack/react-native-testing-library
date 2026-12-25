@@ -40,7 +40,6 @@ export default defineConfig({
     'typescript/restrict-template-expressions': 'off',
     'typescript/use-unknown-in-catch-callback-variable': 'off',
     'unicorn/catch-error-name': 'off',
-    'unicorn/prefer-node-protocol': 'off',
     'unicorn/prefer-number-properties': 'off',
     'unicorn/prefer-string-replace-all': 'off',
   },

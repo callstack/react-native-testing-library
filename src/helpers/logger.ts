@@ -1,7 +1,7 @@
-import * as nodeConsole from 'console';
+import * as nodeConsole from 'node:console';
+import * as nodeUtil from 'node:util';
 import pc from 'picocolors';
 import redent from 'redent';
-import * as nodeUtil from 'util';
 
 export const _console = {
   debug: nodeConsole.debug,
