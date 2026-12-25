@@ -72,6 +72,9 @@ type BindTimeFunctions = {
 };
 
 function bindTimeFunctions(): BindTimeFunctions {
+  // Capture the real `setTimeout` now. If the polyfill reads `globalObj.setTimeout` later, it gets the
+  // fake one after fake timers are applied again. Node has `setImmediate`, but environments such as
+  // jsdom do not. See https://github.com/callstack/react-native-testing-library/issues/1767
   const realSetTimeout = globalObj.setTimeout;
 
   function setImmediatePolyfillOnRealTimers(fn: () => void) {
