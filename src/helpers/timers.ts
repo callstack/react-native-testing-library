@@ -20,7 +20,7 @@ function runWithRealTimers<T>(callback: () => T): T {
 }
 
 function getJestFakeTimersType(): FakeTimersTypes | null {
-  // istanbul ignore if
+  // istanbul ignore if -- tests always run in Jest with auto-detection enabled
   if (
     typeof jest === 'undefined' ||
     globalObj.setTimeout === undefined ||

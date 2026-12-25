@@ -5,6 +5,8 @@ import type { JsonElement, JsonNode, TestInstance } from 'test-renderer';
 import type { MapPropsFunction } from './map-props';
 import { defaultMapProps } from './map-props';
 
+const JSX_FORMATTED_ELEMENT_TYPE = Symbol.for('react.test.json');
+
 export type FormatElementOptions = {
   /** Minimize used space. */
   compact?: boolean;
@@ -34,14 +36,11 @@ export function formatElement(
 
   return prettyFormat(
     {
-      // This prop is needed persuade the prettyFormat that the element is
-      // a JsonNode instance, so it is formatted as JSX.
-      $$typeof: Symbol.for('react.test.json'),
+      $$typeof: JSX_FORMATTED_ELEMENT_TYPE,
       type: instance.type,
       props: mapProps ? mapProps(props) : props,
       children: childrenToDisplay,
     },
-    // See: https://www.npmjs.com/package/pretty-format#usage-with-options
     {
       plugins: [plugins.ReactTestComponent, plugins.ReactElement],
       printFunctionName: false,

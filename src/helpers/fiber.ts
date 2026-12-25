@@ -1,14 +1,14 @@
 import type { Fiber } from 'test-renderer';
 
-// React's `HostRoot` work tag. Not exported by any package, so mirrored from:
-// https://github.com/facebook/react/blob/main/packages/react-reconciler/src/ReactWorkTags.js
-const HOST_ROOT_TAG = 3;
+const REACT_HOST_ROOT_WORK_TAG = 3;
 
 /**
  * Returns the current (committed) copy of `fiber`.
  *
  * Port of React's `findCurrentFiberUsingSlowPath`:
  * https://github.com/facebook/react/blob/main/packages/react-reconciler/src/ReactFiberTreeReflection.js
+ * No package exports the work tags, so they are copied from:
+ * https://github.com/facebook/react/blob/main/packages/react-reconciler/src/ReactWorkTags.js
  *
  * Returns `fiber` where React would throw (e.g. unmounted fibers).
  */
@@ -27,8 +27,7 @@ export function getCurrentFiber(fiber: Fiber): Fiber {
     }
 
     const parentB = parentA.alternate;
-    // React only creates such a parent for legacy-mode Suspense.
-    // istanbul ignore if
+    // istanbul ignore if -- React only creates such a parent for legacy-mode Suspense
     if (parentB === null) {
       const nextParent = parentA.return;
       if (nextParent === null) {
@@ -39,7 +38,6 @@ export function getCurrentFiber(fiber: Fiber): Fiber {
     }
 
     if (parentA.child === parentB.child) {
-      // `a` and `b` are distinct copies, so at most one is in the child list (or `a === b`).
       return isListedInsteadOf(parentA, b, a) ? alternate : fiber;
     }
 
@@ -50,8 +48,7 @@ export function getCurrentFiber(fiber: Fiber): Fiber {
       a = parentA;
       b = parentB;
     } else {
-      // React throws here: "Child was not found in either parent set".
-      /* istanbul ignore next */
+      /* istanbul ignore next -- React throws here: "Child was not found in either parent set" */
       if (!isChildOf(parentA, b) && !isChildOf(parentB, a)) {
         return fiber;
       }
@@ -60,9 +57,8 @@ export function getCurrentFiber(fiber: Fiber): Fiber {
     }
   }
 
-  // React clears `return` and `alternate` on deleted fibers.
-  // istanbul ignore if
-  if (a.tag !== HOST_ROOT_TAG) {
+  // istanbul ignore if -- React clears `return` and `alternate` on deleted fibers
+  if (a.tag !== REACT_HOST_ROOT_WORK_TAG) {
     return fiber;
   }
 

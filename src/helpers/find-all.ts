@@ -3,14 +3,14 @@ import type { TestInstance } from 'test-renderer';
 import { getConfig } from '../config';
 import { isHiddenFromAccessibility } from './accessibility';
 
-interface FindAllOptions {
+export interface FindAllOptions {
   /** Match elements hidden from accessibility */
   includeHiddenElements?: boolean;
 
   /** RTL-compatible alias to `includeHiddenElements` */
   hidden?: boolean;
 
-  /* Exclude any ancestors of deepest matched elements even if they match the predicate */
+  /** Exclude any ancestors of deepest matched elements even if they match the predicate */
   matchDeepestOnly?: boolean;
 }
 
