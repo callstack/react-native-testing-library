@@ -1,4 +1,4 @@
-import type { AccessibilityRole, AccessibilityState, AccessibilityValue, Role } from 'react-native';
+import type { AccessibilityState, AccessibilityValue } from 'react-native';
 import { Platform, StyleSheet } from 'react-native';
 import type { TestInstance } from 'test-renderer';
 
@@ -112,7 +112,7 @@ export function isAccessibilityElement(instance: TestInstance | null): boolean {
  * @param instance
  * @returns
  */
-export function getRole(instance: TestInstance): Role | AccessibilityRole {
+export function getRole(instance: TestInstance): string {
   const { role, accessibilityRole }: HostProps = instance.props;
   const explicitRole = role ?? accessibilityRole;
   if (explicitRole) {
@@ -133,7 +133,7 @@ export function getRole(instance: TestInstance): Role | AccessibilityRole {
  * @param role Role to normalize
  * @returns Normalized role
  */
-export function normalizeRole(role: string): Role | AccessibilityRole {
+export function normalizeRole(role: string): string {
   if (role === 'image') {
     return 'img';
   }
@@ -328,7 +328,7 @@ function joinAccessibleNameParts(
   }, '');
 }
 
-type RoleSupportMap = Partial<Record<Role | AccessibilityRole, true>>;
+type RoleSupportMap = Partial<Record<string, true>>;
 
 export const rolesSupportingCheckedState: RoleSupportMap = {
   checkbox: true,
