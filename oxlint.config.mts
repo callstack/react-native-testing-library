@@ -40,6 +40,5 @@ export default defineConfig({
     'typescript/restrict-template-expressions': 'off',
     'typescript/use-unknown-in-catch-callback-variable': 'off',
     'unicorn/catch-error-name': 'off',
-    'unicorn/prefer-string-replace-all': 'off',
   },
 });

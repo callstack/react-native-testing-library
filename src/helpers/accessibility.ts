@@ -171,7 +171,7 @@ export function computeAriaLabel(instance: TestInstance): string | undefined {
       .filter((labelText): labelText is string => labelText !== undefined);
 
     if (labelTexts.length > 0) {
-      return labelTexts.join(' ').trim().replace(/\s+/g, ' ');
+      return labelTexts.join(' ').trim().replaceAll(/\s+/g, ' ');
     }
   }
 
