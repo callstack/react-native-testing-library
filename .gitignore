@@ -1,5 +1,6 @@
 # General Node.js
 node_modules
+.yarn/
 coverage
 *.log
 *.tsbuildinfo
