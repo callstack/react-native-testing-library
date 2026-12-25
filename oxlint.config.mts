@@ -14,7 +14,6 @@ export default defineConfig({
     ],
     complexity: 'off',
     eqeqeq: 'off',
-    'import/no-cycle': 'off',
     'no-excuses/no-comments': 'off',
     'quality/no-unknown-returns': 'off',
     'quality/no-unsafe-dictionary-type': 'off',

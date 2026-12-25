@@ -3,7 +3,6 @@ import { Platform, StyleSheet } from 'react-native';
 import type { TestInstance } from 'test-renderer';
 
 import { getContainerInstance, getInstanceSiblings, isTestInstance } from './component-tree';
-import { findAll } from './find-all';
 import { isHostImage, isHostSwitch, isHostText, isHostTextInput } from './host-component-names';
 import type { HostProps, SwitchHostProps, TextInputHostProps } from './host-props';
 import { getTextContent } from './text-content';
@@ -166,10 +165,8 @@ export function computeAriaLabel(instance: TestInstance): string | undefined {
     const container = getContainerInstance(instance);
     const labelTexts = labelElementIds
       .map((labelElementId) => {
-        const labelInstance = findAll(
-          container,
+        const labelInstance = container.queryAll(
           (node) => isTestInstance(node) && node.props.nativeID === labelElementId,
-          { includeHiddenElements: true },
         );
 
         return labelInstance.length > 0 ? getTextContent(labelInstance[0]) : undefined;
