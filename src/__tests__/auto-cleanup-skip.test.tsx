@@ -4,7 +4,7 @@ import { View } from 'react-native';
 let render: (element: React.ReactElement) => Promise<void>;
 beforeAll(() => {
   process.env.RNTL_SKIP_AUTO_CLEANUP = 'true';
-  // oxlint-disable-next-line typescript/no-require-imports
+  // oxlint-disable-next-line typescript/no-require-imports -- the module must load after the test changes the environment
   const rntl = require('..');
   render = rntl.render;
 });
@@ -27,8 +27,6 @@ class Test extends React.Component<{ onUnmount?(): void }> {
   }
 }
 
-// This just verifies that by importing RNTL in pure mode in an environment which supports
-// afterEach (like jest) we won't get automatic cleanup between tests.
 test('component is mounted, but not umounted before test ends', async () => {
   const fn = jest.fn();
   await render(<Test onUnmount={fn} />);

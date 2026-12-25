@@ -76,15 +76,17 @@ describe('type()', () => {
     const changeEvents = events.filter((event) => event.name === 'change');
     const lastChangeEvent = changeEvents[changeEvents.length - 1];
 
-    // React Native (>=0.85) reports the caret position via `onChange`'s
-    // `nativeEvent.selection` on all platforms.
     expect(lastChangeEvent.payload).toHaveProperty('nativeEvent.selection', {
       start: 'Hello'.length,
       end: 'Hello'.length,
     });
   });
 
-  it('drives components that read the caret from change event (regression)', async () => {
+  type SelectionMissingInOlderReactNativeTypes = {
+    selection: { start: number; end: number };
+  };
+
+  it('drives input-mask components that read the caret from change event (regression)', async () => {
     const onChange = jest.fn();
 
     function MaskedInput() {
@@ -94,14 +96,9 @@ describe('type()', () => {
           testID="masked-input"
           value={value}
           onChange={(event) => {
-            // RN (>=0.85) reports the caret position via `nativeEvent.selection`
-            // on all platforms; the bundled RN types may not declare it yet.
-            const { selection, text } = event.nativeEvent as typeof event.nativeEvent & {
-              selection: { start: number; end: number };
-            };
+            const { selection, text } = event.nativeEvent as typeof event.nativeEvent &
+              SelectionMissingInOlderReactNativeTypes;
             onChange(selection);
-            // Mimic an input-mask library that relies on the caret position
-            // reported inside the `change` event to update the value.
             setValue(text.slice(0, selection.end));
           }}
         />
@@ -410,20 +407,16 @@ describe('type()', () => {
     const user = userEvent.setup();
     await user.type(screen.getByTestId('input'), 'abcd');
 
+    const eventsForAcceptedKey = ['keyPress', 'change', 'changeText', 'selectionChange'];
+    const eventsForRejectedKey = ['keyPress'];
     expect(getEventsNames(events)).toEqual([
       'pressIn',
       'focus',
       'pressOut',
-      'keyPress', // a
-      'change',
-      'changeText',
-      'selectionChange',
-      'keyPress', // b
-      'change',
-      'changeText',
-      'selectionChange',
-      'keyPress', // c
-      'keyPress', // d
+      ...eventsForAcceptedKey,
+      ...eventsForAcceptedKey,
+      ...eventsForRejectedKey,
+      ...eventsForRejectedKey,
       'endEditing',
       'blur',
     ]);
@@ -461,11 +454,9 @@ describe('type()', () => {
 
     const eventNames = getEventsNames(events);
 
-    // Ensure 'endEditing' and 'blur' are not present
     expect(eventNames).not.toContain('endEditing');
     expect(eventNames).not.toContain('blur');
 
-    // Verify the exact events that should be present
     expect(eventNames).toEqual([
       'pressIn',
       'focus',

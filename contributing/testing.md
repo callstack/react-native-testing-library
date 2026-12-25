@@ -13,3 +13,7 @@ Every change in `src/` should come with tests. Tests use Jest and live next to t
 - Shared setup lives in `jest-setup.ts`.
 - Auto-cleanup between tests comes from `src/index.ts`.
 - Coverage is collected from `src/`, excluding tests and `src/test-utils/`.
+
+## Tests of upstream behavior
+
+`src/__tests__/react-native-api.test.tsx` checks our assumptions about React Native. A failure there is an early warning that React Native changed in a way that can affect our queries or event handling.

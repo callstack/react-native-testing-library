@@ -92,6 +92,10 @@ function Scrollable() {
   );
 }
 
+async function unmountToPreventActWarning() {
+  await screen.unmount();
+}
+
 function Item({ title }: { title: string }) {
   return (
     <View>
@@ -118,8 +122,7 @@ test('scrollTo with contentSize and layoutMeasurement update FlatList content', 
   expect(screen.getByText('Item 7')).toBeOnTheScreen();
   expect(screen.getByText('Item 15')).toBeOnTheScreen();
 
-  // Prevent act warning by unmounting the component
-  await screen.unmount();
+  await unmountToPreventActWarning();
 });
 
 test('drag scroll delivers final offset to FlatList', async () => {
@@ -143,6 +146,5 @@ test('drag scroll delivers final offset to FlatList', async () => {
 
   expect(onEndReached).toHaveBeenCalledTimes(1);
 
-  // Prevent act warning by unmounting the component
-  await screen.unmount();
+  await unmountToPreventActWarning();
 });

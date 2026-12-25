@@ -102,9 +102,9 @@ test('waits until timeout', async () => {
     }),
   ).rejects.toThrow('Timed out in waitForElementToBeRemoved.');
 
-  // Async action ends after 300ms and we only waited 100ms, so we need to wait for the remaining
-  // async actions to finish
-  await waitForElementToBeRemoved(() => screen.getByText('Observed Element'));
+  const waitForPendingRemoval = () =>
+    waitForElementToBeRemoved(() => screen.getByText('Observed Element'));
+  await waitForPendingRemoval();
 });
 
 test('waits with custom interval', async () => {
@@ -138,7 +138,8 @@ test.each([false, true])(
       // Suppress expected error
     }
 
-    // waitForElementToBeRemoved runs an initial call of the expectation
-    expect(mockFn).toHaveBeenCalledTimes(4);
+    const initialCalls = 1;
+    const waitForCalls = 3;
+    expect(mockFn).toHaveBeenCalledTimes(initialCalls + waitForCalls);
   },
 );

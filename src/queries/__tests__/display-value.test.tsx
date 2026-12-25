@@ -119,7 +119,7 @@ test('getAllByDisplayValue, queryAllByDisplayValue', async () => {
 });
 
 test('findBy queries work asynchronously', async () => {
-  const options = { timeout: 10 }; // Short timeout so that this test runs quickly
+  const options = { timeout: 10 };
   await render(<View />);
 
   await expect(screen.findByDisplayValue('Display Value', {}, options)).rejects.toBeTruthy();

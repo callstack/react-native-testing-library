@@ -67,8 +67,7 @@ test('warns when no element handles the press', async () => {
   `);
 });
 
-test('warns when none of the dispatched events has a handler', async () => {
-  // `longPress` dispatches `pressIn`, `longPress` and `pressOut`, but not `press`.
+test('warns when none of the dispatched events has a handler (longPress does not dispatch press)', async () => {
   // @ts-expect-error Host View does not declare `onPress`.
   await render(<View testID="view" onPress={jest.fn()} />);
   const user = userEvent.setup();
@@ -106,7 +105,6 @@ test('warns when pulling to refresh without an onRefresh handler', async () => {
 });
 
 test('warns when triggering an accessibility action without a handler', async () => {
-  // Missing `onAccessibilityAction` is the case under test.
   await render(<View testID="view" accessibilityActions={[{ name: 'activate' }]} />);
   const user = userEvent.setup();
 
@@ -220,8 +218,7 @@ test('does not warn when a handler unmounts the element', async () => {
   expect(warnSpy).not.toHaveBeenCalled();
 });
 
-test('does not warn when at least one event calls a handler', async () => {
-  // `press` dispatches `pressIn`, `pressOut` and `press`, and only `pressIn` has a handler.
+test('does not warn when at least one event calls a handler (press with only onPressIn)', async () => {
   const onPressIn = jest.fn();
   // @ts-expect-error Host View does not declare `onPressIn`.
   await render(<View testID="view" onPressIn={onPressIn} />);
@@ -394,8 +391,7 @@ test('does not warn when the responder declines the touch', async () => {
   expect(warnSpy).not.toHaveBeenCalled();
 });
 
-test('does not warn when scrolling a ScrollView without scroll handlers', async () => {
-  // `scrollTo` always updates the content offset in native state.
+test('does not warn when scrolling a ScrollView without scroll handlers, as it updates native state', async () => {
   await render(<ScrollView testID="view" />);
   const user = userEvent.setup();
 

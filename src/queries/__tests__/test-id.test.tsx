@@ -109,7 +109,7 @@ test('getAllByTestId, queryAllByTestId', async () => {
 });
 
 test('findByTestId and findAllByTestId work asynchronously', async () => {
-  const options = { timeout: 10 }; // Short timeout so that this test runs quickly
+  const options = { timeout: 10 };
   await render(<View />);
   await expect(screen.findByTestId('aTestId', {}, options)).rejects.toBeTruthy();
   await expect(screen.findAllByTestId('aTestId', {}, options)).rejects.toBeTruthy();

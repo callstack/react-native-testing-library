@@ -132,7 +132,6 @@ describe('supports name option', () => {
       </TouchableOpacity>,
     );
 
-    // assert on the testId to be sure that the returned element is the one with the accessibilityRole
     expect(screen.getByRole('button', { name: 'Save' }).props.testID).toBe('target-button');
   });
 
@@ -144,7 +143,6 @@ describe('supports name option', () => {
       </TouchableOpacity>,
     );
 
-    // assert on the testId to be sure that the returned element is the one with the accessibilityRole
     expect(screen.getByRole('button', { name: 'Save As' }).props.testID).toBe('target-button');
   });
 
@@ -155,7 +153,6 @@ describe('supports name option', () => {
       </TouchableOpacity>,
     );
 
-    // assert on the testId to be sure that the returned element is the one with the accessibilityRole
     expect(screen.getByRole('button', { name: 'Save' }).props.testID).toBe('target-button');
   });
 
@@ -168,7 +165,6 @@ describe('supports name option', () => {
       />,
     );
 
-    // assert on the testId to be sure that the returned element is the one with the accessibilityRole
     expect(screen.getByRole('button', { name: 'Save' }).props.testID).toBe('target-button');
   });
 
@@ -179,7 +175,6 @@ describe('supports name option', () => {
       </TouchableOpacity>,
     );
 
-    // assert on the testId to be sure that the returned element is the one with the accessibilityRole
     expect(screen.getByRole('button', { name: 'Save' }).props.testID).toBe('target-button');
   });
 
@@ -188,7 +183,6 @@ describe('supports name option', () => {
       <TouchableOpacity accessibilityRole="button" testID="target-button" aria-label="Save" />,
     );
 
-    // assert on the testId to be sure that the returned element is the one with the accessibilityRole
     expect(screen.getByRole('button', { name: 'Save' }).props.testID).toBe('target-button');
   });
 
@@ -199,7 +193,6 @@ describe('supports name option', () => {
       </Text>,
     );
 
-    // assert on the testId to be sure that the returned element is the one with the accessibilityRole
     expect(screen.getByRole('header', { name: 'About' })).toBe(screen.getByTestId('target-header'));
     expect(screen.getByRole('header', { name: 'About' }).props.testID).toBe('target-header');
   });
@@ -239,7 +232,6 @@ describe('supports name option', () => {
       </Text>,
     );
 
-    // assert on the testId to be sure that the returned element is the one with the accessibilityRole
     expect(screen.getByRole('header', { name: 'About' })).toBe(screen.getByTestId('parent'));
     expect(screen.getByRole('header', { name: 'About' }).props.testID).toBe('parent');
   });
@@ -249,7 +241,6 @@ describe('supports name option', () => {
       <Text accessibilityRole="header" testID="target-header" accessibilityLabel="About" />,
     );
 
-    // assert on the testId to be sure that the returned element is the one with the accessibilityRole
     expect(screen.getByRole('header', { name: 'About' })).toBe(screen.getByTestId('target-header'));
     expect(screen.getByRole('header', { name: 'About' }).props.testID).toBe('target-header');
   });
@@ -753,7 +744,6 @@ describe('supports accessibility states', () => {
         accessibilityRole="button"
         accessibilityState={{
           disabled: true,
-          // set `selected`, but don't query it
           selected: true,
         }}
       >

@@ -1,9 +1,7 @@
 import { _console } from '../logger';
 import { validateOptions } from '../validate-options';
 
-function testFunction() {
-  // Test function for callsite
-}
+function testFunction() {}
 
 beforeEach(() => {
   jest.spyOn(_console, 'warn').mockImplementation(() => {});

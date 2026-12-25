@@ -26,16 +26,14 @@ test('global config defaultIncludeElements option takes priority over defaultHid
   expect(screen.getByTestId('view')).toBeTruthy();
 });
 
-test('defaultHidden takes priority when it was set last', async () => {
-  // also simulates the case when defaultIncludeHiddenElements is true by default in the config
+test('defaultHidden takes priority when it was set last, also over a default config value', async () => {
   configure({ defaultIncludeHiddenElements: true });
   configure({ defaultHidden: false });
   await render(<View testID="view" style={{ display: 'none' }} />);
   expect(screen.queryByTestId('view')).toBeFalsy();
 });
 
-test('defaultIncludeHiddenElements takes priority when it was set last', async () => {
-  // also simulates the case when defaultHidden is true by default in the config
+test('defaultIncludeHiddenElements takes priority when it was set last, also over a default config value', async () => {
   configure({ defaultHidden: true });
   configure({ defaultIncludeHiddenElements: false });
   await render(<View testID="view" style={{ display: 'none' }} />);

@@ -16,8 +16,6 @@ test('detects host Text component', async () => {
   expect(isHostText(screen.root)).toBe(true);
 });
 
-// Some users might use the raw RCTText component directly for performance reasons.
-// See: https://blog.theodo.com/2023/10/native-views-rn-performance/
 test('detects raw RCTText component', async () => {
   await render(React.createElement('RCTText', { testID: 'text' }, 'Hello'));
   expect(isHostText(screen.root)).toBe(true);

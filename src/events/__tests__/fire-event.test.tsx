@@ -164,7 +164,7 @@ describe('fireEvent.press', () => {
   ])('works on %s', async (_, Component) => {
     const onPress = jest.fn();
     await render(
-      // oxlint-disable-next-line typescript/ban-ts-comment
+      // oxlint-disable-next-line typescript/ban-ts-comment -- the error occurs only with some React Native versions
       // @ts-ignore - Component is a valid React component - but some RN versions have incorrect type definitions
       <Component testID="subject" onPress={onPress}>
         <Text>Press me</Text>
@@ -768,15 +768,13 @@ describe('direct events', () => {
     ...buildDirectEventCases(
       'Image content',
       ['loadStart', 'progress', 'partialLoad', 'load', 'error', 'loadEnd'],
-      // Image does not accept children, clone it to fire the event on a nested element.
       (handlerProps) =>
-        React.cloneElement(
+        addUnsupportedChild(
           <Image
             testID="emitter"
             source={{ uri: 'https://example.com/image.png' }}
             {...handlerProps}
           />,
-          {},
           <Text testID="target">Nested</Text>,
         ),
     ),
@@ -842,7 +840,10 @@ describe('direct events', () => {
     ),
   ];
 
-  // Builds one case per event type, passing the matching `on*` handler prop to `ui`.
+  function addUnsupportedChild(element: React.ReactElement, child: React.ReactElement) {
+    return React.cloneElement(element, {}, child);
+  }
+
   function buildDirectEventCases(
     source: string,
     eventTypes: string[],
@@ -943,8 +944,7 @@ describe('direct events', () => {
     expect(warnSpy).toHaveBeenCalledTimes(1);
   });
 
-  // Known gap: only the type of the element with the handler is checked.
-  test('does not warn when handler is on an element that does not emit the event', async () => {
+  test('known gap: does not warn when handler is on an element that does not emit the event', async () => {
     const onScroll = jest.fn();
     const Screen = (_props: { onScroll: () => void }) => (
       <View>
@@ -1534,9 +1534,9 @@ describe('unhandled event warning', () => {
 
   test('names the non-editable TextInput when the handler is on its parent', async () => {
     const onFocus = jest.fn();
+    const propsMissingInViewTypesBeforeRN088 = { onFocus };
     await render(
-      // Spread because `View` types include `onFocus` only since RN 0.88.
-      <View testID="parent" {...{ onFocus }}>
+      <View testID="parent" {...propsMissingInViewTypesBeforeRN088}>
         <TextInput testID="input" editable={false} />
       </View>,
     );
@@ -1753,10 +1753,10 @@ describe('non-editable TextInput', () => {
     expect(onFocus).not.toHaveBeenCalled();
     expect(onChangeText).not.toHaveBeenCalled();
     expect(onSubmitEditing).not.toHaveBeenCalled();
-    // Layout is a direct event, but still bubbles to the parent TextInput with a warning
     expect(onLayout).toHaveBeenCalledTimes(2);
     expect(onLayout).toHaveBeenCalledWith(layoutEvent);
-    expect(warnSpy).toHaveBeenCalledTimes(2);
+    const bubblingDirectEventWarnings = warnSpy.mock.calls;
+    expect(bubblingDirectEventWarnings).toHaveLength(2);
     warnSpy.mockRestore();
   });
 

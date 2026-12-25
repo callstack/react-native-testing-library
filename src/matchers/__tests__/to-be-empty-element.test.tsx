@@ -3,9 +3,8 @@ import { View } from 'react-native';
 
 import { render, screen } from '../..';
 
-// oxlint-disable-next-line no-unused-vars
+// oxlint-disable-next-line no-unused-vars -- the component does not render its children on purpose
 function DoNotRenderChildren({ children }: { children: React.ReactNode }) {
-  // Intentionally do not render children.
   return null;
 }
 

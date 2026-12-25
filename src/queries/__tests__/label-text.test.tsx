@@ -115,7 +115,6 @@ describe('findBy options deprecations', () => {
 
   test('findByText queries warn on deprecated use of WaitForOptions', async () => {
     const options = { timeout: 10 };
-    // mock implementation to avoid warning in the test suite
     await render(<View />);
     await expect(screen.findByLabelText('Some Text', options)).rejects.toBeTruthy();
 

@@ -11,8 +11,10 @@ type AnimatedViewProps = {
   useNativeDriver?: boolean;
 };
 
+const INITIAL_OPACITY = 0;
+
 function AnimatedView(props: AnimatedViewProps) {
-  const fadeAnim = React.useRef(new Animated.Value(0)).current; // Initial value for opacity: 0
+  const fadeAnim = React.useRef(new Animated.Value(INITIAL_OPACITY)).current;
 
   React.useEffect(() => {
     Animated.timing(fadeAnim, {
@@ -51,7 +53,6 @@ describe('AnimatedView', () => {
     );
     expect(screen.root).toHaveStyle({ opacity: 0 });
 
-    // oxlint-disable-next-line require-await
     await act(async () => jest.advanceTimersByTime(250));
     expect(screen.root).toHaveStyle({ opacity: 0 });
   });
@@ -64,7 +65,6 @@ describe('AnimatedView', () => {
     );
     expect(screen.root).toHaveStyle({ opacity: 0 });
 
-    // oxlint-disable-next-line require-await
     await act(async () => jest.advanceTimersByTime(250));
     expect(screen.root).toHaveStyle({ opacity: 1 });
   });

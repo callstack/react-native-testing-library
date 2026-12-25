@@ -73,7 +73,7 @@ describe('successful waiting', () => {
   });
 
   test.each(['real', 'fake', 'fake-legacy'] as const)(
-    'flushes scheduled updates before returning with %s timers',
+    'flushes cascading state updates before returning with %s timers',
     async (timerType) => {
       setupTimeType(timerType);
 
@@ -81,13 +81,12 @@ describe('successful waiting', () => {
         const [color, setColor] = React.useState('green');
         const [syncedColor, setSyncedColor] = React.useState(color);
 
-        // Cascading state updates
         React.useEffect(() => {
           setSyncedColor(color);
         }, [color]);
 
         React.useEffect(() => {
-          // oxlint-disable-next-line typescript/no-floating-promises, promise/catch-or-return, promise/prefer-await-to-then
+          // oxlint-disable-next-line typescript/no-floating-promises -- the test needs an update that nothing waits for
           Promise.resolve('red').then((c) => setColor(c));
         }, []);
 
@@ -105,7 +104,6 @@ describe('successful waiting', () => {
       await render(<Component onPress={onPress} />);
       await waitFor(() => screen.getByText('red'));
 
-      // Check that the `onPress` callback is called with the already-updated value of `syncedColor`.
       await fireEvent.press(screen.getByText('Trigger'));
       expect(onPress).toHaveBeenCalledWith('red');
     },
@@ -169,7 +167,6 @@ describe('timeout errors', () => {
 
   test('onTimeout callback returning falsy value keeps original error', async () => {
     await render(<View />);
-    // When onTimeout returns null/undefined/false, the original error should be kept (line 181 false branch)
     await expect(
       waitFor(() => screen.getByText('Never appears'), {
         timeout: 100,
@@ -242,12 +239,8 @@ describe('error handling', () => {
   test('throws error when switching from real timers to fake timers during waitFor', async () => {
     await render(<View />);
 
-    const waitForPromise = waitFor(() => {
-      // This will never pass, but we'll switch timers before timeout
-      return screen.getByText('Never appears');
-    });
+    const waitForPromise = waitFor(() => screen.getByText('Never appears'));
 
-    // Switch to fake timers while waitFor is running
     jest.useFakeTimers();
 
     await expect(waitForPromise).rejects.toThrow(
@@ -259,12 +252,8 @@ describe('error handling', () => {
     jest.useFakeTimers();
     await render(<View />);
 
-    const waitForPromise = waitFor(() => {
-      // This will never pass, but we'll switch timers before timeout
-      return screen.getByText('Never appears');
-    });
+    const waitForPromise = waitFor(() => screen.getByText('Never appears'));
 
-    // Switch to real timers while waitFor is running
     jest.useRealTimers();
 
     await expect(waitForPromise).rejects.toThrow(
@@ -297,15 +286,14 @@ describe('error handling', () => {
       resolveExpectation = resolve;
     });
 
-    const waitForPromise = waitFor(() => expectationPromise, { timeout: 300, interval: 20 });
+    const expectation = jest.fn(() => expectationPromise);
+    const waitForPromise = waitFor(expectation, { timeout: 300, interval: 20 });
 
-    // Wait for at least one interval tick so the expectation is called and its promise is pending
     await new Promise((resolve) => setTimeout(resolve, 30));
+    expect(expectation).toHaveBeenCalled();
 
-    // Start cleanup while the expectation promise is still pending
     const cleanupPromise = cleanup();
 
-    // Resolve the expectation promise while cleanup is in progress
     resolveExpectation('success');
 
     await cleanupPromise;
@@ -314,6 +302,10 @@ describe('error handling', () => {
 });
 
 describe('configuration', () => {
+  async function waitForPendingUpdate() {
+    await waitFor(() => screen.getByText('Active'), { timeout: 1000 });
+  }
+
   test('waits for element with custom interval', async () => {
     const mockFn = jest.fn(() => {
       throw Error('test');
@@ -352,9 +344,7 @@ describe('configuration', () => {
     expect(screen.queryByText('Active')).toBeNull();
     await expect(waitFor(() => screen.getByText('Active'))).rejects.toThrow();
 
-    // Async action ends after 300ms and we only waited 100ms, so we need to wait
-    // for the remaining async actions to finish
-    await waitFor(() => screen.getByText('Active'), { timeout: 1000 });
+    await waitForPendingUpdate();
   });
 
   test('waitFor timeout option takes precedence over asyncUtilTimeout config option', async () => {
@@ -381,9 +371,7 @@ describe('configuration', () => {
     expect(screen.queryByText('Active')).toBeNull();
     await expect(waitFor(() => screen.getByText('Active'), { timeout: 100 })).rejects.toThrow();
 
-    // Async action ends after 300ms and we only waited 100ms, so we need to wait
-    // for the remaining async actions to finish
-    await waitFor(() => screen.getByText('Active'));
+    await waitForPendingUpdate();
   });
 });
 
@@ -407,8 +395,8 @@ describe('fake timers behavior', () => {
       };
 
       const mockErrorFn = jest.fn(() => {
-        // Wait 2 times interval so that check time is longer than interval
-        blockThread(WAIT_FOR_INTERVAL * 2, timerType);
+        const longerThanInterval = WAIT_FOR_INTERVAL * 2;
+        blockThread(longerThanInterval, timerType);
         throw new Error('test');
       });
 
@@ -420,10 +408,8 @@ describe('fake timers behavior', () => {
           }),
       ).rejects.toThrow();
 
-      // Verify that the `waitFor` callback has been called the expected number of times
-      // (timeout / interval + 1), so it confirms that the real duration of callback did not
-      // cause the real clock timeout when running using fake timers.
-      expect(mockErrorFn).toHaveBeenCalledTimes(WAIT_FOR_TIMEOUT / WAIT_FOR_INTERVAL + 1);
+      const callsWithoutRealClockTimeout = WAIT_FOR_TIMEOUT / WAIT_FOR_INTERVAL + 1;
+      expect(mockErrorFn).toHaveBeenCalledTimes(callsWithoutRealClockTimeout);
     },
   );
 

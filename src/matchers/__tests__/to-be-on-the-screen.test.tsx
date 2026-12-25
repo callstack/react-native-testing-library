@@ -46,8 +46,8 @@ test('toBeOnTheScreen() on detached element', async () => {
   await render(<ShowChildren show={true} />);
 
   const element = screen.getByTestId('text');
-  // Next line will unmount the element, yet `element` variable will still hold reference to it.
-  await screen.rerender(<ShowChildren show={false} />);
+  const unmountElement = () => screen.rerender(<ShowChildren show={false} />);
+  await unmountElement();
 
   expect(element).toBeTruthy();
   expect(element).not.toBeOnTheScreen();
