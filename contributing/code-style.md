@@ -13,7 +13,7 @@ The `no-excuses/no-comments` rule of the Oxlint preset allows only:
 
 - **JSDoc on exports.** Describe what the caller gets, not how the code works.
 - **Tool directives with a reason:** `// oxlint-disable-next-line <rule> -- <reason>`, `// @ts-expect-error: <reason>`, `/* istanbul ignore next -- <reason> */`.
-- **Links** to an issue, a pull request or an RFC, for facts about React Native, React, or Jest that code cannot show.
+- **Technical explanations with a link** to an issue, a pull request or an RFC. Use them for constraints that code cannot show, for example from React Native, React, or Jest. Write a short explanation next to the code, and add the link. See `bindTimeFunctions()` in `src/helpers/timers.ts` for an example.
 
 ## File Layout
 

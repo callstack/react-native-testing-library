@@ -57,7 +57,7 @@ Notes:
 
 ### Comments
 
-- Do not write comments in `src/`, except JSDoc on exports, tool directives with a reason, and comments with a link to an issue, a pull request or an RFC. See [Comments](contributing/code-style.md#comments).
+- Do not write comments in `src/`, except JSDoc on exports, tool directives with a reason, and short technical explanations with a link to an issue, a pull request or an RFC. See [Comments](contributing/code-style.md#comments).
 - When a comment seems necessary, use clearer code or a test instead. Use a guide only if neither can show the reason.
 - Do not use a comment or a guide to excuse a workaround. Fix the cause, or tell the human.
 
