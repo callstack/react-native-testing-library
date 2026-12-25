@@ -34,10 +34,8 @@ export function toHaveProp(
       );
       return formatMessage(
         matcher,
-        `Expected instance ${to} have prop`,
-        formatProp(name, expectedValue),
-        'Received',
-        hasProp ? formatProp(name, receivedValue) : undefined,
+        { label: `Expected instance ${to} have prop`, value: formatProp(name, expectedValue) },
+        { label: 'Received', value: hasProp ? formatProp(name, receivedValue) : undefined },
       );
     },
   };

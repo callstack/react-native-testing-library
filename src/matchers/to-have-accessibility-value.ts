@@ -27,10 +27,14 @@ export function toHaveAccessibilityValue(
       );
       return formatMessage(
         matcher,
-        `Expected the instance ${this.isNot ? 'not to' : 'to'} have accessibility value`,
-        stringify(expectedValue),
-        'Received instance with accessibility value',
-        stringify(removeUndefinedKeys(receivedValue)),
+        {
+          label: `Expected the instance ${this.isNot ? 'not to' : 'to'} have accessibility value`,
+          value: stringify(expectedValue),
+        },
+        {
+          label: 'Received instance with accessibility value',
+          value: stringify(removeUndefinedKeys(receivedValue)),
+        },
       );
     },
   };

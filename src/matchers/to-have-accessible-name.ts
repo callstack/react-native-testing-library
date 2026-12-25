@@ -30,10 +30,11 @@ export function toHaveAccessibleName(
       return [
         formatMessage(
           matcherHint(`${this.isNot ? '.not' : ''}.toHaveAccessibleName`, 'instance', ''),
-          `Expected instance ${this.isNot ? 'not to' : 'to'} have accessible name`,
-          expectedName,
-          'Received',
-          receivedName,
+          {
+            label: `Expected instance ${this.isNot ? 'not to' : 'to'} have accessible name`,
+            value: expectedName,
+          },
+          { label: 'Received', value: receivedName },
         ),
       ].join('\n');
     },

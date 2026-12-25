@@ -29,10 +29,8 @@ export function toHaveStyle(this: MatcherContext, instance: TestInstance, style:
       if (pass) {
         return formatMessage(
           matcher,
-          `Expected instance ${to} have style`,
-          formatStyles(expected),
-          'Received',
-          formatStyles(pickReceivedStyles(expected, received)),
+          { label: `Expected instance ${to} have style`, value: formatStyles(expected) },
+          { label: 'Received', value: formatStyles(pickReceivedStyles(expected, received)) },
         );
       } else {
         return [matcher, '', expectedDiff(expected, received)].join('\n');

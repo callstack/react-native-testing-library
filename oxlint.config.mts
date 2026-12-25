@@ -8,7 +8,6 @@ export default defineConfig({
   ignorePatterns: ['dist/', 'refs/', 'website/', 'examples/', 'codemods/'],
   jsPlugins: ['./scripts/oxlint-plugin-import.mjs'],
   rules: {
-    'max-params': 'off',
     'import-js/no-extraneous-dependencies': [
       'error',
       { devDependencies: ['**/__tests__/**', '**/*.{spec,test}.{js,jsx,ts,tsx}'] },
