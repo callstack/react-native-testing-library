@@ -11,6 +11,14 @@
     "no-case-declarations": "error",
     "no-empty": "error",
     "no-fallthrough": "error",
+    "no-irregular-whitespace": [
+      "error",
+      {
+        "skipComments": false,
+        "skipJSXText": false,
+        "skipTemplates": false
+      }
+    ],
     "no-prototype-builtins": "error",
     "no-regex-spaces": "error",
     "preserve-caught-error": "error",
