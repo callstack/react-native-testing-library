@@ -12,7 +12,6 @@ export default defineConfig({
       'error',
       { devDependencies: ['**/__tests__/**', '**/*.{spec,test}.{js,jsx,ts,tsx}'] },
     ],
-    complexity: 'off',
     eqeqeq: 'off',
     'no-excuses/no-comments': 'off',
     'quality/no-unknown-returns': 'off',

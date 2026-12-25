@@ -40,7 +40,7 @@ export function getCurrentFiber(fiber: Fiber): Fiber {
 
     if (parentA.child === parentB.child) {
       // `a` and `b` are distinct copies, so at most one is in the child list (or `a === b`).
-      return isChildOf(parentA, b) && !isChildOf(parentA, a) ? alternate : fiber;
+      return isListedInsteadOf(parentA, b, a) ? alternate : fiber;
     }
 
     if (a.return !== b.return) {
@@ -75,6 +75,10 @@ export function getCurrentFiber(fiber: Fiber): Fiber {
 export function getRootCurrentFiber(hostRoot: Fiber): Fiber {
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- React types `stateNode` as `any`, but it is a `FiberRoot` on a `HostRoot` fiber
   return (hostRoot.stateNode as { current: Fiber }).current;
+}
+
+function isListedInsteadOf(parent: Fiber, fiber: Fiber, otherFiber: Fiber): boolean {
+  return isChildOf(parent, fiber) && !isChildOf(parent, otherFiber);
 }
 
 function isChildOf(parent: Fiber, fiber: Fiber): boolean {
