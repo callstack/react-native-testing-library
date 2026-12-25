@@ -5,15 +5,15 @@
 > [!IMPORTANT]
 > Never run git commands that create commits, push, or modify the index/history. The human stages and commits. See [Agent rules](#agent-rules).
 
-- Package manager: `yarn` (`yarn@4.19.0`)
+- Package manager: `pnpm` (`pnpm@12.30.1`)
 - Common commands:
-  - `yarn test`
-  - `yarn test:ci`
-  - `yarn typecheck`
-  - `yarn lint`
-  - `yarn format:check`
-  - `yarn build`
-  - `yarn validate`
+  - `pnpm test`
+  - `pnpm test:ci`
+  - `pnpm typecheck`
+  - `pnpm lint`
+  - `pnpm format:check`
+  - `pnpm build`
+  - `pnpm validate`
 - Contributor guides (shared with human contributors, see also [CONTRIBUTING.md](CONTRIBUTING.md)):
   - [Architecture and API design](contributing/architecture.md)
   - [Build, validation, and repo layout](contributing/build-and-validation.md)
@@ -55,7 +55,7 @@ Notes:
 - Read-only inspection is fine: `git status`, `git log`, `git diff`, `git show`, `git blame`.
 - When conflicts or staging are involved, resolve file contents in the working tree only, then hand off to the human to stage and commit. Describe the exact commands you would run instead of running them.
 
-### Yarn upgrades
+### pnpm projects
 
-- After `yarn set version`, run `yarn install` in every nested project with its own lockfile (`git ls-files '*yarn.lock'`) and bump its `packageManager`. CI caches skip install, so a stale lockfile fails there.
-- Delete any nested `.yarnrc.yml` the migration creates.
+- The root, `website/`, and each app in `examples/` are separate pnpm projects. Each one has its own `pnpm-lock.yaml` and `pnpm-workspace.yaml`. Do not delete a nested `pnpm-workspace.yaml`: without it, pnpm uses the one from the root.
+- When you upgrade pnpm, bump `packageManager` in every `package.json` that has it, then run `pnpm install` in every project (`git ls-files '*pnpm-lock.yaml'`).

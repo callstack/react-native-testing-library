@@ -13,9 +13,9 @@ The core team works directly on GitHub and all work is public.
 > **Working on your first pull request?** You can learn how from this _free_ series: [How to Contribute to an Open Source Project on GitHub](https://egghead.io/courses/how-to-contribute-to-an-open-source-project-on-github).
 
 1. Fork the repo and create your branch from `main` (a guide on [how to fork a repository](https://help.github.com/articles/fork-a-repo/)).
-2. Run `yarn` to setup the development environment.
+2. Run `pnpm install` to setup the development environment.
 3. Make your changes, add tests, and try them out in the example app.
-4. Run `yarn validate` to type check, test, lint, and check formatting. CI runs the same checks on your pull request.
+4. Run `pnpm validate` to type check, test, lint, and check formatting. CI runs the same checks on your pull request.
 5. Open a pull request following the [pull request guidelines](contributing/git-workflow.md#pull-requests).
 
 ### Contributor guides

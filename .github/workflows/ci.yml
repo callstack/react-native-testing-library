@@ -25,10 +25,10 @@ jobs:
         uses: ./.github/actions/setup-deps
 
       - name: Lint
-        run: yarn lint
+        run: pnpm lint
 
       - name: Format
-        run: yarn format:check
+        run: pnpm format:check
 
   typecheck:
     runs-on: ubuntu-latest
@@ -41,7 +41,7 @@ jobs:
         uses: ./.github/actions/setup-deps
 
       - name: Typecheck
-        run: yarn typecheck
+        run: pnpm typecheck
 
   docs:
     runs-on: ubuntu-latest
@@ -54,13 +54,13 @@ jobs:
         uses: ./.github/actions/setup-deps
 
       - name: Check generated package docs
-        run: yarn docs:check
+        run: pnpm docs:check
 
       - name: Setup Node.js and website deps
         uses: ./.github/actions/setup-website-deps
 
       - name: Validate website docs
-        run: yarn --cwd website validate
+        run: pnpm --dir website validate
 
   typecheck-rn-0-89:
     runs-on: ubuntu-latest
@@ -76,7 +76,7 @@ jobs:
           react-native-version: ~0.89.1
 
       - name: Typecheck
-        run: yarn typecheck
+        run: pnpm typecheck
 
   typecheck-rn-0-88:
     runs-on: ubuntu-latest
@@ -92,7 +92,7 @@ jobs:
           react-native-version: ~0.88.0
 
       - name: Typecheck
-        run: yarn typecheck
+        run: pnpm typecheck
 
   typecheck-rn-0-87:
     runs-on: ubuntu-latest
@@ -108,7 +108,7 @@ jobs:
           react-native-version: ~0.87.1
 
       - name: Typecheck
-        run: yarn typecheck
+        run: pnpm typecheck
 
   typecheck-rn-0-86:
     runs-on: ubuntu-latest
@@ -124,7 +124,7 @@ jobs:
           react-native-version: ~0.86.3
 
       - name: Typecheck
-        run: yarn typecheck
+        run: pnpm typecheck
 
   typecheck-rn-0-85:
     runs-on: ubuntu-latest
@@ -140,7 +140,7 @@ jobs:
           react-native-version: ~0.85.0
 
       - name: Typecheck
-        run: yarn typecheck
+        run: pnpm typecheck
 
   typecheck-rn-0-84:
     runs-on: ubuntu-latest
@@ -156,7 +156,7 @@ jobs:
           react-native-version: ~0.84.1
 
       - name: Typecheck
-        run: yarn typecheck
+        run: pnpm typecheck
 
   typecheck-rn-0-83:
     runs-on: ubuntu-latest
@@ -172,7 +172,7 @@ jobs:
           react-native-version: ~0.83.4
 
       - name: Typecheck
-        run: yarn typecheck
+        run: pnpm typecheck
 
   typecheck-rn-0-82:
     runs-on: ubuntu-latest
@@ -188,7 +188,7 @@ jobs:
           react-native-version: ~0.82.1
 
       - name: Typecheck
-        run: yarn typecheck:pre-react-19_2
+        run: pnpm typecheck:pre-react-19_2
 
   typecheck-rn-0-81:
     runs-on: ubuntu-latest
@@ -204,7 +204,7 @@ jobs:
           react-native-version: ~0.81.6
 
       - name: Typecheck
-        run: yarn typecheck:pre-react-19_2
+        run: pnpm typecheck:pre-react-19_2
 
   typecheck-rn-0-80:
     runs-on: ubuntu-latest
@@ -220,7 +220,7 @@ jobs:
           react-native-version: 0.80.3
 
       - name: Typecheck
-        run: yarn typecheck:pre-react-19_2
+        run: pnpm typecheck:pre-react-19_2
 
   typecheck-rn-0-79:
     runs-on: ubuntu-latest
@@ -236,7 +236,7 @@ jobs:
           react-native-version: 0.79.7
 
       - name: Typecheck
-        run: yarn typecheck:pre-react-19_2
+        run: pnpm typecheck:pre-react-19_2
 
   typecheck-rn-0-78:
     runs-on: ubuntu-latest
@@ -252,7 +252,7 @@ jobs:
           react-native-version: 0.78.3
 
       - name: Typecheck
-        run: yarn typecheck:pre-react-19_2
+        run: pnpm typecheck:pre-react-19_2
 
   typecheck-rn-latest:
     runs-on: ubuntu-latest
@@ -265,7 +265,7 @@ jobs:
         uses: ./.github/actions/setup-deps-rn-latest
 
       - name: Typecheck
-        run: yarn typecheck
+        run: pnpm typecheck
 
   typecheck-rn-next:
     runs-on: ubuntu-latest
@@ -278,7 +278,7 @@ jobs:
         uses: ./.github/actions/setup-deps-rn-next
 
       - name: Typecheck
-        run: yarn typecheck
+        run: pnpm typecheck
 
   typecheck-rn-nightly:
     runs-on: ubuntu-latest
@@ -291,7 +291,7 @@ jobs:
         uses: ./.github/actions/setup-deps-rn-nightly
 
       - name: Typecheck
-        run: yarn typecheck
+        run: pnpm typecheck
 
   test:
     runs-on: ubuntu-latest
@@ -304,7 +304,7 @@ jobs:
         uses: ./.github/actions/setup-deps
 
       - name: Test
-        run: yarn test:ci:coverage
+        run: pnpm test:ci:coverage
 
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@e53489f4d376d79066609109e7a95a29eb3740b1 # v7.0.0
@@ -322,7 +322,7 @@ jobs:
         uses: ./.github/actions/setup-deps
 
       - name: Test
-        run: yarn test:codemods
+        run: pnpm test:codemods
 
   test-rn-0-89:
     runs-on: ubuntu-latest
@@ -339,7 +339,7 @@ jobs:
           test-renderer-version: ~1.3.0
 
       - name: Test
-        run: yarn test:ci
+        run: pnpm test:ci
 
   test-rn-0-88:
     runs-on: ubuntu-latest
@@ -356,7 +356,7 @@ jobs:
           test-renderer-version: ~1.3.0
 
       - name: Test
-        run: yarn test:ci
+        run: pnpm test:ci
 
   test-rn-0-87:
     runs-on: ubuntu-latest
@@ -373,7 +373,7 @@ jobs:
           test-renderer-version: ~1.2.0
 
       - name: Test
-        run: yarn test:ci
+        run: pnpm test:ci
 
   test-rn-0-86:
     runs-on: ubuntu-latest
@@ -390,7 +390,7 @@ jobs:
           test-renderer-version: ~1.2.0
 
       - name: Test
-        run: yarn test:ci
+        run: pnpm test:ci
 
   test-rn-0-85:
     runs-on: ubuntu-latest
@@ -407,7 +407,7 @@ jobs:
           test-renderer-version: ~1.2.0
 
       - name: Test
-        run: yarn test:ci
+        run: pnpm test:ci
 
   test-rn-0-84:
     runs-on: ubuntu-latest
@@ -424,7 +424,7 @@ jobs:
           test-renderer-version: ~1.2.0
 
       - name: Test
-        run: yarn test:ci
+        run: pnpm test:ci
 
   test-rn-0-83:
     runs-on: ubuntu-latest
@@ -441,7 +441,7 @@ jobs:
           test-renderer-version: ~1.2.0
 
       - name: Test
-        run: yarn test:ci
+        run: pnpm test:ci
 
   test-rn-0-82:
     runs-on: ubuntu-latest
@@ -458,7 +458,7 @@ jobs:
           test-renderer-version: ~1.1.0
 
       - name: Test
-        run: yarn test:ci
+        run: pnpm test:ci
 
   test-rn-0-81:
     runs-on: ubuntu-latest
@@ -475,7 +475,7 @@ jobs:
           test-renderer-version: ~1.1.0
 
       - name: Test
-        run: yarn test:ci
+        run: pnpm test:ci
 
   test-rn-0-80:
     runs-on: ubuntu-latest
@@ -492,7 +492,7 @@ jobs:
           test-renderer-version: ~1.1.0
 
       - name: Test
-        run: yarn test:ci
+        run: pnpm test:ci
 
   test-rn-0-79:
     runs-on: ubuntu-latest
@@ -509,7 +509,7 @@ jobs:
           test-renderer-version: ~1.0.0
 
       - name: Test
-        run: yarn test:ci
+        run: pnpm test:ci
 
   test-rn-0-78:
     runs-on: ubuntu-latest
@@ -526,7 +526,7 @@ jobs:
           test-renderer-version: ~1.0.0
 
       - name: Test
-        run: yarn test:ci
+        run: pnpm test:ci
 
   test-rn-latest:
     runs-on: ubuntu-latest
@@ -539,7 +539,7 @@ jobs:
         uses: ./.github/actions/setup-deps-rn-latest
 
       - name: Test
-        run: yarn test:ci
+        run: pnpm test:ci
 
   test-rn-next:
     runs-on: ubuntu-latest
@@ -552,7 +552,7 @@ jobs:
         uses: ./.github/actions/setup-deps-rn-next
 
       - name: Test
-        run: yarn test:ci
+        run: pnpm test:ci
 
   test-rn-nightly:
     runs-on: ubuntu-latest
@@ -565,4 +565,4 @@ jobs:
         uses: ./.github/actions/setup-deps-rn-nightly
 
       - name: Test
-        run: yarn test:ci
+        run: pnpm test:ci

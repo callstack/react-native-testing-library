@@ -6,7 +6,7 @@
     "start": "rspress dev",
     "build": "rspress build",
     "preview": "rspress preview",
-    "validate": "yarn build"
+    "validate": "pnpm build"
   },
   "dependencies": {
     "@callstack/rspress-theme": "^0.6.8",

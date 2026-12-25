@@ -11,7 +11,7 @@ const rootDir = join(__dirname, '..');
 console.log('Running async-functions codemod tests...\n');
 try {
   execFileSync(
-    'yarn',
+    'pnpm',
     [
       'dlx',
       'codemod@latest',

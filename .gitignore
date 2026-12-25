@@ -8,16 +8,6 @@ dist
 .idea
 .DS_Store
 
-# Yarn 4.x
-.pnp.*
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/sdks
-!.yarn/versions
-**/.yarn/install-state.gz
-
 # Docusaurus
 .docusaurus
 

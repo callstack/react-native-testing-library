@@ -9,7 +9,7 @@
     "test": "jest",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "validate": "yarn expo install --check && yarn lint && yarn typecheck && yarn test --watchman=false"
+    "validate": "pnpm exec expo install --check && pnpm lint && pnpm typecheck && pnpm test --watchman=false"
   },
   "dependencies": {
     "expo": "~58.1.5",
@@ -47,10 +47,5 @@
     "typescript-eslint": "^8.77.0"
   },
   "private": true,
-  "packageManager": "yarn@4.19.0",
-  "resolutions": {
-    "glob": "^14.0.9",
-    "minimatch": "^11.0.22",
-    "tar": "^8.1.12"
-  }
+  "packageManager": "pnpm@12.30.1"
 }

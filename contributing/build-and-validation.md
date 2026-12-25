@@ -1,26 +1,26 @@
 # Build, Validation, And Repo Layout
 
-Run `yarn install` once, then `yarn validate` before you push. It runs the same checks as CI: type check, tests, lint, and formatting.
+Run `pnpm install` once, then `pnpm validate` before you push. It runs the same checks as CI: type check, tests, lint, and formatting.
 
 ## Commands
 
 | Command                                 | What it does                                                       |
 | --------------------------------------- | ------------------------------------------------------------------ |
-| `yarn test`                             | Run tests                                                          |
-| `yarn typecheck`                        | Type check                                                         |
-| `yarn lint`                             | Run Oxlint on `src/`                                               |
-| `yarn format:check` / `yarn format:fix` | Check or fix formatting                                            |
-| `yarn validate`                         | All of the above                                                   |
-| `yarn validate:all`                     | Also validate the examples, website, and generated docs            |
-| `yarn typecheck:pre-react-19_2`         | Type check on React before 19.2, without the React 19.2 tests (CI) |
-| `yarn build`                            | Clean `dist/`, compile with Babel, then emit type declarations     |
-| `yarn docs:generate`                    | Regenerate package docs from the website                           |
+| `pnpm test`                             | Run tests                                                          |
+| `pnpm typecheck`                        | Type check                                                         |
+| `pnpm lint`                             | Run Oxlint on `src/`                                               |
+| `pnpm format:check` / `pnpm format:fix` | Check or fix formatting                                            |
+| `pnpm validate`                         | All of the above                                                   |
+| `pnpm validate:all`                     | Also validate the examples, website, and generated docs            |
+| `pnpm typecheck:pre-react-19_2`         | Type check on React before 19.2, without the React 19.2 tests (CI) |
+| `pnpm build`                            | Clean `dist/`, compile with Babel, then emit type declarations     |
+| `pnpm docs:generate`                    | Regenerate package docs from the website                           |
 
 ## Documentation
 
 Edit docs in `website/docs/`. The `docs/` folder is generated from it and ships to npm for coding agents, so never edit it by hand.
 
-After changing docs, run `yarn docs:generate` and commit the result together with your `website/` changes. CI fails if they are out of sync.
+After changing docs, run `pnpm docs:generate` and commit the result together with your `website/` changes. CI fails if they are out of sync.
 
 ## Repo layout
 
