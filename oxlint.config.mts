@@ -18,7 +18,6 @@ export default defineConfig({
     'max-params': 'off',
     'no-excuses/no-comments': 'off',
     'no-useless-return': 'off',
-    'object-shorthand': 'off',
     'quality/no-chained-type-assertions': 'off',
     'quality/no-unknown-returns': 'off',
     'quality/no-unsafe-dictionary-type': 'off',

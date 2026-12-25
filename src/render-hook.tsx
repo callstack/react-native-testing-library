@@ -49,7 +49,7 @@ export async function renderHook<Result, Props>(
   );
 
   return {
-    result: result,
+    result,
     rerender: (hookProps: Props) => rerenderComponent(<HookContainer hookProps={hookProps} />),
     unmount,
   };

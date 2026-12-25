@@ -179,7 +179,7 @@ function waitForInternal<T>(
             },
           );
         } else {
-          onDone({ type: 'result', result: result });
+          onDone({ type: 'result', result });
         }
         // If `callback` throws, wait for the next mutation, interval, or timeout.
       } catch (error) {

@@ -46,7 +46,7 @@ export function formatElement(
       plugins: [plugins.ReactTestComponent, plugins.ReactElement],
       printFunctionName: false,
       printBasicPrototype: false,
-      highlight: highlight,
+      highlight,
       min: compact,
     },
   );
@@ -66,7 +66,7 @@ export function formatJson(
 ) {
   return prettyFormat(json, {
     plugins: [getElementJsonPlugin(mapProps), plugins.ReactElement],
-    highlight: highlight,
+    highlight,
     printBasicPrototype: false,
     min: compact,
   });

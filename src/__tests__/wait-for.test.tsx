@@ -460,7 +460,7 @@ describe('fake timers behavior', () => {
         await waitFor(() => expection(), {
           timeout: 400,
           interval: 200,
-          onTimeout: onTimeout,
+          onTimeout,
         });
       } catch {
         // suppress
