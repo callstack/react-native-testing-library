@@ -10,7 +10,7 @@ Testing Library uses the accessible name in the [`*ByRole`](/docs/api/queries#by
 
 The accessible name is the **first** of these sources to produce a non-empty value. The sources are ordered from highest to lowest importance. An explicit accessibility label that the developer assigned always takes precedence, and the element's own text content is only used when no such label is present.
 
-1. **`aria-labelledby` / `accessibilityLabelledBy`**: the [`nativeID`](https://reactnative.dev/docs/view#nativeid) (or array of IDs) of other elements, whose text content is joined with spaces in the referenced order.
+1. **`aria-labelledby` / `accessibilityLabelledBy`**: the [`nativeID`](https://reactnative.dev/docs/view#nativeid) of another element. `aria-labelledby` accepts a single ID. `accessibilityLabelledBy` accepts one ID or an array of IDs; referenced text is joined with spaces in array order.
 2. **`aria-label` / `accessibilityLabel`**: an explicit label string on the element.
 3. **`alt`** (`Image` only): the image's alternative text.
 4. **`placeholder`** (`TextInput` only).
