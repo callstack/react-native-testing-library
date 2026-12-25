@@ -20,7 +20,7 @@ export function toBeEmptyElement(this: MatcherContext, instance: TestInstance) {
         matcherHint(`${this.isNot ? '.not' : ''}.toBeEmptyElement`, 'instance', ''),
         '',
         'Received:',
-        `${RECEIVED_COLOR(redent(formatElementList(children), 2))}`,
+        RECEIVED_COLOR(redent(formatElementList(children), 2)),
       ].join('\n');
     },
   };

@@ -37,7 +37,7 @@ export function formatElement(
       // This prop is needed persuade the prettyFormat that the element is
       // a JsonNode instance, so it is formatted as JSX.
       $$typeof: Symbol.for('react.test.json'),
-      type: `${instance.type}`,
+      type: instance.type,
       props: mapProps ? mapProps(props) : props,
       children: childrenToDisplay,
     },

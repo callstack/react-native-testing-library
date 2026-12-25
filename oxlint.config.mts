@@ -27,7 +27,6 @@ export default defineConfig({
     'typescript/no-misused-promises': 'off',
     'typescript/no-misused-spread': 'off',
     'typescript/no-redundant-type-constituents': 'off',
-    'typescript/no-unnecessary-template-expression': 'off',
     'typescript/no-unnecessary-type-assertion': 'off',
     'typescript/no-unnecessary-type-parameters': 'off',
     'typescript/no-unsafe-argument': 'off',
