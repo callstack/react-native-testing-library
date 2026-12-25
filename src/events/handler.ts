@@ -15,7 +15,14 @@ export function getEventHandlerFromProps(
     ? [handlerName, eventType, `testOnly_${handlerName}`, `testOnly_${eventType}`]
     : [handlerName, `testOnly_${handlerName}`];
 
-  return propNames.map((propName) => props[propName]).find(isEventHandler);
+  for (const propName of propNames) {
+    const value = props[propName];
+    if (isEventHandler(value)) {
+      return value;
+    }
+  }
+
+  return undefined;
 }
 
 function isEventHandler(value: unknown): value is EventHandler {
