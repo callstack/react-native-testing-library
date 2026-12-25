@@ -25,7 +25,7 @@ function getJestFakeTimersType(): FakeTimersTypes | null {
   // istanbul ignore if
   if (
     typeof jest === 'undefined' ||
-    typeof globalObj.setTimeout === 'undefined' ||
+    globalObj.setTimeout === undefined ||
     process.env.RNTL_SKIP_AUTO_DETECT_FAKE_TIMERS
   ) {
     return null;
@@ -33,7 +33,7 @@ function getJestFakeTimersType(): FakeTimersTypes | null {
 
   if (
     // @ts-expect-error jest mutates setTimeout
-    typeof globalObj.setTimeout._isMockFunction !== 'undefined' &&
+    globalObj.setTimeout._isMockFunction !== undefined &&
     // @ts-expect-error jest mutates setTimeout
     globalObj.setTimeout._isMockFunction
   ) {
@@ -42,8 +42,8 @@ function getJestFakeTimersType(): FakeTimersTypes | null {
 
   if (
     // @ts-expect-error jest mutates setTimeout
-    typeof globalObj.setTimeout.clock !== 'undefined' &&
-    typeof jest.getRealSystemTime !== 'undefined'
+    globalObj.setTimeout.clock !== undefined &&
+    jest.getRealSystemTime !== undefined
   ) {
     try {
       // jest.getRealSystemTime is only supported for Jest's `modern` fake timers and otherwise throws
