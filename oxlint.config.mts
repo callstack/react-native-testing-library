@@ -18,7 +18,6 @@ export default defineConfig({
     'typescript/await-thenable': 'off',
     'typescript/no-deprecated': 'off',
     'typescript/no-explicit-any': 'off',
-    'typescript/no-misused-promises': 'off',
     'typescript/no-redundant-type-constituents': 'off',
     'typescript/prefer-promise-reject-errors': 'off',
   },

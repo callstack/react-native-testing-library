@@ -34,7 +34,7 @@ function waitForInternal<T>(
     throw new TypeError('Received `expectation` arg must be a function');
   }
 
-  // oxlint-disable-next-line no-async-promise-executor
+  // oxlint-disable-next-line no-async-promise-executor, typescript/no-misused-promises -- the fake timer loop awaits each interval
   return new Promise(async (resolve, reject) => {
     let lastError: unknown;
     let intervalId: ReturnType<typeof setInterval> | null = null;

@@ -114,17 +114,15 @@ test('findByTestId and findAllByTestId work asynchronously', async () => {
   await expect(screen.findByTestId('aTestId', {}, options)).rejects.toBeTruthy();
   await expect(screen.findAllByTestId('aTestId', {}, options)).rejects.toBeTruthy();
 
-  setTimeout(
-    () =>
-      screen.rerender(
-        <View testID="aTestId">
-          <Text>Some Text</Text>
-          <TextInput placeholder="Placeholder Text" />
-          <TextInput value="Display Value" />
-        </View>,
-      ),
-    20,
-  );
+  setTimeout(() => {
+    void screen.rerender(
+      <View testID="aTestId">
+        <Text>Some Text</Text>
+        <TextInput placeholder="Placeholder Text" />
+        <TextInput value="Display Value" />
+      </View>,
+    );
+  }, 20);
 
   await expect(screen.findByTestId('aTestId')).resolves.toBeTruthy();
   await expect(screen.findAllByTestId('aTestId')).resolves.toHaveLength(1);

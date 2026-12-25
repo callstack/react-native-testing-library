@@ -113,15 +113,13 @@ test('findByText queries work asynchronously', async () => {
   await expect(screen.findByText('Some Text', {}, options)).rejects.toBeTruthy();
   await expect(screen.findAllByText('Some Text', {}, options)).rejects.toBeTruthy();
 
-  setTimeout(
-    () =>
-      screen.rerender(
-        <View>
-          <Text>Some Text</Text>
-        </View>,
-      ),
-    20,
-  );
+  setTimeout(() => {
+    void screen.rerender(
+      <View>
+        <Text>Some Text</Text>
+      </View>,
+    );
+  }, 20);
 
   await expect(screen.findByText('Some Text')).resolves.toBeTruthy();
   await expect(screen.findAllByText('Some Text')).resolves.toHaveLength(1);

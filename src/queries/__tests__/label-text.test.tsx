@@ -119,7 +119,9 @@ describe('findBy options deprecations', () => {
     await render(<View />);
     await expect(screen.findByLabelText('Some Text', options)).rejects.toBeTruthy();
 
-    setTimeout(() => screen.rerender(<View accessibilityLabel="Some Text" />), 20);
+    setTimeout(() => {
+      void screen.rerender(<View accessibilityLabel="Some Text" />);
+    }, 20);
     await expect(screen.findByLabelText('Some Text')).resolves.toBeTruthy();
 
     expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('Use of option "timeout"'));
