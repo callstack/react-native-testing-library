@@ -33,7 +33,6 @@ function isElementVisible(
   instance: TestInstance,
   accessibilityCache?: WeakMap<TestInstance, boolean>,
 ): boolean {
-  // Use cache to speed up repeated searches by `isHiddenFromAccessibility`.
   const cache = accessibilityCache ?? new WeakMap<TestInstance, boolean>();
   if (isHiddenFromAccessibility(instance, { cache })) {
     return false;

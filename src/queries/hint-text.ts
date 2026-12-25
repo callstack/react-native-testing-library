@@ -57,7 +57,6 @@ export type ByHintTextQueries = {
   findByHintText: FindByQuery<TextMatch, ByHintTextOptions>;
   findAllByHintText: FindAllByQuery<TextMatch, ByHintTextOptions>;
 
-  // a11yHint aliases
   getByA11yHint: GetByQuery<TextMatch, ByHintTextOptions>;
   getAllByA11yHint: GetAllByQuery<TextMatch, ByHintTextOptions>;
   queryByA11yHint: QueryByQuery<TextMatch, ByHintTextOptions>;
@@ -65,7 +64,6 @@ export type ByHintTextQueries = {
   findByA11yHint: FindByQuery<TextMatch, ByHintTextOptions>;
   findAllByA11yHint: FindAllByQuery<TextMatch, ByHintTextOptions>;
 
-  // accessibilityHint aliases
   getByAccessibilityHint: GetByQuery<TextMatch, ByHintTextOptions>;
   getAllByAccessibilityHint: GetAllByQuery<TextMatch, ByHintTextOptions>;
   queryByAccessibilityHint: QueryByQuery<TextMatch, ByHintTextOptions>;
@@ -90,7 +88,6 @@ export const bindByHintTextQueries = (instance: TestInstance): ByHintTextQueries
     findByHintText,
     findAllByHintText,
 
-    // a11yHint aliases
     getByA11yHint: getByHintText,
     getAllByA11yHint: getAllByHintText,
     queryByA11yHint: queryByHintText,
@@ -98,7 +95,6 @@ export const bindByHintTextQueries = (instance: TestInstance): ByHintTextQueries
     findByA11yHint: findByHintText,
     findAllByA11yHint: findAllByHintText,
 
-    // accessibilityHint aliases
     getByAccessibilityHint: getByHintText,
     getAllByAccessibilityHint: getAllByHintText,
     queryByAccessibilityHint: queryByHintText,

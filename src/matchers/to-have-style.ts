@@ -30,7 +30,7 @@ export function toHaveStyle(this: MatcherContext, instance: TestInstance, style:
         return formatMessage(
           matcher,
           { label: `Expected instance ${to} have style`, value: formatStyles(expected) },
-          { label: 'Received', value: formatStyles(pickReceivedStyles(expected, received)) },
+          { label: 'Received', value: formatStyles(pickExpectedKeys(expected, received)) },
         );
       } else {
         return [matcher, '', expectedDiff(expected, received)].join('\n');
@@ -39,18 +39,12 @@ export function toHaveStyle(this: MatcherContext, instance: TestInstance, style:
   };
 }
 
-/**
- * Generate diff between `expected` and `received` styles.
- */
 function expectedDiff(expected: StyleLike, received: StyleLike) {
-  const receivedNarrow = pickReceivedStyles(expected, received);
+  const receivedNarrow = pickExpectedKeys(expected, received);
   return diff(formatStyles(expected), formatStyles(receivedNarrow));
 }
 
-/**
- * Pick from `received` style only the keys present in `expected` style.
- */
-function pickReceivedStyles(expected: StyleLike, received: StyleLike) {
+function pickExpectedKeys(expected: StyleLike, received: StyleLike) {
   const result: StyleLike = {};
   Object.keys(received).forEach((key) => {
     if (expected[key] !== undefined) {

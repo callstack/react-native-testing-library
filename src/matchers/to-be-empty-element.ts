@@ -10,7 +10,6 @@ import { checkHostElement } from './utils';
 export function toBeEmptyElement(this: MatcherContext, instance: TestInstance) {
   checkHostElement(instance, toBeEmptyElement, this);
 
-  // TODO check
   const children = instance.children.filter((child) => isTestInstance(child));
 
   return {

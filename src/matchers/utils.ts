@@ -28,7 +28,7 @@ class HostElementTypeError extends Error {
   constructor(received: unknown, matcherFn: CustomMatcher, context: MatcherContext) {
     super();
 
-    /* istanbul ignore next */
+    /* istanbul ignore next -- V8 always has `captureStackTrace` */
     if (Error.captureStackTrace) {
       Error.captureStackTrace(this, matcherFn);
     }
@@ -36,7 +36,7 @@ class HostElementTypeError extends Error {
     let withType = '';
     try {
       withType = printWithType('Received', received, printReceived);
-      /* istanbul ignore next */
+      /* istanbul ignore next -- no value makes `printWithType` throw in tests */
     } catch {
       // Deliberately empty.
     }

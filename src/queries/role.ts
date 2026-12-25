@@ -57,15 +57,15 @@ const matchAccessibilityValueIfNeeded = (
 const queryAllByRole = (instance: TestInstance): QueryAllByQuery<ByRoleMatcher, ByRoleOptions> =>
   function queryAllByRoleFn(role, options) {
     const normalizedRole = typeof role === 'string' ? normalizeRole(role) : role;
+    const matchesCheapChecks = (item: TestInstance) =>
+      isAccessibilityElement(item) && matchStringProp(getRole(item), normalizedRole);
+    const matchesExpensiveChecks = (item: TestInstance) =>
+      matchAccessibleStateIfNeeded(item, options) &&
+      matchAccessibilityValueIfNeeded(item, options?.value) &&
+      matchAccessibleNameIfNeeded(item, options?.name);
     return findAll(
       instance,
-      (item) =>
-        // run the cheapest checks first, and early exit to avoid unneeded computations
-        isAccessibilityElement(item) &&
-        matchStringProp(getRole(item), normalizedRole) &&
-        matchAccessibleStateIfNeeded(item, options) &&
-        matchAccessibilityValueIfNeeded(item, options?.value) &&
-        matchAccessibleNameIfNeeded(item, options?.name),
+      (item) => matchesCheapChecks(item) && matchesExpensiveChecks(item),
       options,
     );
   };

@@ -278,17 +278,14 @@ export interface JestNativeMatchers<R> {
   toHaveTextContent(expectedText: TextMatch, options?: TextMatchOptions): R;
 }
 
-// Implicit Jest global `expect`.
 declare global {
-  // oxlint-disable-next-line typescript/no-namespace
   namespace jest {
-    // oxlint-disable-next-line typescript/no-empty-object-type
+    // oxlint-disable-next-line typescript/no-empty-object-type -- extends the global `expect` of Jest
     interface Matchers<R, T = {}> extends JestNativeMatchers<R> {}
   }
 }
 
-// Explicit `@jest/globals` `expect`. Augment `expect`, not `@jest/expect`, which only re-exports `Matchers`.
 declare module 'expect' {
-  // oxlint-disable-next-line typescript/no-empty-object-type
+  // oxlint-disable-next-line typescript/no-empty-object-type -- extends `expect` of `@jest/globals`, which `@jest/expect` only re-exports
   interface Matchers<R extends void | Promise<void>, T = unknown> extends JestNativeMatchers<R> {}
 }
