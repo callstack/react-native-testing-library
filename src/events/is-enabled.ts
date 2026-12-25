@@ -28,9 +28,6 @@ export function isTouchResponder(instance: TestInstance) {
   return Boolean(instance.props.onStartShouldSetResponder) || isHostTextInput(instance);
 }
 
-/**
- * List of events affected by `pointerEvents` prop.
- */
 const EVENTS_AFFECTED_BY_POINTER_EVENTS = ['press'];
 
 /**
@@ -40,20 +37,14 @@ export function isEventBlockableByPointerEvents(eventType: string): boolean {
   return EVENTS_AFFECTED_BY_POINTER_EVENTS.includes(eventType);
 }
 
-/**
- * List of `TextInput` events not affected by `editable` prop.
- */
 const TEXT_INPUT_EVENTS_IGNORING_EDITABLE = ['contentSizeChange', 'layout', 'scroll'];
 
-/**
- * List of raw touch events. A device delivers them to every ancestor of the touched view, whether
- * or not a touch responder accepts the touch.
- */
 const TOUCH_EVENTS_IGNORING_RESPONDER = ['touchStart', 'touchMove', 'touchEnd', 'touchCancel'];
 
 /**
  * Checks whether a device would deliver the event to the instance, taking into account
- * `pointerEvents`, non-editable `TextInput` and touch responders that decline the touch.
+ * `pointerEvents`, non-editable `TextInput` and touch responders that decline the touch. Raw touch
+ * events reach every ancestor of the touched view, whether or not a responder accepts the touch.
  * Expects event type without the `on*` prefix (see `normalizeEventType`).
  */
 export function isEventEnabled(
@@ -87,7 +78,6 @@ export function isEventEnabled(
 }
 
 function findPointerEventsBlocker(instance: TestInstance, isParent: boolean): TestInstance | null {
-  // Check both props.pointerEvents and props.style.pointerEvents
   const props: HostProps | undefined = instance?.props;
   const pointerEvents = props?.pointerEvents ?? StyleSheet.flatten(props?.style)?.pointerEvents;
 

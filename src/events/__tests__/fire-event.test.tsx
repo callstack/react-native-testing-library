@@ -1010,6 +1010,21 @@ describe('direct events', () => {
   });
 });
 
+test('fireEvent bubbles to a composite component through a keyed fragment with many children', async () => {
+  const onCustomEvent = jest.fn();
+  const Wrapper = (_props: { onCustomEvent: () => void }) => (
+    <React.Fragment key="fragment">
+      <View testID="first" />
+      <View testID="second" />
+    </React.Fragment>
+  );
+  await render(<Wrapper onCustomEvent={onCustomEvent} />);
+
+  await fireEvent(screen.getByTestId('second'), 'customEvent');
+
+  expect(onCustomEvent).toHaveBeenCalledTimes(1);
+});
+
 test('fireEvent fires custom event (onCustomEvent) on composite component', async () => {
   const CustomComponent = ({ onCustomEvent }: { onCustomEvent: (data: string) => void }) => (
     <TouchableOpacity onPress={() => onCustomEvent('event data')}>
