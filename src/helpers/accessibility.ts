@@ -212,7 +212,7 @@ export function computeAriaChecked(instance: TestInstance): AccessibilityState['
 
   const props: HostProps = instance.props;
   const role = getRole(instance);
-  if (!rolesSupportingCheckedState[role]) {
+  if (!rolesSupportingCheckedState.has(role)) {
     return undefined;
   }
 
@@ -330,10 +330,4 @@ function joinAccessibleNameParts(
   }, '');
 }
 
-type RoleSupportMap = Partial<Record<string, true>>;
-
-export const rolesSupportingCheckedState: RoleSupportMap = {
-  checkbox: true,
-  radio: true,
-  switch: true,
-};
+export const rolesSupportingCheckedState = new Set(['checkbox', 'radio', 'switch']);

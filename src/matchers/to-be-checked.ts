@@ -44,5 +44,5 @@ function isSupportedAccessibilityElement(instance: TestInstance) {
   }
 
   const role = getRole(instance);
-  return rolesSupportingCheckedState[role];
+  return rolesSupportingCheckedState.has(role);
 }
