@@ -39,6 +39,5 @@ export default defineConfig({
     'typescript/prefer-promise-reject-errors': 'off',
     'typescript/restrict-template-expressions': 'off',
     'typescript/use-unknown-in-catch-callback-variable': 'off',
-    'unicorn/catch-error-name': 'off',
   },
 });

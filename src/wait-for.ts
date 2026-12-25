@@ -171,9 +171,9 @@ function waitForInternal<T>(
               promiseStatus = 'resolved';
               onDone({ type: 'result', result: resolvedValue });
             },
-            (rejectedValue) => {
+            (error) => {
               promiseStatus = 'rejected';
-              lastError = rejectedValue;
+              lastError = error;
             },
           );
         } else {
