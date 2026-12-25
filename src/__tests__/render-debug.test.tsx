@@ -104,7 +104,9 @@ test('debug', async () => {
 
   const mockCalls = jest.mocked(logger.info).mock.calls;
   expect(mockCalls[0][0]).toMatchSnapshot();
-  expect(`${String(mockCalls[1][0])}\n${String(mockCalls[1][1])}`).toMatchSnapshot('Option message');
+  expect(`${String(mockCalls[1][0])}\n${String(mockCalls[1][1])}`).toMatchSnapshot(
+    'Option message',
+  );
   expect(`${String(mockCalls[2][0])}\n${String(mockCalls[2][1])}`).toMatchSnapshot('All Props');
 });
 

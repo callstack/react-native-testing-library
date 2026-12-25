@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { View } from 'react-native';
 
-let render: (element: React.ReactElement) => void;
+let render: (element: React.ReactElement) => Promise<void>;
 beforeAll(() => {
   process.env.RNTL_SKIP_AUTO_CLEANUP = 'true';
   // oxlint-disable-next-line typescript/no-require-imports

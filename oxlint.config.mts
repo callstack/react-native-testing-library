@@ -15,7 +15,6 @@ export default defineConfig({
     'no-excuses/no-comments': 'off',
     'quality/no-unknown-returns': 'off',
     'quality/no-unsafe-dictionary-type': 'off',
-    'typescript/await-thenable': 'off',
     'typescript/no-redundant-type-constituents': 'off',
   },
 });
