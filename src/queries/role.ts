@@ -85,7 +85,7 @@ const formatQueryParams = (role: TextMatch, options: ByRoleOptions = {}) => {
 
   accessibilityValueKeys.forEach((valueKey) => {
     if (options?.value?.[valueKey] !== undefined) {
-      params.push(`${valueKey} value: ${options?.value?.[valueKey]}`);
+      params.push(`${valueKey} value: ${String(options?.value?.[valueKey])}`);
     }
   });
 

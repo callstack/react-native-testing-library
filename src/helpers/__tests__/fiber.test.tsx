@@ -13,7 +13,9 @@ function getMisresolvedFibers(): string[] {
         getCurrentFiber(fiber) !== fiber ||
         (fiber.alternate !== null && getCurrentFiber(fiber.alternate) !== fiber),
     )
-    .map((fiber) => `${fiber.tag}:${fiber.type?.displayName ?? fiber.type?.name ?? fiber.type}`);
+    .map((fiber) =>
+      [fiber.tag, fiber.type?.displayName ?? fiber.type?.name ?? fiber.type].join(':'),
+    );
 }
 
 // React's own record of the committed tree: every fiber reachable from the root's `current`.

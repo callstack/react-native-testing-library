@@ -93,5 +93,5 @@ function getUnhandledInteractionWarning({
 }
 
 function formatOrList(items: string[]): string {
-  return `${items.slice(0, -1).join(', ')} or ${items.at(-1)}`;
+  return `${items.slice(0, -1).join(', ')} or ${items[items.length - 1]}`;
 }

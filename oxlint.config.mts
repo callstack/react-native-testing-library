@@ -21,6 +21,5 @@ export default defineConfig({
     'typescript/no-misused-promises': 'off',
     'typescript/no-redundant-type-constituents': 'off',
     'typescript/prefer-promise-reject-errors': 'off',
-    'typescript/restrict-template-expressions': 'off',
   },
 });

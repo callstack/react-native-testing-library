@@ -16,7 +16,7 @@ const ignoreWarnings = ['Using debug("message") is deprecated'];
 beforeEach(() => {
   jest.spyOn(logger, 'info').mockImplementation(() => {});
   jest.spyOn(logger, 'warn').mockImplementation((message) => {
-    if (!ignoreWarnings.some((warning) => `${message}`.includes(warning))) {
+    if (!ignoreWarnings.some((warning) => String(message).includes(warning))) {
       logger.warn(message);
     }
   });
@@ -104,8 +104,8 @@ test('debug', async () => {
 
   const mockCalls = jest.mocked(logger.info).mock.calls;
   expect(mockCalls[0][0]).toMatchSnapshot();
-  expect(`${mockCalls[1][0]}\n${mockCalls[1][1]}`).toMatchSnapshot('Option message');
-  expect(`${mockCalls[2][0]}\n${mockCalls[2][1]}`).toMatchSnapshot('All Props');
+  expect(`${String(mockCalls[1][0])}\n${String(mockCalls[1][1])}`).toMatchSnapshot('Option message');
+  expect(`${String(mockCalls[2][0])}\n${String(mockCalls[2][1])}`).toMatchSnapshot('All Props');
 });
 
 test('debug changing component', async () => {
