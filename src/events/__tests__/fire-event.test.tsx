@@ -997,6 +997,7 @@ describe('direct events', () => {
   test('does not warn when bubbling load event to ImageBackground handler', async () => {
     const onLoad = jest.fn();
     await render(
+      // oxlint-disable-next-line typescript/no-deprecated -- `ImageBackground` still works, so its events must bubble correctly
       <ImageBackground source={{ uri: 'https://example.com/image.png' }} onLoad={onLoad}>
         <Text>Caption</Text>
       </ImageBackground>,

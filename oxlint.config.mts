@@ -16,7 +16,6 @@ export default defineConfig({
     'quality/no-unknown-returns': 'off',
     'quality/no-unsafe-dictionary-type': 'off',
     'typescript/await-thenable': 'off',
-    'typescript/no-deprecated': 'off',
     'typescript/no-explicit-any': 'off',
     'typescript/no-redundant-type-constituents': 'off',
   },
