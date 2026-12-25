@@ -9,7 +9,7 @@
     "test": "jest",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "validate": "yarn expo install --check && yarn lint && yarn typecheck && yarn test --watchman=false"
+    "validate": "pnpm exec expo install --check && pnpm lint && pnpm typecheck && pnpm test --watchman=false"
   },
   "dependencies": {
     "expo": "~58.1.5",
@@ -31,6 +31,7 @@
   },
   "devDependencies": {
     "@babel/core": "^7.29.21",
+    "@babel/runtime": "^7.29.7",
     "@expo/metro-runtime": "~58.0.19",
     "@react-native/jest-preset": "0.88.2",
     "@testing-library/react-native": "^14.1.1",
@@ -38,6 +39,7 @@
     "@types/jest": "30.0.0",
     "@types/react": "~19.3.4",
     "@types/react-native-get-random-values": "^1",
+    "babel-preset-expo": "~58.0.32",
     "eslint": "^10.17.0",
     "eslint-plugin-testing-library": "^7.16.3",
     "jest": "~30.5.2",
@@ -47,10 +49,5 @@
     "typescript-eslint": "^8.77.0"
   },
   "private": true,
-  "packageManager": "yarn@4.19.0",
-  "resolutions": {
-    "glob": "^14.0.9",
-    "minimatch": "^11.0.22",
-    "tar": "^8.1.12"
-  }
+  "packageManager": "pnpm@12.30.1"
 }

@@ -4,7 +4,7 @@ on:
   # Note: RN nightlies are published between ~03:30 and ~04:50 UTC, and the individual
   # `@react-native/*` packages land minutes apart. Resolving inside that window picks up a
   # partially published nightly (e.g. `babel-preset` bumped, `codegen` not yet on the registry),
-  # which fails as "No candidates found". Keep this comfortably after the publish window.
+  # which fails as "No matching version found". Keep this comfortably after the publish window.
   schedule:
     - cron: '0 6 * * *'
   workflow_dispatch:
@@ -43,7 +43,7 @@ jobs:
         uses: ./.github/actions/setup-deps-rn-nightly
 
       - name: Lint
-        run: yarn lint
+        run: pnpm lint
 
   typecheck:
     if: github.repository == 'callstack/react-native-testing-library' || github.event_name == 'workflow_dispatch'
@@ -70,7 +70,7 @@ jobs:
         uses: ./.github/actions/setup-deps-rn-nightly
 
       - name: Typecheck
-        run: yarn typecheck
+        run: pnpm typecheck
 
   test:
     if: github.repository == 'callstack/react-native-testing-library' || github.event_name == 'workflow_dispatch'
@@ -184,4 +184,4 @@ jobs:
           test-renderer-version: ${{ matrix.test-renderer-version }}
 
       - name: Test
-        run: yarn test:ci
+        run: pnpm test:ci

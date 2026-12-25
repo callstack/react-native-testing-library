@@ -1,7 +1,7 @@
 {
   "hooks": {
-    "before:init": ["yarn docs:check", "yarn typecheck", "yarn test", "yarn lint"],
-    "after:bump": "yarn build",
+    "before:init": ["pnpm docs:check", "pnpm typecheck", "pnpm test", "pnpm lint"],
+    "after:bump": "pnpm build",
     "after:release": "echo Successfully released ${name} v${version} to ${repo.repository}."
   },
   "git": {

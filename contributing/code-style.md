@@ -1,6 +1,6 @@
 # TypeScript And Code Style
 
-Tooling enforces the style. Run `yarn lint` and `yarn format:fix` before you push.
+Tooling enforces the style. Run `pnpm lint` and `pnpm format:fix` before you push.
 
 - **Formatting:** oxfmt with single quotes, trailing commas, and sorted imports.
 - **Linting:** Oxlint (`.oxlintrc.json`), with type-aware rules through `tsrs`. Notable rules: no `console`, and use `import type` for type-only imports.

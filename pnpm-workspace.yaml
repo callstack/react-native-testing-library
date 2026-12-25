@@ -1,0 +1,17 @@
+minimumReleaseAge: 1440
+minimumReleaseAgeExclude:
+  - hermes-compiler
+  - react
+  - react-native
+  - test-renderer
+  - '@react-native/*'
+  - '@types/react'
+
+overrides:
+  jest-environment-node: 30.5.2
+
+autoInstallPeers: false
+
+allowBuilds:
+  '@parcel/watcher': false
+  esbuild: false

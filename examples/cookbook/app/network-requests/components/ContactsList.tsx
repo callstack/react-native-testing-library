@@ -1,6 +1,5 @@
-import type { ListRenderItem } from '@react-native/virtualized-lists';
 import React, { useCallback } from 'react';
-import { FlatList, Image, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Image, type ListRenderItem, StyleSheet, Text, View } from 'react-native';
 
 import { User } from '../types';
 

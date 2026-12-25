@@ -20,10 +20,10 @@ For example: `fix: handle disabled Pressable in userEvent.press`.
 
 Before opening a PR:
 
-- Run `yarn validate`.
-- If you changed docs, run `yarn docs:generate`.
+- Run `pnpm validate`.
+- If you changed docs, run `pnpm docs:generate`.
 - Fill in the [PR template](../.github/PULL_REQUEST_TEMPLATE.md) with what the change does and how you tested it.
 
 ## Releases
 
-Maintainers publish releases with [release-it](https://github.com/release-it/release-it): `yarn release` for stable versions and `yarn release:next` for release candidates.
+Maintainers publish releases with [release-it](https://github.com/release-it/release-it): `pnpm release` for stable versions and `pnpm release:next` for release candidates.

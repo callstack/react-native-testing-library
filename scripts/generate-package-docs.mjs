@@ -187,8 +187,8 @@ for (const page of pages) {
 fs.writeFileSync(path.join(generatedRoot, 'README.md'), buildReadme(writtenPages));
 
 execFileSync(
-  'yarn',
-  ['oxfmt', '--write', 'docs/README.md', 'docs/api', 'docs/guides', 'docs/cookbook'],
+  'pnpm',
+  ['exec', 'oxfmt', '--write', 'docs/README.md', 'docs/api', 'docs/guides', 'docs/cookbook'],
   {
     cwd: repoRoot,
     stdio: 'inherit',

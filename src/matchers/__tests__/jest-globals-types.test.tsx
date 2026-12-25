@@ -12,7 +12,7 @@ declare module 'expect' {
   }
 }
 
-// Type-level test: fails `yarn typecheck` if the augmentation drops our matchers.
+// Type-level test: fails `pnpm typecheck` if the augmentation drops our matchers.
 test('matchers are typed on @jest/globals expect', async () => {
   await render(<Text>Hello</Text>);
   const element = screen.getByText('Hello');

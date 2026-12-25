@@ -4,7 +4,9 @@ module.exports = {
   testPathIgnorePatterns: ['dist/', 'examples/', 'codemods/'],
   modulePathIgnorePatterns: ['<rootDir>/refs/'],
   testTimeout: 60000,
-  transformIgnorePatterns: ['/node_modules/(?!(@react-native|react-native)/).*/'],
+  transformIgnorePatterns: [
+    '/node_modules/(?!(\\.pnpm/[^/]+/node_modules/)?(@react-native|react-native)/).*/',
+  ],
   snapshotSerializers: ['@relmify/jest-serializer-strip-ansi/always'],
   clearMocks: true,
   collectCoverageFrom: [
