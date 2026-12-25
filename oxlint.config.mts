@@ -22,7 +22,6 @@ export default defineConfig({
     'quality/no-chained-type-assertions': 'off',
     'quality/no-unknown-returns': 'off',
     'quality/no-unsafe-dictionary-type': 'off',
-    'react/self-closing-comp': 'off',
     'typescript/await-thenable': 'off',
     'typescript/no-base-to-string': 'off',
     'typescript/no-deprecated': 'off',

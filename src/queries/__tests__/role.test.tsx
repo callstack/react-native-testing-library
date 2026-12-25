@@ -165,7 +165,7 @@ describe('supports name option', () => {
         accessibilityRole="button"
         testID="target-button"
         accessibilityLabel="Save"
-      ></TouchableOpacity>,
+      />,
     );
 
     // assert on the testId to be sure that the returned element is the one with the accessibilityRole
@@ -185,11 +185,7 @@ describe('supports name option', () => {
 
   test('returns an element that has the corresponding role and a matching aria-label', async () => {
     await render(
-      <TouchableOpacity
-        accessibilityRole="button"
-        testID="target-button"
-        aria-label="Save"
-      ></TouchableOpacity>,
+      <TouchableOpacity accessibilityRole="button" testID="target-button" aria-label="Save" />,
     );
 
     // assert on the testId to be sure that the returned element is the one with the accessibilityRole
@@ -314,7 +310,7 @@ describe('supports accessibility states', () => {
     });
 
     test('returns an implicitly enabled element', async () => {
-      await render(<TouchableOpacity accessibilityRole="button"></TouchableOpacity>);
+      await render(<TouchableOpacity accessibilityRole="button" />);
 
       expect(screen.getByRole('button', { disabled: false })).toBeTruthy();
       expect(screen.queryByRole('button', { disabled: true })).toBe(null);
@@ -322,10 +318,7 @@ describe('supports accessibility states', () => {
 
     test('returns an explicitly enabled element', async () => {
       await render(
-        <TouchableOpacity
-          accessibilityRole="button"
-          accessibilityState={{ disabled: false }}
-        ></TouchableOpacity>,
+        <TouchableOpacity accessibilityRole="button" accessibilityState={{ disabled: false }} />,
       );
 
       expect(screen.getByRole('button', { disabled: false })).toBeTruthy();
@@ -334,10 +327,7 @@ describe('supports accessibility states', () => {
 
     test('does not return disabled elements when querying for non disabled', async () => {
       await render(
-        <TouchableOpacity
-          accessibilityRole="button"
-          accessibilityState={{ disabled: true }}
-        ></TouchableOpacity>,
+        <TouchableOpacity accessibilityRole="button" accessibilityState={{ disabled: true }} />,
       );
 
       expect(screen.queryByRole('button', { disabled: false })).toBe(null);
@@ -444,7 +434,7 @@ describe('supports accessibility states', () => {
     });
 
     test('returns an implicitly non selected element', async () => {
-      await render(<TouchableOpacity accessibilityRole="tab"></TouchableOpacity>);
+      await render(<TouchableOpacity accessibilityRole="tab" />);
 
       expect(screen.getByRole('tab', { selected: false })).toBeTruthy();
       expect(screen.queryByRole('tab', { selected: true })).toBe(null);
@@ -452,10 +442,7 @@ describe('supports accessibility states', () => {
 
     test('returns an explicitly non selected element', async () => {
       await render(
-        <TouchableOpacity
-          accessibilityRole="tab"
-          accessibilityState={{ selected: false }}
-        ></TouchableOpacity>,
+        <TouchableOpacity accessibilityRole="tab" accessibilityState={{ selected: false }} />,
       );
 
       expect(screen.getByRole('tab', { selected: false })).toBeTruthy();
@@ -464,10 +451,7 @@ describe('supports accessibility states', () => {
 
     test('does not return selected elements when querying for non selected', async () => {
       await render(
-        <TouchableOpacity
-          accessibilityRole="tab"
-          accessibilityState={{ selected: true }}
-        ></TouchableOpacity>,
+        <TouchableOpacity accessibilityRole="tab" accessibilityState={{ selected: true }} />,
       );
 
       expect(screen.queryByRole('tab', { selected: false })).toBe(null);
@@ -546,17 +530,14 @@ describe('supports accessibility states', () => {
     });
 
     test('does not return return as non checked an element with checked: undefined', async () => {
-      await render(<TouchableOpacity accessibilityRole="checkbox"></TouchableOpacity>);
+      await render(<TouchableOpacity accessibilityRole="checkbox" />);
 
       expect(screen.queryByRole('checkbox', { checked: false })).toBe(null);
     });
 
     test('returns an explicitly non checked element', async () => {
       await render(
-        <TouchableOpacity
-          accessibilityRole="checkbox"
-          accessibilityState={{ checked: false }}
-        ></TouchableOpacity>,
+        <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: false }} />,
       );
 
       expect(screen.getByRole('checkbox', { checked: false })).toBeTruthy();
@@ -565,10 +546,7 @@ describe('supports accessibility states', () => {
 
     test('does not return checked elements when querying for non checked', async () => {
       await render(
-        <TouchableOpacity
-          accessibilityRole="checkbox"
-          accessibilityState={{ checked: true }}
-        ></TouchableOpacity>,
+        <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: true }} />,
       );
 
       expect(screen.queryByRole('checkbox', { checked: false })).toBe(null);
@@ -576,10 +554,7 @@ describe('supports accessibility states', () => {
 
     test('does not return mixed elements when querying for non checked', async () => {
       await render(
-        <TouchableOpacity
-          accessibilityRole="checkbox"
-          accessibilityState={{ checked: 'mixed' }}
-        ></TouchableOpacity>,
+        <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: 'mixed' }} />,
       );
 
       expect(screen.queryByRole('checkbox', { checked: false })).toBe(null);
@@ -653,7 +628,7 @@ describe('supports accessibility states', () => {
     });
 
     test('returns an implicitly non busy element', async () => {
-      await render(<TouchableOpacity accessibilityRole="button"></TouchableOpacity>);
+      await render(<TouchableOpacity accessibilityRole="button" />);
 
       expect(screen.getByRole('button', { busy: false })).toBeTruthy();
       expect(screen.queryByRole('button', { busy: true })).toBe(null);
@@ -661,10 +636,7 @@ describe('supports accessibility states', () => {
 
     test('returns an explicitly non busy element', async () => {
       await render(
-        <TouchableOpacity
-          accessibilityRole="button"
-          accessibilityState={{ busy: false }}
-        ></TouchableOpacity>,
+        <TouchableOpacity accessibilityRole="button" accessibilityState={{ busy: false }} />,
       );
 
       expect(screen.getByRole('button', { busy: false })).toBeTruthy();
@@ -673,10 +645,7 @@ describe('supports accessibility states', () => {
 
     test('does not return busy elements when querying for non busy', async () => {
       await render(
-        <TouchableOpacity
-          accessibilityRole="button"
-          accessibilityState={{ selected: true }}
-        ></TouchableOpacity>,
+        <TouchableOpacity accessibilityRole="button" accessibilityState={{ selected: true }} />,
       );
 
       expect(screen.queryByRole('button', { selected: false })).toBe(null);
@@ -736,17 +705,14 @@ describe('supports accessibility states', () => {
     });
 
     test('does not return return as non expanded an element with expanded: undefined', async () => {
-      await render(<TouchableOpacity accessibilityRole="button"></TouchableOpacity>);
+      await render(<TouchableOpacity accessibilityRole="button" />);
 
       expect(screen.queryByRole('button', { expanded: false })).toBe(null);
     });
 
     test('returns an explicitly non expanded element', async () => {
       await render(
-        <TouchableOpacity
-          accessibilityRole="button"
-          accessibilityState={{ expanded: false }}
-        ></TouchableOpacity>,
+        <TouchableOpacity accessibilityRole="button" accessibilityState={{ expanded: false }} />,
       );
 
       expect(screen.getByRole('button', { expanded: false })).toBeTruthy();
@@ -755,10 +721,7 @@ describe('supports accessibility states', () => {
 
     test('does not return expanded elements when querying for non expanded', async () => {
       await render(
-        <TouchableOpacity
-          accessibilityRole="button"
-          accessibilityState={{ expanded: true }}
-        ></TouchableOpacity>,
+        <TouchableOpacity accessibilityRole="button" accessibilityState={{ expanded: true }} />,
       );
 
       expect(screen.queryByRole('button', { expanded: false })).toBe(null);
