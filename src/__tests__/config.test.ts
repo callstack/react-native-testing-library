@@ -72,7 +72,8 @@ test('does not warn when only valid options are passed', () => {
 });
 
 test('warns when unknown option is passed', () => {
-  configure({ unknownOption: 'value' } as any);
+  // @ts-expect-error: checks a value that the types do not permit
+  configure({ unknownOption: 'value' });
 
   expect(_console.warn).toHaveBeenCalledTimes(1);
   const warningMessage = jest.mocked(_console.warn).mock.calls[0][0];

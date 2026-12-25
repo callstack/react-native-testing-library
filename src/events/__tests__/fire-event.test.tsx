@@ -1098,7 +1098,7 @@ test('fireEvent warns about an unmounted element with eventDiagnostics', async (
 test('fireEvent does not throw when called with non-existent event name', async () => {
   await render(<Pressable testID="btn" />);
   const element = screen.getByTestId('btn');
-  await expect(fireEvent(element, 'nonExistentEvent' as any)).resolves.toBeUndefined();
+  await expect(fireEvent(element, 'nonExistentEvent')).resolves.toBeUndefined();
 });
 
 test('fireEvent handles handler that throws gracefully', async () => {

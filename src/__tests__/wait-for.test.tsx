@@ -173,7 +173,8 @@ describe('timeout errors', () => {
     await expect(
       waitFor(() => screen.getByText('Never appears'), {
         timeout: 100,
-        onTimeout: () => null as any,
+        // @ts-expect-error: checks a value that the types do not permit
+        onTimeout: () => null,
       }),
     ).rejects.toThrow('Unable to find an element with text: Never appears');
   });
@@ -214,9 +215,8 @@ describe('timeout errors', () => {
 
 describe('error handling', () => {
   test('throws TypeError when expectation is not a function', async () => {
-    await expect(waitFor(null as any)).rejects.toThrow(
-      'Received `expectation` arg must be a function',
-    );
+    // @ts-expect-error: checks a value that the types do not permit
+    await expect(waitFor(null)).rejects.toThrow('Received `expectation` arg must be a function');
   });
 
   test('converts non-Error thrown value to Error when timeout occurs', async () => {

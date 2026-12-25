@@ -11,13 +11,13 @@ import {
   TouchableWithoutFeedback,
   View,
 } from 'react-native';
+import type { TextProps } from 'react-native';
 
 import { render, screen } from '../..';
 
 const TEXT_LABEL = 'cool text';
 
-// Little hack to make all the methods happy with type
-const NO_MATCHES_TEXT: any = 'not-existent-element';
+const NO_MATCHES_TEXT = 'not-existent-element';
 
 const getMultipleInstancesFoundMessage = (value: string) => {
   return `Found multiple elements with role: ${value}`;
@@ -27,7 +27,7 @@ const getNoInstancesFoundMessage = (value: string) => {
   return `Unable to find an element with role: ${value}`;
 };
 
-const Typography = ({ children, ...rest }: any) => {
+const Typography = ({ children, ...rest }: TextProps) => {
   return <Text {...rest}>{children}</Text>;
 };
 

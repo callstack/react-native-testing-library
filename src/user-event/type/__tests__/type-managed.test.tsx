@@ -11,7 +11,7 @@ beforeEach(() => {
 
 interface ManagedTextInputProps {
   valueTransformer?: (text: string) => string;
-  logEvent: (name: string) => (event: any) => void;
+  logEvent: (name: string) => (event: unknown) => void;
   initialValue?: string;
 }
 

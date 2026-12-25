@@ -338,13 +338,14 @@ describe('type()', () => {
     );
   });
 
-  // View that ignores props type checking
-  const AnyView = View as React.ComponentType<any>;
+  const ViewWithTextInputHandlers = View as React.ComponentType<
+    TextInputProps & { onTextInput?: () => void }
+  >;
 
   it('does NOT bubble up', async () => {
     const parentHandler = jest.fn();
     await render(
-      <AnyView
+      <ViewWithTextInputHandlers
         onChangeText={parentHandler}
         onChange={parentHandler}
         onKeyPress={parentHandler}
@@ -356,7 +357,7 @@ describe('type()', () => {
         onPressOut={parentHandler}
       >
         <TextInput testID="input" />
-      </AnyView>,
+      </ViewWithTextInputHandlers>,
     );
 
     const user = userEvent.setup();
