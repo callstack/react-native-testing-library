@@ -79,6 +79,11 @@ runs:
           sed -i "s|preset: '@react-native/jest-preset'|preset: 'react-native'|" jest.config.js
         fi
 
+        if (( RN_MINOR == 82 )); then
+          # The Jest setup of RN 0.82 loads `prettier`, but the package does not declare it.
+          deps+=("prettier@^3.0.3")
+        fi
+
         yarn add -D "${deps[@]}"
       shell: bash
 

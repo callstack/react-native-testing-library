@@ -1,5 +1,5 @@
 export class ErrorWithStack extends Error {
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type
+  // oxlint-disable-next-line typescript/no-unsafe-function-type
   constructor(message: string | undefined, callsite: Function) {
     super(message);
     if (Error.captureStackTrace) {

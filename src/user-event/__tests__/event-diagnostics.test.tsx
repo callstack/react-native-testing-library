@@ -107,7 +107,6 @@ test('warns when pulling to refresh without an onRefresh handler', async () => {
 
 test('warns when triggering an accessibility action without a handler', async () => {
   // Missing `onAccessibilityAction` is the case under test.
-  // eslint-disable-next-line react-native-a11y/has-valid-accessibility-actions
   await render(<View testID="view" accessibilityActions={[{ name: 'activate' }]} />);
   const user = userEvent.setup();
 

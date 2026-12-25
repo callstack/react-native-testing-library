@@ -162,7 +162,7 @@ test.each([
   'toBeDisabled()/toBeEnabled() supports %s with "disabled" prop',
   async (_, Component) => {
     await render(
-      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+      // oxlint-disable-next-line typescript/ban-ts-comment
       // @ts-ignore - JSX element type 'Component' does not have any construct or call signatures.
       <Component disabled testID="subject">
         {/* `TouchableWithoutFeedback` and `TouchableNativeFeedback` render their child as the host. */}
@@ -199,7 +199,7 @@ test.each([
   'toBeDisabled()/toBeEnabled() supports %s with "aria-disabled" prop',
   async (_, Component) => {
     await render(
-      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+      // oxlint-disable-next-line typescript/ban-ts-comment
       // @ts-ignore - JSX element type 'Component' does not have any construct or call signatures.
       <Component testID="subject" aria-disabled>
         <Text>Hello</Text>
@@ -227,7 +227,7 @@ test.each([
   'toBeDisabled()/toBeEnabled() supports %s with "accessibilityState.disabled" prop',
   async (_, Component) => {
     await render(
-      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+      // oxlint-disable-next-line typescript/ban-ts-comment
       // @ts-ignore - JSX element type 'Component' does not have any construct or call signatures.
       <Component testID="subject" accessibilityState={{ disabled: true }}>
         <Text>Hello</Text>

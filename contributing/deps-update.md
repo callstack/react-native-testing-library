@@ -27,7 +27,7 @@ Default delivery is draft PRs, if the maintainer allows commits for the run.
 | Package                       | Cap   | Reason                                                    | End condition                                 |
 | ----------------------------- | ----- | --------------------------------------------------------- | --------------------------------------------- |
 | `@babel/*`                    | `^7`  | `@react-native/babel-preset` depends on Babel 7 plugins   | The preset supports Babel 8                   |
-| `typescript`                  | `^6`  | `typescript-eslint` supports `<6.1.0`                     | `typescript-eslint` supports TypeScript 7     |
+| `typescript`                  | `^6`  | `typescript-eslint` in `examples` supports `<6.1.0`       | `typescript-eslint` supports TypeScript 7     |
 | `@types/node`                 | `^24` | `.nvmrc` has Node 24                                      | `.nvmrc` moves to a later version             |
 | `redent`                      | `^3`  | Version 4 is ESM-only, and the package ships CommonJS     | The package ships ESM                         |
 | `glob` override in `examples` | `^14` | It replaces older versions that the Expo tooling asks for | The Expo tooling no longer needs the override |

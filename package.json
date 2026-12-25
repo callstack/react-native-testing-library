@@ -32,7 +32,7 @@
     "docs:check": "yarn docs:generate && git diff --exit-code -- docs",
     "typecheck": "tsc",
     "typecheck:pre-react-19_2": "tsc -p tsconfig.pre-react-19_2.json",
-    "lint": "eslint src --cache",
+    "lint": "oxlint src",
     "format:check": "oxfmt --check --disable-nested-config .",
     "format:fix": "oxfmt --write --disable-nested-config .",
     "validate": "yarn typecheck && yarn test && yarn lint && yarn format:check",
@@ -79,9 +79,6 @@
     "@babel/preset-env": "^7.29.20",
     "@babel/preset-react": "^7.29.17",
     "@babel/preset-typescript": "^7.29.17",
-    "@callstack/eslint-config": "^15.0.0",
-    "@eslint/compat": "^2.1.1",
-    "@eslint/js": "^10.0.1",
     "@react-native/babel-preset": "0.89.1",
     "@react-native/jest-preset": "0.89.1",
     "@release-it/conventional-changelog": "^12.0.2",
@@ -91,22 +88,22 @@
     "@types/react": "^19.3.4",
     "babel-jest": "^30.5.2",
     "del-cli": "^8.0.1",
-    "eslint": "^10.17.0",
+    "eslint-plugin-import": "^2.32.0",
     "jest": "^30.5.2",
     "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
     "react": "19.3.1",
     "react-native": "0.89.1",
     "release-it": "^21.3.0",
     "test-renderer": "1.3.4",
+    "tsrs": "^7.1.0",
     "tsx": "^4.23.16",
-    "typescript": "^6.0.3",
-    "typescript-eslint": "^8.77.0"
+    "typescript": "^6.0.3"
   },
   "publishConfig": {
     "registry": "https://registry.npmjs.org"
   },
   "resolutions": {
-    "@eslint/compat": "^2.1.1",
     "jest-environment-node": "30.5.2"
   },
   "packageManager": "yarn@4.19.0",

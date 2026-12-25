@@ -1,0 +1,202 @@
+{
+  "plugins": ["typescript", "unicorn", "oxc", "react", "promise", "import"],
+  "categories": {
+    "correctness": "error"
+  },
+  "options": {
+    "typeAware": true
+  },
+  "ignorePatterns": ["dist/", "refs/", "website/", "examples/", "codemods/"],
+  "rules": {
+    "no-case-declarations": "error",
+    "no-empty": "error",
+    "no-fallthrough": "error",
+    "no-irregular-whitespace": [
+      "error",
+      {
+        "skipComments": false,
+        "skipJSXText": false,
+        "skipTemplates": false
+      }
+    ],
+    "no-prototype-builtins": "error",
+    "no-regex-spaces": "error",
+    "preserve-caught-error": "error",
+    "promise/always-return": "error",
+    "promise/no-return-wrap": "error",
+    "promise/param-names": "error",
+    "promise/catch-or-return": "error",
+    "promise/no-nesting": "warn",
+    "promise/no-promise-in-callback": "warn",
+    "no-restricted-globals": [
+      "error",
+      "addEventListener",
+      "blur",
+      "close",
+      "closed",
+      "confirm",
+      "defaultStatus",
+      "event",
+      "external",
+      "defaultstatus",
+      "find",
+      "focus",
+      "frameElement",
+      "frames",
+      "history",
+      "innerHeight",
+      "innerWidth",
+      "length",
+      "location",
+      "locationbar",
+      "menubar",
+      "moveBy",
+      "moveTo",
+      "name",
+      "onblur",
+      "onerror",
+      "onfocus",
+      "onload",
+      "onresize",
+      "onunload",
+      "open",
+      "opener",
+      "opera",
+      "outerHeight",
+      "outerWidth",
+      "pageXOffset",
+      "pageYOffset",
+      "parent",
+      "print",
+      "removeEventListener",
+      "resizeBy",
+      "resizeTo",
+      "screen",
+      "screenLeft",
+      "screenTop",
+      "screenX",
+      "screenY",
+      "scroll",
+      "scrollbars",
+      "scrollBy",
+      "scrollTo",
+      "scrollX",
+      "scrollY",
+      "self",
+      "status",
+      "statusbar",
+      "stop",
+      "toolbar",
+      "top"
+    ],
+    "promise/prefer-await-to-then": "warn",
+    "require-await": "error",
+    "react/jsx-no-comment-textnodes": "error",
+    "react/jsx-no-target-blank": "error",
+    "react/no-unescaped-entities": "error",
+    "react/no-unknown-property": "error",
+    "react/react-in-jsx-scope": "error",
+    "react/no-multi-comp": [
+      "warn",
+      {
+        "ignoreStateless": true
+      }
+    ],
+    "no-array-constructor": "error",
+    "no-useless-constructor": "error",
+    "no-console": "error",
+    "react/rules-of-hooks": "error",
+    "typescript/ban-ts-comment": [
+      "error",
+      {
+        "minimumDescriptionLength": 10
+      }
+    ],
+    "typescript/no-dynamic-delete": "error",
+    "typescript/no-empty-object-type": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/no-extraneous-class": "error",
+    "typescript/no-invalid-void-type": "error",
+    "typescript/no-namespace": "error",
+    "typescript/no-non-null-asserted-nullish-coalescing": "error",
+    "typescript/no-non-null-assertion": "error",
+    "typescript/no-require-imports": "error",
+    "typescript/no-unnecessary-type-constraint": "error",
+    "typescript/no-unsafe-function-type": "error",
+    "typescript/prefer-literal-enum-member": "error",
+    "typescript/unified-signatures": "error",
+    "typescript/consistent-type-imports": "error",
+    "no-var": "error",
+    "prefer-const": "error",
+    "prefer-rest-params": "error",
+    "prefer-spread": "error",
+    "react/exhaustive-deps": "warn",
+    "unicorn/no-new-array": "off",
+    "unicorn/no-thenable": "off",
+    "react/refs": "off",
+    "react/set-state-in-effect": "off",
+    "typescript/unbound-method": "off",
+    "typescript/await-thenable": "off",
+    "typescript/restrict-template-expressions": "off",
+    "typescript/no-redundant-type-constituents": "off",
+    "typescript/no-misused-spread": "off",
+    "typescript/no-base-to-string": "off",
+    "no-unused-vars": [
+      "error",
+      {
+        "argsIgnorePattern": "^_",
+        "caughtErrorsIgnorePattern": "^_"
+      }
+    ],
+    "import-js/no-extraneous-dependencies": [
+      "error",
+      {
+        "devDependencies": ["**/__tests__/**", "**/*.{spec,test}.{js,jsx,ts,tsx}"]
+      }
+    ],
+    "typescript/prefer-optional-chain": "error",
+    "no-useless-assignment": "error",
+    "promise/no-return-in-finally": "warn",
+    "react/require-render-return": "error"
+  },
+  "overrides": [
+    {
+      "files": ["**/__tests__/**", "**/*.{spec,test}.{js,jsx,ts,tsx}"],
+      "plugins": ["jest"],
+      "rules": {
+        "jest/no-alias-methods": "error",
+        "jest/no-commented-out-tests": "warn",
+        "jest/no-deprecated-functions": "error",
+        "jest/no-done-callback": "error",
+        "jest/no-identical-title": "error",
+        "jest/no-interpolation-in-snapshots": "error",
+        "jest/no-jasmine-globals": "error",
+        "jest/no-mocks-import": "error",
+        "jest/no-test-prefixes": "error",
+        "jest/require-to-throw-message": "off",
+        "jest/prefer-snapshot-hint": "off"
+      }
+    },
+    {
+      "files": ["**/*.test.{ts,tsx}", "src/test-utils/**"],
+      "plugins": ["jest"],
+      "rules": {
+        "react/no-multi-comp": "off",
+        "jest/expect-expect": [
+          "error",
+          {
+            "additionalTestBlockFunctions": ["testGateReact19_2"]
+          }
+        ],
+        "jest/no-standalone-expect": [
+          "error",
+          {
+            "additionalTestBlockFunctions": ["testGateReact19_2"]
+          }
+        ],
+        "typescript/no-explicit-any": "off"
+      }
+    }
+  ],
+  "jsPlugins": ["./scripts/oxlint-plugin-import.mjs"]
+}

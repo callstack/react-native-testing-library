@@ -51,7 +51,7 @@ describe('AnimatedView', () => {
     );
     expect(screen.root).toHaveStyle({ opacity: 0 });
 
-    // eslint-disable-next-line require-await
+    // oxlint-disable-next-line require-await
     await act(async () => jest.advanceTimersByTime(250));
     expect(screen.root).toHaveStyle({ opacity: 0 });
   });
@@ -64,7 +64,7 @@ describe('AnimatedView', () => {
     );
     expect(screen.root).toHaveStyle({ opacity: 0 });
 
-    // eslint-disable-next-line require-await
+    // oxlint-disable-next-line require-await
     await act(async () => jest.advanceTimersByTime(250));
     expect(screen.root).toHaveStyle({ opacity: 1 });
   });
