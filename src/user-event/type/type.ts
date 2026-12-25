@@ -15,7 +15,7 @@ import {
 } from '../../events';
 import { ErrorWithStack } from '../../helpers/errors';
 import { isHostTextInput } from '../../helpers/host-component-names';
-import type { TextInputHostProps } from '../../helpers/host-props';
+import { getTextInputHostProps } from '../../helpers/host-props';
 import { getTextInputValue, isEditableTextInput } from '../../helpers/text-input';
 import type { UserEventConfig, UserEventInstance } from '../setup';
 import { Interaction, getTextContentSize, wait, warnAboutUnhandledInteraction } from '../utils';
@@ -143,6 +143,6 @@ function applyKey(text: string, key: string) {
 }
 
 function isTextChangeAccepted(instance: TestInstance, text: string) {
-  const props: TextInputHostProps = instance.props;
+  const props = getTextInputHostProps(instance);
   return props.maxLength === undefined || text.length <= props.maxLength;
 }

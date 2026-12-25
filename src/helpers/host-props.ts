@@ -5,8 +5,9 @@ import type {
   StyleProp,
   ViewStyle,
 } from 'react-native';
+import type { TestInstance } from 'test-renderer';
 
-export type HostProps = {
+type HostProps = {
   accessibilityActions?: ReadonlyArray<AccessibilityActionInfo>;
   accessibilityElementsHidden?: boolean;
   accessibilityHint?: string;
@@ -41,15 +42,15 @@ export type HostProps = {
   testID?: string;
 };
 
-export type ScrollViewHostProps = HostProps & {
+type ScrollViewHostProps = HostProps & {
   refreshControl?: { props?: { onRefresh?: () => void } };
 };
 
-export type SwitchHostProps = HostProps & {
+type SwitchHostProps = HostProps & {
   value?: boolean;
 };
 
-export type TextInputHostProps = HostProps & {
+type TextInputHostProps = HostProps & {
   defaultValue?: string;
   editable?: boolean;
   maxLength?: number;
@@ -57,3 +58,23 @@ export type TextInputHostProps = HostProps & {
   readOnly?: boolean;
   value?: string;
 };
+
+/** Gives types to the props of a host element. The types are not checked at runtime. */
+export function getHostProps(instance: TestInstance): HostProps {
+  return instance.props;
+}
+
+/** Same as `getHostProps`, for a host `ScrollView`. */
+export function getScrollViewHostProps(instance: TestInstance): ScrollViewHostProps {
+  return instance.props;
+}
+
+/** Same as `getHostProps`, for a host `Switch`. */
+export function getSwitchHostProps(instance: TestInstance): SwitchHostProps {
+  return instance.props;
+}
+
+/** Same as `getHostProps`, for a host `TextInput`. */
+export function getTextInputHostProps(instance: TestInstance): TextInputHostProps {
+  return instance.props;
+}

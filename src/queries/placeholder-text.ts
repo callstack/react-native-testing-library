@@ -2,7 +2,7 @@ import type { TestInstance } from 'test-renderer';
 
 import { findAll } from '../helpers/find-all';
 import { isHostTextInput } from '../helpers/host-component-names';
-import type { TextInputHostProps } from '../helpers/host-props';
+import { getTextInputHostProps } from '../helpers/host-props';
 import type { TextMatch, TextMatchOptions } from '../matches';
 import { matches } from '../matches';
 import type {
@@ -24,7 +24,7 @@ const matchPlaceholderText = (
   options: TextMatchOptions = {},
 ) => {
   const { exact, normalizer } = options;
-  const props: TextInputHostProps = instance.props;
+  const props = getTextInputHostProps(instance);
   return matches(placeholder, props.placeholder, normalizer, exact);
 };
 

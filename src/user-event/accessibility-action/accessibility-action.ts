@@ -4,7 +4,7 @@ import { buildAccessibilityActionEvent } from '../../events';
 import { computeAriaDisabled } from '../../helpers/accessibility';
 import { isTestInstance } from '../../helpers/component-tree';
 import { ErrorWithStack } from '../../helpers/errors';
-import type { HostProps } from '../../helpers/host-props';
+import { getHostProps } from '../../helpers/host-props';
 import type { StringWithAutocomplete } from '../../types';
 import type { UserEventInstance } from '../setup';
 import { Interaction, warnAboutUnhandledInteraction } from '../utils';
@@ -54,7 +54,7 @@ export async function accessibilityAction(
     );
   }
 
-  const props: HostProps = instance.props;
+  const props = getHostProps(instance);
   const actions = props.accessibilityActions;
 
   if (!actions?.length) {

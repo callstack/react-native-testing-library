@@ -11,7 +11,7 @@ import {
 import { isTestInstance } from '../../helpers/component-tree';
 import { ErrorWithStack } from '../../helpers/errors';
 import { isHostText, isHostTextInput } from '../../helpers/host-component-names';
-import type { HostProps } from '../../helpers/host-props';
+import { getHostProps } from '../../helpers/host-props';
 import type { UserEventConfig, UserEventInstance } from '../setup';
 import { Interaction, wait, warnAboutUnhandledInteraction } from '../utils';
 
@@ -111,7 +111,7 @@ function isEnabledHostElement(instance: TestInstance) {
 }
 
 function isEnabledTouchResponder(instance: TestInstance) {
-  const props: HostProps = instance.props;
+  const props = getHostProps(instance);
   return isPointerEventEnabled(instance) && props.onStartShouldSetResponder?.();
 }
 

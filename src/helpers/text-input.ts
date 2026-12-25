@@ -2,7 +2,7 @@ import type { TestInstance } from 'test-renderer';
 
 import { nativeState } from '../events/native-state';
 import { isHostTextInput } from './host-component-names';
-import type { TextInputHostProps } from './host-props';
+import { getTextInputHostProps } from './host-props';
 
 /**
  * Whether the element is a host `TextInput` the user can edit. As in React Native's `TextInput`,
@@ -14,7 +14,7 @@ export function isEditableTextInput(instance: TestInstance) {
     return false;
   }
 
-  const props: TextInputHostProps = instance.props;
+  const props = getTextInputHostProps(instance);
   return props.readOnly !== undefined ? !props.readOnly : props.editable !== false;
 }
 
@@ -23,6 +23,6 @@ export function getTextInputValue(instance: TestInstance) {
     throw new Error(`Element is not a "TextInput", but it has type "${instance.type}".`);
   }
 
-  const props: TextInputHostProps = instance.props;
+  const props = getTextInputHostProps(instance);
   return props.value ?? nativeState.valueForInstance.get(instance) ?? props.defaultValue ?? '';
 }

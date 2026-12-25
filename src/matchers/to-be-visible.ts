@@ -6,7 +6,7 @@ import type { TestInstance } from 'test-renderer';
 import { isHiddenFromAccessibility } from '../helpers/accessibility';
 import { formatElement } from '../helpers/format-element';
 import { isHostModal } from '../helpers/host-component-names';
-import type { HostProps } from '../helpers/host-props';
+import { getHostProps } from '../helpers/host-props';
 import type { MatcherContext } from './utils';
 import { checkHostElement } from './utils';
 
@@ -57,7 +57,7 @@ function isElementVisible(
 }
 
 function isHiddenForStyles(instance: TestInstance) {
-  const props: HostProps = instance.props;
+  const props = getHostProps(instance);
   const flatStyle = StyleSheet.flatten(props.style);
   return flatStyle?.display === 'none' || flatStyle?.opacity === 0;
 }

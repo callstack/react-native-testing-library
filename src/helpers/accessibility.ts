@@ -4,7 +4,7 @@ import type { TestInstance } from 'test-renderer';
 
 import { getContainerInstance, getInstanceSiblings, isTestInstance } from './component-tree';
 import { isHostImage, isHostSwitch, isHostText, isHostTextInput } from './host-component-names';
-import type { HostProps, SwitchHostProps, TextInputHostProps } from './host-props';
+import { getHostProps, getSwitchHostProps, getTextInputHostProps } from './host-props';
 import { getTextContent } from './text-content';
 import { isEditableTextInput } from './text-input';
 
@@ -53,7 +53,7 @@ export function isHiddenFromAccessibility(
 export const isInaccessible = isHiddenFromAccessibility;
 
 function isSubtreeInaccessible(instance: TestInstance): boolean {
-  const props: HostProps = instance.props;
+  const props = getHostProps(instance);
 
   if (props['aria-hidden']) {
     return true;
@@ -80,7 +80,7 @@ export function isAccessibilityElement(instance: TestInstance | null): boolean {
     return false;
   }
 
-  const props: HostProps = instance.props;
+  const props = getHostProps(instance);
 
   if (isHostImage(instance) && props.alt !== undefined) {
     return true;
@@ -113,7 +113,7 @@ export function isAccessibilityElement(instance: TestInstance | null): boolean {
  * @returns
  */
 export function getRole(instance: TestInstance): string {
-  const props: HostProps = instance.props;
+  const props = getHostProps(instance);
   const explicitRole = props.role ?? props.accessibilityRole;
   if (explicitRole) {
     return normalizeRole(explicitRole);
@@ -142,7 +142,7 @@ export function normalizeRole(role: string): string {
 }
 
 export function computeAriaModal(instance: TestInstance): boolean | undefined {
-  const props: HostProps = instance.props;
+  const props = getHostProps(instance);
   return props['aria-modal'] ?? props.accessibilityViewIsModal;
 }
 
@@ -165,7 +165,7 @@ export function computeAriaLabel(instance: TestInstance): string | undefined {
     }
   }
 
-  const props: HostProps = instance.props;
+  const props = getHostProps(instance);
   const explicitLabel = props['aria-label'] ?? props.accessibilityLabel;
   if (explicitLabel) {
     return explicitLabel;
@@ -179,7 +179,7 @@ export function computeAriaLabel(instance: TestInstance): string | undefined {
 }
 
 function getAriaLabelledByIds(instance: TestInstance): string[] {
-  const props: HostProps = instance.props;
+  const props = getHostProps(instance);
   const ariaLabelledBy = props['aria-labelledby'];
   if (typeof ariaLabelledBy === 'string') {
     return [ariaLabelledBy];
@@ -199,18 +199,17 @@ function getAriaLabelledByIds(instance: TestInstance): string[] {
 
 /** @see https://github.com/callstack/react-native-testing-library/wiki/Accessibility:-State#busy-state */
 export function computeAriaBusy(instance: TestInstance): boolean {
-  const props: HostProps = instance.props;
+  const props = getHostProps(instance);
   return props['aria-busy'] ?? props.accessibilityState?.busy ?? false;
 }
 
 /** @see https://github.com/callstack/react-native-testing-library/wiki/Accessibility:-State#checked-state */
 export function computeAriaChecked(instance: TestInstance): AccessibilityState['checked'] {
   if (isHostSwitch(instance)) {
-    const switchProps: SwitchHostProps = instance.props;
-    return switchProps.value;
+    return getSwitchHostProps(instance).value;
   }
 
-  const props: HostProps = instance.props;
+  const props = getHostProps(instance);
   const role = getRole(instance);
   if (!rolesSupportingCheckedState.has(role)) {
     return undefined;
@@ -231,7 +230,7 @@ export function computeAriaDisabled(instance: TestInstance): boolean {
     return true;
   }
 
-  const props: HostProps = instance.props;
+  const props = getHostProps(instance);
 
   if (isHostText(instance)) {
     return (
@@ -248,13 +247,13 @@ export function computeAriaDisabled(instance: TestInstance): boolean {
 
 /** @see https://github.com/callstack/react-native-testing-library/wiki/Accessibility:-State#expanded-state */
 export function computeAriaExpanded(instance: TestInstance): boolean | undefined {
-  const props: HostProps = instance.props;
+  const props = getHostProps(instance);
   return props['aria-expanded'] ?? props.accessibilityState?.expanded;
 }
 
 /** @see https://github.com/callstack/react-native-testing-library/wiki/Accessibility:-State#selected-state */
 export function computeAriaSelected(instance: TestInstance): boolean {
-  const props: HostProps = instance.props;
+  const props = getHostProps(instance);
   return props['aria-selected'] ?? props.accessibilityState?.selected ?? false;
 }
 
@@ -265,7 +264,7 @@ export function computeAriaValue(instance: TestInstance): AccessibilityValue {
     'aria-valuemin': ariaValueMin,
     'aria-valuenow': ariaValueNow,
     'aria-valuetext': ariaValueText,
-  }: HostProps = instance.props;
+  } = getHostProps(instance);
 
   return {
     max: ariaValueMax ?? accessibilityValue?.max,
@@ -293,7 +292,7 @@ export function computeAccessibleName(
     return label;
   }
 
-  const props: TextInputHostProps = instance.props;
+  const props = getTextInputHostProps(instance);
   if (isHostTextInput(instance) && props.placeholder && options?.root !== false) {
     return props.placeholder;
   }
