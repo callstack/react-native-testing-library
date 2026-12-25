@@ -88,9 +88,7 @@ function bindTimeFunctions(): BindTimeFunctions {
   };
 }
 
-const { clearTimeoutFn, setImmediateFn, setTimeoutFn } = runWithRealTimers(
-  bindTimeFunctions,
-) as BindTimeFunctions;
+const { clearTimeoutFn, setImmediateFn, setTimeoutFn } = runWithRealTimers(bindTimeFunctions);
 
 export {
   clearTimeoutFn as clearTimeout,

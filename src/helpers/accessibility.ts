@@ -147,7 +147,7 @@ export function normalizeRole(role: string): Role | AccessibilityRole {
     return 'img';
   }
 
-  return role as Role | AccessibilityRole;
+  return role;
 }
 
 export function computeAriaModal(instance: TestInstance): boolean | undefined {
