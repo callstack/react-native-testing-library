@@ -4,7 +4,6 @@ import { defineConfig } from 'oxlint';
 export default defineConfig({
   extends: [reactNative],
   env: reactNative.env,
-  options: { ...reactNative.options, reportUnusedDisableDirectives: 'off' },
   ignorePatterns: ['dist/', 'refs/', 'website/', 'examples/', 'codemods/'],
   jsPlugins: ['./scripts/oxlint-plugin-import.mjs'],
   rules: {
@@ -12,7 +11,6 @@ export default defineConfig({
       'error',
       { devDependencies: ['**/__tests__/**', '**/*.{spec,test}.{js,jsx,ts,tsx}'] },
     ],
-    'no-excuses/no-comments': 'off',
     'quality/no-unknown-returns': 'off',
     'quality/no-unsafe-dictionary-type': 'off',
     'typescript/no-redundant-type-constituents': 'off',
