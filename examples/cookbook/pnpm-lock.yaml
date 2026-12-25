@@ -242,6 +242,9 @@ importers:
       '@babel/core':
         specifier: ^7.29.21
         version: 7.29.21(supports-color@8.1.1)
+      '@babel/runtime':
+        specifier: ^7.29.7
+        version: 7.29.7
       '@expo/metro-runtime':
         specifier: ~58.0.19
         version: 58.0.19(expo@58.1.5)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)

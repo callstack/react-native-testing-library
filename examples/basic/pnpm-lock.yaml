@@ -215,6 +215,9 @@ importers:
       '@babel/core':
         specifier: ^7.29.21
         version: 7.29.21(supports-color@8.1.1)
+      '@babel/runtime':
+        specifier: ^7.29.7
+        version: 7.29.7
       '@react-native/jest-preset':
         specifier: 0.88.2
         version: 0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)
