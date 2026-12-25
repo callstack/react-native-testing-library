@@ -14,7 +14,7 @@ export function toHaveProp(
 
   const isExpectedValueDefined = expectedValue !== undefined;
   const hasProp = name in instance.props;
-  const receivedValue = instance.props[name];
+  const receivedValue: unknown = instance.props[name];
 
   const pass = isExpectedValueDefined
     ? hasProp && this.equals(expectedValue, receivedValue)

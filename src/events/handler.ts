@@ -11,23 +11,15 @@ export function getEventHandlerFromProps(
   options?: EventHandlerOptions,
 ): EventHandler | undefined {
   const handlerName = getEventHandlerName(eventType);
-  if (typeof props[handlerName] === 'function') {
-    return props[handlerName] as EventHandler;
-  }
+  const propNames = options?.loose
+    ? [handlerName, eventType, `testOnly_${handlerName}`, `testOnly_${eventType}`]
+    : [handlerName, `testOnly_${handlerName}`];
 
-  if (options?.loose && typeof props[eventType] === 'function') {
-    return props[eventType] as EventHandler;
-  }
+  return propNames.map((propName) => props[propName]).find(isEventHandler);
+}
 
-  if (typeof props[`testOnly_${handlerName}`] === 'function') {
-    return props[`testOnly_${handlerName}`] as EventHandler;
-  }
-
-  if (options?.loose && typeof props[`testOnly_${eventType}`] === 'function') {
-    return props[`testOnly_${eventType}`] as EventHandler;
-  }
-
-  return undefined;
+function isEventHandler(value: unknown): value is EventHandler {
+  return typeof value === 'function';
 }
 
 /**

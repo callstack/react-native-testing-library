@@ -2,6 +2,7 @@ import { StyleSheet } from 'react-native';
 import type { TestInstance } from 'test-renderer';
 
 import { isHostTextInput } from '../helpers/host-component-names';
+import type { HostProps } from '../helpers/host-props';
 import { isEditableTextInput } from '../helpers/text-input';
 
 /**
@@ -75,8 +76,9 @@ export function isEventEnabled(
     return true;
   }
 
-  const touchStart = nearestTouchResponder?.props.onStartShouldSetResponder?.();
-  const touchMove = nearestTouchResponder?.props.onMoveShouldSetResponder?.();
+  const responderProps: HostProps | undefined = nearestTouchResponder?.props;
+  const touchStart = responderProps?.onStartShouldSetResponder?.();
+  const touchMove = responderProps?.onMoveShouldSetResponder?.();
   if (touchStart || touchMove) {
     return true;
   }
@@ -86,8 +88,8 @@ export function isEventEnabled(
 
 function findPointerEventsBlocker(instance: TestInstance, isParent: boolean): TestInstance | null {
   // Check both props.pointerEvents and props.style.pointerEvents
-  const pointerEvents =
-    instance?.props.pointerEvents ?? StyleSheet.flatten(instance?.props.style)?.pointerEvents;
+  const props: HostProps | undefined = instance?.props;
+  const pointerEvents = props?.pointerEvents ?? StyleSheet.flatten(props?.style)?.pointerEvents;
 
   const parentCondition = isParent ? pointerEvents === 'box-only' : pointerEvents === 'box-none';
 

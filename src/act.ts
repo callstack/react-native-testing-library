@@ -38,17 +38,17 @@ function withGlobalActEnvironment(actImplementation: ReactAct) {
       if (callbackNeedsToBeAwaited) {
         const thenable = actResult;
         return {
-          then: (resolve: (value: never) => never, reject: (value: never) => never) => {
+          then: (resolve: (value: unknown) => void, reject: (error: unknown) => void) => {
             // oxlint-disable-next-line promise/catch-or-return, promise/prefer-await-to-then
             thenable.then(
               // oxlint-disable-next-line promise/always-return
               (returnValue) => {
                 setIsReactActEnvironment(previousActEnvironment);
-                resolve(returnValue as never);
+                resolve(returnValue);
               },
-              (error) => {
+              (error: unknown) => {
                 setIsReactActEnvironment(previousActEnvironment);
-                reject(error as never);
+                reject(error);
               },
             );
           },
@@ -66,6 +66,7 @@ function withGlobalActEnvironment(actImplementation: ReactAct) {
   };
 }
 
+// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the wrapper keeps the contract of `React.act`, but its overloads cannot be inferred
 const _act = withGlobalActEnvironment(reactAct) as ReactAct;
 
 export function act<T>(callback: () => T | Promise<T>): Promise<T> {

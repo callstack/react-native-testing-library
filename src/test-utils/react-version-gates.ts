@@ -1,6 +1,5 @@
 import React from 'react';
-// oxlint-disable-next-line typescript/no-require-imports
-const testRendererVersion = require('test-renderer/package.json').version;
+import { version as testRendererVersion } from 'test-renderer/package.json';
 
 function isVersionAtLeast(
   versionString: string,

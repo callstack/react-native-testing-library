@@ -2,7 +2,7 @@ import { ErrorWithStack } from './helpers/errors';
 import type { WaitForOptions } from './wait-for';
 import { waitFor } from './wait-for';
 
-function isRemoved<T>(result: T): boolean {
+function isRemoved(result: unknown): boolean {
   return !result || (Array.isArray(result) && !result.length);
 }
 

@@ -161,17 +161,15 @@ function waitForInternal<T>(
       try {
         const result = expectation();
 
-        // @ts-expect-error result can be a promise
-        if (typeof result?.then === 'function') {
-          const promiseResult: Promise<T> = result as unknown as Promise<T>;
+        if (isPromiseLike(result)) {
           promiseStatus = 'pending';
           // oxlint-disable-next-line promise/catch-or-return, promise/prefer-await-to-then
-          promiseResult.then(
+          result.then(
             (resolvedValue) => {
               promiseStatus = 'resolved';
               onDone({ type: 'result', result: resolvedValue });
             },
-            (error) => {
+            (error: unknown) => {
               promiseStatus = 'rejected';
               lastError = error;
             },
@@ -192,6 +190,7 @@ function waitForInternal<T>(
         if (lastError instanceof Error) {
           error = lastError;
         } else {
+          // oxlint-disable-next-line typescript/no-base-to-string -- an expectation can throw any value
           error = new Error(String(lastError));
         }
 
@@ -223,4 +222,9 @@ export function waitFor<T>(expectation: () => T, options?: WaitForOptions): Prom
   const optionsWithStackTrace = { stackTraceError, ...options };
 
   return wrapAsync(() => waitForInternal(expectation, optionsWithStackTrace));
+}
+
+function isPromiseLike<T>(value: T | PromiseLike<T>): value is PromiseLike<T> {
+  // @ts-expect-error: `value` can have any type
+  return typeof value?.then === 'function';
 }

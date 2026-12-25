@@ -1,6 +1,7 @@
 import type { TestInstance } from 'test-renderer';
 
 import { findAll } from '../helpers/find-all';
+import type { HostProps } from '../helpers/host-props';
 import type { TextMatch, TextMatchOptions } from '../matches';
 import { matches } from '../matches';
 import type {
@@ -18,7 +19,8 @@ type ByTestIdOptions = CommonQueryOptions & TextMatchOptions;
 
 const matchTestId = (instance: TestInstance, testId: TextMatch, options: TextMatchOptions = {}) => {
   const { exact, normalizer } = options;
-  return matches(testId, instance.props.testID, normalizer, exact);
+  const { testID }: HostProps = instance.props;
+  return matches(testId, testID, normalizer, exact);
 };
 
 const queryAllByTestId = (instance: TestInstance): QueryAllByQuery<TextMatch, ByTestIdOptions> =>

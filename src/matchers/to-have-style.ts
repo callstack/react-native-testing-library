@@ -3,6 +3,7 @@ import type { ImageStyle, StyleProp, TextStyle, ViewStyle } from 'react-native';
 import { StyleSheet } from 'react-native';
 import type { TestInstance } from 'test-renderer';
 
+import type { HostProps } from '../helpers/host-props';
 import type { MatcherContext } from './utils';
 import { checkHostElement, formatMessage } from './utils';
 
@@ -13,8 +14,9 @@ type StyleLike = Record<string, unknown>;
 export function toHaveStyle(this: MatcherContext, instance: TestInstance, style: StyleProp<Style>) {
   checkHostElement(instance, toHaveStyle, this);
 
-  const expected = (StyleSheet.flatten(style) as StyleLike) ?? {};
-  const received = (StyleSheet.flatten(instance.props.style) as StyleLike) ?? {};
+  const props: HostProps = instance.props;
+  const expected: StyleLike = { ...StyleSheet.flatten(style) };
+  const received: StyleLike = { ...StyleSheet.flatten(props.style) };
 
   const pass = Object.keys(expected).every((key) => this.equals(expected[key], received[key]));
 

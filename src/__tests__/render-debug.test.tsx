@@ -39,7 +39,12 @@ function MyButton(props: MyButtonProps) {
   );
 }
 
-class Banana extends React.Component<any, { fresh: boolean }> {
+type BananaProps = {
+  onUpdate?: () => void;
+  onUnmount?: () => void;
+};
+
+class Banana extends React.Component<BananaProps, { fresh: boolean }> {
   state = {
     fresh: false,
   };

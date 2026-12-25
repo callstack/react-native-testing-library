@@ -1,4 +1,4 @@
-import type { ViewStyle } from 'react-native';
+import type { StyleProp, ViewStyle } from 'react-native';
 import { StyleSheet } from 'react-native';
 
 import { removeUndefinedKeys } from './object';
@@ -45,7 +45,8 @@ const propsToDisplay = [
 export function defaultMapProps(props: Record<string, unknown>): Record<string, unknown> {
   const result: Record<string, unknown> = {};
 
-  const styles = StyleSheet.flatten(props.style as ViewStyle);
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- React Native accepts only styles in `style`
+  const styles = StyleSheet.flatten(props.style as StyleProp<ViewStyle>);
   const styleToDisplay = extractStyle(styles);
   if (styleToDisplay !== undefined) {
     result.style = styleToDisplay;

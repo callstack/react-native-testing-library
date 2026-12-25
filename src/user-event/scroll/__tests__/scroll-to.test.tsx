@@ -4,15 +4,17 @@ import { ScrollView, View } from 'react-native';
 
 import { userEvent } from '../..';
 import { fireEvent, render, screen } from '../../..';
+import type { buildScrollEvent } from '../../../events';
 import type { EventEntry } from '../../../test-utils/events';
 import { createEventLogger } from '../../../test-utils/events';
 
+type ScrollPayload = ReturnType<typeof buildScrollEvent>;
+
 function mapEventsToShortForm(events: EventEntry[]) {
-  return events.map((e) => [
-    e.name,
-    e.payload.nativeEvent.contentOffset.y,
-    e.payload.nativeEvent.contentOffset.x,
-  ]);
+  return events.map(({ name, payload }) => {
+    const { contentOffset } = (payload as ScrollPayload).nativeEvent;
+    return [name, contentOffset.y, contentOffset.x];
+  });
 }
 
 async function renderScrollViewWithToolkit(props: ScrollViewProps = {}) {
@@ -234,7 +236,10 @@ describe('scrollTo()', () => {
 
     expect(events.length).toBeGreaterThan(0);
     for (const event of events) {
-      expect(event.payload.nativeEvent.layoutMeasurement).toEqual({ width: 390, height: 750 });
+      expect(event.payload).toHaveProperty('nativeEvent.layoutMeasurement', {
+        width: 390,
+        height: 750,
+      });
     }
   });
 
@@ -248,7 +253,10 @@ describe('scrollTo()', () => {
 
     expect(events.length).toBeGreaterThan(0);
     for (const event of events) {
-      expect(event.payload.nativeEvent.layoutMeasurement).toEqual({ width: 100, height: 200 });
+      expect(event.payload).toHaveProperty('nativeEvent.layoutMeasurement', {
+        width: 100,
+        height: 200,
+      });
     }
   });
 

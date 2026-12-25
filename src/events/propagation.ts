@@ -8,6 +8,7 @@ import {
   isHostText,
   isHostTextInput,
 } from '../helpers/host-component-names';
+import { isObject } from '../helpers/object';
 import { getEventHandlerFromProps, normalizeEventType } from './handler';
 import { isEventEnabled, isTouchResponder } from './is-enabled';
 import type { EventHandler } from './types';
@@ -163,13 +164,12 @@ function findEventHandlerFromFiber(fiber: Fiber | null, eventType: string): Even
   const currentFiber = getCurrentFiber(fiber);
 
   // Container fibers have memoizedProps set to null
-  if (!currentFiber.memoizedProps) {
+  const props: unknown = currentFiber.memoizedProps;
+  if (!props) {
     return null;
   }
 
-  const handler = getEventHandlerFromProps(currentFiber.memoizedProps, eventType, {
-    loose: true,
-  });
+  const handler = isObject(props) && getEventHandlerFromProps(props, eventType, { loose: true });
   if (handler) {
     return handler;
   }

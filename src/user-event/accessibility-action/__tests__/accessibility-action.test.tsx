@@ -32,7 +32,7 @@ describe('userEvent.accessibilityAction', () => {
 
     expect(events).toHaveLength(1);
     expect(events[0].name).toBe('accessibilityAction');
-    expect(lastEventPayload(events, 'accessibilityAction').nativeEvent).toEqual({
+    expect(lastEventPayload(events, 'accessibilityAction')).toHaveProperty('nativeEvent', {
       actionName: 'increment',
     });
   });
@@ -43,7 +43,10 @@ describe('userEvent.accessibilityAction', () => {
     await userEvent.accessibilityAction(screen.getByTestId('view'), 'activate');
 
     expect(events).toHaveLength(1);
-    expect(lastEventPayload(events, 'accessibilityAction').nativeEvent.actionName).toBe('activate');
+    expect(lastEventPayload(events, 'accessibilityAction')).toHaveProperty(
+      'nativeEvent.actionName',
+      'activate',
+    );
   });
 
   test('throws when passed a non-host instance', async () => {

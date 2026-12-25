@@ -30,8 +30,8 @@ export function getInstanceSiblings(instance: TestInstance): TestInstance[] {
   }
 
   return parent.children.filter(
-    (sibling) => typeof sibling !== 'string' && sibling !== instance,
-  ) as TestInstance[];
+    (sibling): sibling is TestInstance => typeof sibling !== 'string' && sibling !== instance,
+  );
 }
 
 /**

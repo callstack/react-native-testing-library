@@ -64,7 +64,8 @@ describe('copyStackTraceIfNeeded', () => {
     copyStackTraceIfNeeded(target, undefined);
     expect(target.stack).toBe(originalStack);
 
-    copyStackTraceIfNeeded(target, null as unknown as Error);
+    // @ts-expect-error: checks a value that the types do not permit
+    copyStackTraceIfNeeded(target, null);
     expect(target.stack).toBe(originalStack);
 
     const sourceNotError = { message: 'Not an error' };

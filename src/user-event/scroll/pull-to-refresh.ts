@@ -3,6 +3,7 @@ import type { TestInstance } from 'test-renderer';
 import { act } from '../../act';
 import { ErrorWithStack } from '../../helpers/errors';
 import { isHostScrollView } from '../../helpers/host-component-names';
+import type { ScrollViewHostProps } from '../../helpers/host-props';
 import type { UserEventInstance } from '../setup';
 import { Interaction, warnAboutUnhandledInteraction } from '../utils';
 
@@ -21,11 +22,12 @@ export async function pullToRefresh(
 
   // `refreshControl` is an element prop, not a rendered host instance, so `dispatchEvent`
   // can't reach its `onRefresh` handler.
-  const refreshControl = instance.props.refreshControl;
-  const hasHandler = typeof refreshControl?.props?.onRefresh === 'function';
+  const { refreshControl }: ScrollViewHostProps = instance.props;
+  const refreshControlProps = refreshControl?.props;
+  const hasHandler = typeof refreshControlProps?.onRefresh === 'function';
   if (hasHandler) {
     await act(() => {
-      refreshControl.props.onRefresh();
+      refreshControlProps?.onRefresh?.();
     });
   }
 

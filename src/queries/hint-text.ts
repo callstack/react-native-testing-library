@@ -1,6 +1,7 @@
 import type { TestInstance } from 'test-renderer';
 
 import { findAll } from '../helpers/find-all';
+import type { HostProps } from '../helpers/host-props';
 import type { TextMatch, TextMatchOptions } from '../matches';
 import { matches } from '../matches';
 import type {
@@ -22,7 +23,8 @@ const getInstanceByHintText = (
   options: TextMatchOptions = {},
 ) => {
   const { exact, normalizer } = options;
-  return matches(text, instance.props.accessibilityHint, normalizer, exact);
+  const { accessibilityHint }: HostProps = instance.props;
+  return matches(text, accessibilityHint, normalizer, exact);
 };
 
 const queryAllByHintText = (

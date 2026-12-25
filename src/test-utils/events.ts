@@ -1,6 +1,6 @@
 export interface EventEntry {
   name: string;
-  payload: any;
+  payload: unknown;
 }
 
 export function createEventLogger() {

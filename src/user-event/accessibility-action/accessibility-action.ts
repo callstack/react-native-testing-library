@@ -1,10 +1,10 @@
-import type { AccessibilityActionInfo } from 'react-native';
 import type { TestInstance } from 'test-renderer';
 
 import { buildAccessibilityActionEvent } from '../../events';
 import { computeAriaDisabled } from '../../helpers/accessibility';
 import { isTestInstance } from '../../helpers/component-tree';
 import { ErrorWithStack } from '../../helpers/errors';
+import type { HostProps } from '../../helpers/host-props';
 import type { StringWithAutocomplete } from '../../types';
 import type { UserEventInstance } from '../setup';
 import { Interaction, warnAboutUnhandledInteraction } from '../utils';
@@ -54,9 +54,7 @@ export async function accessibilityAction(
     );
   }
 
-  const actions = instance.props.accessibilityActions as
-    | ReadonlyArray<AccessibilityActionInfo>
-    | undefined;
+  const { accessibilityActions: actions }: HostProps = instance.props;
 
   if (!actions?.length) {
     throw new ErrorWithStack(

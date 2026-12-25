@@ -78,7 +78,7 @@ describe('type()', () => {
 
     // React Native (>=0.85) reports the caret position via `onChange`'s
     // `nativeEvent.selection` on all platforms.
-    expect(lastChangeEvent.payload.nativeEvent.selection).toEqual({
+    expect(lastChangeEvent.payload).toHaveProperty('nativeEvent.selection', {
       start: 'Hello'.length,
       end: 'Hello'.length,
     });

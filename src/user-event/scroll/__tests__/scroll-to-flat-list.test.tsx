@@ -4,17 +4,19 @@ import { FlatList, Text, View } from 'react-native';
 
 import { userEvent } from '../..';
 import { render, screen } from '../../..';
+import type { buildScrollEvent } from '../../../events';
 import type { EventEntry } from '../../../test-utils/events';
 import { createEventLogger } from '../../../test-utils/events';
 
 const data = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
 
+type ScrollPayload = ReturnType<typeof buildScrollEvent>;
+
 function mapEventsToShortForm(events: EventEntry[]) {
-  return events.map((e) => [
-    e.name,
-    e.payload.nativeEvent.contentOffset.y,
-    e.payload.nativeEvent.contentOffset.x,
-  ]);
+  return events.map(({ name, payload }) => {
+    const { contentOffset } = (payload as ScrollPayload).nativeEvent;
+    return [name, contentOffset.y, contentOffset.x];
+  });
 }
 
 async function renderFlatListWithToolkit(props: ScrollViewProps = {}) {

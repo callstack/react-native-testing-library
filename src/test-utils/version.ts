@@ -1,3 +1,5 @@
+import { version } from 'react-native/package.json';
+
 export interface Version {
   version: string;
   major: number;
@@ -6,8 +8,6 @@ export interface Version {
 }
 
 export function getReactNativeVersion(): Version {
-  // oxlint-disable-next-line typescript/no-require-imports
-  const version = require('react-native/package.json').version;
   const [major, minor, patch] = version.split('.');
   return {
     version,

@@ -185,9 +185,8 @@ export interface UserEventInstance {
 }
 
 function createInstance(config: UserEventConfig): UserEventInstance {
-  const instance = {
-    config,
-  } as UserEventInstance;
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the methods need `instance` as `this`, so they are assigned below
+  const instance = { config } as UserEventInstance;
 
   // Bind interactions to given User Event instance.
   const api = {
@@ -212,10 +211,10 @@ function createInstance(config: UserEventConfig): UserEventInstance {
  * This implementation is sourced from `testing-library/user-event`
  * @see https://github.com/testing-library/user-event/blob/7a305dee9ab833d6f338d567fc2e862b4838b76a/src/setup/setup.ts#L121
  */
-function wrapAndBindImpl<
-  Args extends never[],
-  Impl extends (this: UserEventInstance, ...args: Args) => Promise<unknown>,
->(instance: UserEventInstance, impl: Impl) {
+function wrapAndBindImpl<Args extends unknown[], Result>(
+  instance: UserEventInstance,
+  impl: (this: UserEventInstance, ...args: Args) => Promise<Result>,
+) {
   function method(...args: Args) {
     return wrapAsync(() =>
       // oxlint-disable-next-line promise/prefer-await-to-then
@@ -229,5 +228,5 @@ function wrapAndBindImpl<
   // Copy implementation name to the returned function
   Object.defineProperty(method, 'name', { get: () => impl.name });
 
-  return method as Impl;
+  return method;
 }

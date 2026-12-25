@@ -28,6 +28,7 @@ export async function renderHook<Result, Props>(
   hookToRender: (props: Props) => Result,
   options?: RenderHookOptions<NoInfer<Props>>,
 ): Promise<RenderHookResult<Result, Props>> {
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the effect in `HookContainer` sets `current` before `renderHook` returns
   const result = React.createRef<Result>() as RefObject<Result>;
 
   function HookContainer({ hookProps }: { hookProps: Props }) {
