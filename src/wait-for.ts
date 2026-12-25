@@ -134,6 +134,7 @@ function waitForInternal<T>(
       finalizeWaitFor();
 
       if (done.type === 'error') {
+        // oxlint-disable-next-line typescript/prefer-promise-reject-errors -- `waitFor` rejects with the value that the expectation threw
         reject(done.error);
       } else {
         resolve(done.result);

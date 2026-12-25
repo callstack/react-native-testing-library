@@ -47,6 +47,7 @@ test('should be able to await act', async () => {
 });
 
 test('should be able to await act when promise rejects', async () => {
+  // oxlint-disable-next-line typescript/prefer-promise-reject-errors -- `act` must also pass on values that are not errors
   await expect(act(() => Promise.reject('error'))).rejects.toBe('error');
 });
 

@@ -148,6 +148,7 @@ describe('timeout errors', () => {
 
   test('throws generic timeout error when promise rejects with falsy value until timeout', async () => {
     await expect(
+      // oxlint-disable-next-line typescript/prefer-promise-reject-errors -- the test needs a falsy rejection value
       waitFor(() => Promise.reject(null), {
         timeout: 100,
       }),

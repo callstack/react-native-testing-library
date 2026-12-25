@@ -19,6 +19,5 @@ export default defineConfig({
     'typescript/no-deprecated': 'off',
     'typescript/no-explicit-any': 'off',
     'typescript/no-redundant-type-constituents': 'off',
-    'typescript/prefer-promise-reject-errors': 'off',
   },
 });
