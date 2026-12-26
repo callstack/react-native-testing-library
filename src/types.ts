@@ -21,6 +21,6 @@ export interface TextRange {
   end: number;
 }
 
-// TS autocomplete trick
 // Ref: https://github.com/microsoft/TypeScript/issues/29729#issuecomment-567871939
+// Keeps the autocomplete for `T`, but accepts any string.
 export type StringWithAutocomplete<T> = T | (string & {});

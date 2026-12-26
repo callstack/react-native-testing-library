@@ -7,13 +7,16 @@ Tooling enforces the style. Run `pnpm lint` and `pnpm format:fix` before you pus
 
 ## Comments
 
-Do not write comments in `src/`, tests included. Make the code explain itself with names, small functions, and constants. If the reason is a behavior, add a test that fails without it. Use the guides in this folder only for facts that neither code nor a test can show. Do not use a comment or a guide to excuse a workaround: fix the cause, or tell the reviewer.
-
-The `no-excuses/no-comments` rule of the Oxlint preset allows only:
+Make the code explain itself with names, small functions, types and tests. The `no-excuses/no-comments` rule of the Oxlint preset reports comments in `src/`, tests included. It permits only:
 
 - **JSDoc on the public API:** the exports of `src/index.ts` and `src/pure.ts`, their members, and the types that they use. Describe what the user gets, not how the code works. Other exports are internal, so JSDoc on them is reported.
+- **`// External fact: <text>`:** a fact from outside our code that a test cannot show, for example how a device, React Native or Jest behaves. Add a link to the source if there is one.
+- **`// Ref: <ref>`:** an issue, a decision, documentation, or the source of copied code or a value. Put the link first, then an optional explanation. For a link to code, use a link to a commit.
 - **Tool directives with a reason:** `// oxlint-disable-next-line <rule> -- <reason>`, `// @ts-expect-error: <reason>`, `/* istanbul ignore next -- <reason> */`.
-- **Technical explanations with a link** to an issue, a pull request or an RFC. Use them for constraints that code cannot show, for example from React Native, React, or Jest. Write a short explanation next to the code, and add the link. See `bindTimeFunctions()` in `src/helpers/timers.ts` for an example.
+
+`External fact:` and `Ref:` comments have a maximum of 4 lines. Put them next to the code that depends on them, not in a guide. Do not use them to excuse a workaround: fix the cause, or tell the reviewer. Lint checks only the form, so check in the review that each fact is true, comes from outside our code, and is still necessary.
+
+To change or remove a comment, follow the steps in [AGENTS.md](../AGENTS.md#comments).
 
 ## File Layout
 

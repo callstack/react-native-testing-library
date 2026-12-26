@@ -15,8 +15,8 @@ import { getHostProps } from '../../helpers/host-props';
 import type { UserEventConfig, UserEventInstance } from '../setup';
 import { Interaction, wait, warnAboutUnhandledInteraction } from '../utils';
 
+// Ref: https://github.com/facebook/react-native/blob/50e38cc9f1e6713228a91ad50f426c4f65e65e1a/packages/react-native/Libraries/Pressability/Pressability.js#L264
 export const DEFAULT_MIN_PRESS_DURATION = 130;
-
 export const DEFAULT_LONG_PRESS_DELAY_MS = 500;
 
 export interface PressOptions {
@@ -128,6 +128,9 @@ async function emitDirectPressEvents(
 
   await wait(config, options.duration);
 
+  // External fact: React Native emits `longPress` before `pressOut`, and `press` after it.
+  // On a device, a very short press (< 130 ms) can emit `press` before `pressOut`, but most real
+  // presses are longer. https://reactnative.dev/docs/pressable#onpress
   if (options.type === 'longPress') {
     await interaction.dispatchEvent('longPress', buildTouchEvent());
   }
@@ -155,6 +158,9 @@ async function emitPressabilityPressEvents(
   const measuredDuration = Date.now() - pressInTime;
   await interaction.dispatchEvent('responderRelease', buildResponderReleaseEvent());
 
+  // External fact: React Native delays `pressOut` until `DEFAULT_MIN_PRESS_DURATION` after press in,
+  // measured with `Date.now()`. Real timers can fire slightly early relative to `Date.now()`, so the
+  // requested duration is not sufficient here.
   const timeUntilPressOut = DEFAULT_MIN_PRESS_DURATION - measuredDuration;
   if (timeUntilPressOut > 0) {
     await act(() => wait(config, timeUntilPressOut));

@@ -36,6 +36,7 @@ fireEvent.layout = async (instance: TestInstance, layout?: Partial<LayoutRectang
   await fireEventInternal(instance, {
     type: 'layout',
     data: [buildLayoutEvent(layout)],
+    // External fact: React Native sends layout events only to the measured element.
     bubbles: false,
   });
 };

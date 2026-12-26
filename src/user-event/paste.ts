@@ -50,6 +50,8 @@ export async function paste(
   await interaction.dispatchEvent('selectionChange', buildTextSelectionChangeEvent(rangeAfter));
 
   const isMultiline = instance.props.multiline === true;
+  // External fact: only a multiline `TextInput` emits `contentSizeChange`.
+  // https://reactnative.dev/docs/textinput#oncontentsizechange
   if (isMultiline) {
     const contentSize = estimateTextContentSize(text);
     await interaction.dispatchEvent('contentSizeChange', buildContentSizeChangeEvent(contentSize));

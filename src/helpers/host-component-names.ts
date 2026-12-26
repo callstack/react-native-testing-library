@@ -1,5 +1,7 @@
 import type { TestInstance } from 'test-renderer';
 
+// External fact: some apps use `RCTText` directly for performance.
+// https://blog.theodo.com/2023/10/native-views-rn-performance/
 export const HOST_TEXT_NAMES = ['Text', 'RCTText'];
 const HOST_TEXT_INPUT_NAMES = ['TextInput'];
 const HOST_IMAGE_NAMES = ['Image'];

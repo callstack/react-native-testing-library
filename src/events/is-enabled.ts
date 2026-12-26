@@ -25,6 +25,8 @@ export function isEventBlockableByPointerEvents(unprefixedEventType: string): bo
 
 const TEXT_INPUT_EVENTS_IGNORING_EDITABLE = ['contentSizeChange', 'layout', 'scroll'];
 
+// External fact: a device sends raw touch events to every ancestor of the touched view, whether or not
+// a touch responder accepts the touch.
 const TOUCH_EVENTS_IGNORING_RESPONDER = ['touchStart', 'touchMove', 'touchEnd', 'touchCancel'];
 
 export function isEventEnabled(
@@ -57,6 +59,7 @@ export function isEventEnabled(
   return touchStart === undefined && touchMove === undefined;
 }
 
+// Ref: https://reactnative.dev/docs/view#pointerevents
 function findPointerEventsBlocker(instance: TestInstance, isParent: boolean): TestInstance | null {
   const props = instance && getHostProps(instance);
   const pointerEvents = props?.pointerEvents ?? StyleSheet.flatten(props?.style)?.pointerEvents;

@@ -5,6 +5,7 @@ import type { JsonElement, JsonNode, TestInstance } from 'test-renderer';
 import type { MapPropsFunction } from './map-props';
 import { defaultMapProps } from './map-props';
 
+// External fact: `pretty-format` prints an object as JSX only if it has this `$$typeof`.
 const JSX_FORMATTED_ELEMENT_TYPE = Symbol.for('react.test.json');
 
 export type FormatElementOptions = {

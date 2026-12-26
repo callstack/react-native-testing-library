@@ -3,7 +3,7 @@ import * as React from 'react';
 const reactAct = React.act;
 type ReactAct = typeof React.act;
 
-// See https://github.com/reactwg/react-18/discussions/102 for more context on global.IS_REACT_ACT_ENVIRONMENT
+// Ref: https://github.com/reactwg/react-18/discussions/102
 declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean | undefined;
 }
@@ -16,6 +16,7 @@ function getIsReactActEnvironment() {
   return globalThis.IS_REACT_ACT_ENVIRONMENT;
 }
 
+// Ref: https://github.com/testing-library/react-testing-library/blob/3dcd8a9649e25054c0e650d95fca2317b7008576/types/index.d.ts
 function withGlobalActEnvironment(actImplementation: ReactAct) {
   return (callback: Parameters<ReactAct>[0]) => {
     const previousActEnvironment = getIsReactActEnvironment();
@@ -25,7 +26,7 @@ function withGlobalActEnvironment(actImplementation: ReactAct) {
       let callbackNeedsToBeAwaited = false;
       const actResult = actImplementation(() => {
         const result = callback();
-        // @ts-expect-error TS is too strict here
+        // @ts-expect-error: the type of `callback` does not show that it can return a promise
         if (result !== null && typeof result === 'object' && typeof result.then === 'function') {
           callbackNeedsToBeAwaited = true;
         }
@@ -65,9 +66,6 @@ const _act = withGlobalActEnvironment(reactAct) as ReactAct;
 /**
  * Runs `callback` inside React's `act()` with the `act` environment enabled. Restores the previous
  * environment when the callback settles.
- *
- * Based on React Testing Library:
- * https://github.com/testing-library/react-testing-library/blob/3dcd8a9649e25054c0e650d95fca2317b7008576/types/index.d.ts
  */
 export function act<T>(callback: () => T | Promise<T>): Promise<T> {
   return _act(async () => await callback());

@@ -223,8 +223,8 @@ importers:
         specifier: ^7.29.7
         version: 7.29.7
       '@callstack/oxlint-preset':
-        specifier: ^0.1.0
-        version: 0.1.0(oxlint@1.99.0)(tsrs@7.1.0)
+        specifier: ^0.2.0
+        version: 0.2.0(oxlint@1.99.0)(tsrs@7.1.0)
       '@jest/globals':
         specifier: ^30.5.2
         version: 30.5.2(supports-color@8.1.1)
@@ -991,8 +991,8 @@ packages:
   '@bcoe/v8-coverage@0.2.3':
     resolution: {integrity: sha512-0hYQ8SB4Db5zvZB4axdMHGwEaQjkZzFjQiN9LVYvIFB2nSUHW9tYpxWriPrWDASIxiaXax83REcLxuSdnGPZtw==}
 
-  '@callstack/oxlint-preset@0.1.0':
-    resolution: {integrity: sha512-NaM4CZLrFK0LkLYyIemZVQobx1BwHlmJShrnlI98YxDXN5uQ0XjNXvbuSznRJVyeDXw4ckt0vmehemoCZqaxpQ==}
+  '@callstack/oxlint-preset@0.2.0':
+    resolution: {integrity: sha512-OnkIem6x8YvN9ppdCFX2LIsqPy/6/Ri1sHjlL92nNyzSobgZUB1TnPAZ7CbY+ZU76f1ULmi0X/0UgkQK8XkAYw==}
     engines: {node: '>=22.18'}
     peerDependencies:
       oxlint: ^1.99.0
@@ -4396,8 +4396,8 @@ packages:
       vite-plus:
         optional: true
 
-  oxlint-plugin-no-excuses@0.1.1:
-    resolution: {integrity: sha512-U7nd/aeGFX5Fb9SwkjFLkPx+IR1XYdFTVh2pixA8MxwWH82gOgDOQFQpka3YpB92c1c9kDbsdO0I5J8jrolcTw==}
+  oxlint-plugin-no-excuses@0.2.0:
+    resolution: {integrity: sha512-fugxDFjXVZ8CTw3fmkVpuJPLg1W09n4iVsPZeR0yIfwnFBFtWsCoqeAqeVyBMUcV9TW34Z2kd6QsdL+Jg7ZmVw==}
     engines: {node: '>=22.18'}
 
   oxlint-plugin-react-doctor@0.9.23:
@@ -6093,14 +6093,14 @@ snapshots:
 
   '@bcoe/v8-coverage@0.2.3': {}
 
-  '@callstack/oxlint-preset@0.1.0(oxlint@1.99.0)(tsrs@7.1.0)':
+  '@callstack/oxlint-preset@0.2.0(oxlint@1.99.0)(tsrs@7.1.0)':
     dependencies:
       '@nkzw/eslint-plugin': 3.0.0
       '@nkzw/oxlint-config': 4.2.1(oxlint@1.99.0)(tsrs@7.1.0)
       eslint-plugin-no-only-tests: 3.4.0
       eslint-plugin-react-native-a11y: 3.5.1
       oxlint: 1.99.0
-      oxlint-plugin-no-excuses: 0.1.1
+      oxlint-plugin-no-excuses: 0.2.0
       oxlint-plugin-react-doctor: 0.9.23
       oxlint-plugin-react-native: 0.2.49(oxlint@1.99.0)
       tsrs: 7.1.0
@@ -9682,7 +9682,7 @@ snapshots:
       '@oxfmt/binding-win32-ia32-msvc': 0.84.0
       '@oxfmt/binding-win32-x64-msvc': 0.84.0
 
-  oxlint-plugin-no-excuses@0.1.1:
+  oxlint-plugin-no-excuses@0.2.0:
     dependencies:
       '@oxlint/plugins': 1.99.0
       oxc-parser: 0.164.0

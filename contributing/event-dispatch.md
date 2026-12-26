@@ -12,7 +12,7 @@ Both are built on the shared event subsystem in `src/events/`, which also holds 
 | `is-enabled.ts`                             | Whether a device would deliver the event: `pointerEvents`, `editable`, touch responders |
 | `dispatch.ts`                               | `dispatchEvent()`: calls the target's own handler in `act()`, used by `userEvent`       |
 | `warnings.ts`                               | `eventDiagnostics` warnings for `fireEvent`, and helpers shared with `userEvent`        |
-| `builders/`                                 | [Event payloads](event-payloads.md), matching what React Native sends on a device       |
+| `builders/`                                 | Event payloads, matching what React Native sends on a device                            |
 | `native-state.ts`, `update-native-state.ts` | [Native state](native-state.md) and how `fireEvent` updates it                          |
 
 `src/user-event/` is a separate module on top of `src/events/` and imports it only through `src/events/index.ts`.
@@ -23,8 +23,7 @@ Both are built on the shared event subsystem in `src/events/`, which also holds 
 
 - It starts at the target and moves up the tree until it finds a handler. It also checks props of composite components, not only host elements.
 - Direct events (see [Native event propagation](native-events.md)) still bubble, with a warning when they reach an ancestor that emits them. `fireEvent.layout()` only checks the target.
-- It mimics cases where a device would not deliver the event, like [`pointerEvents`](https://reactnative.dev/docs/view#pointerevents), a non-editable `TextInput`, or a touch responder that declines.
-- Raw touch events, like `touchStart`, reach every ancestor of the touched view, whether or not a responder accepts the touch.
+- It mimics cases where a device would not deliver the event, like `pointerEvents`, a non-editable `TextInput`, or a touch responder that declines.
 - Event names can have the `on` prefix or not. Handlers are looked up by the name as passed. Event rules use the name without the prefix, from `normalizeEventType()`. A parameter named `unprefixedEventType` needs that form.
 - `skippedTargets` lists the elements that have a handler but cannot receive the event, nearest first. It separates "the handler is blocked" from "there is no handler".
 
@@ -47,21 +46,7 @@ For the `eventDiagnostics` warning, each action tracks itself with an `Interacti
 - To change which handler gets a single event, change `fireEvent`. To make an interaction more realistic, change the `userEvent` action.
 - Keep `dispatchEvent()` simple.
 - Put event rules that both need, like the `pointerEvents` and `editable` checks, in `src/events/`. They may build on general helpers from `src/helpers/` (for example `isEditableTextInput`). Code used only by `userEvent`, like delays and scroll steps, stays in `src/user-event/`.
-- Event sequences should match a real device. Check on a device before changing one, and update [Observed device behavior](#observed-device-behavior).
-
-## Sources
-
-`setup()` in `src/user-event/setup/setup.ts` is based on [`testing-library/user-event`](https://github.com/testing-library/user-event/blob/7a305dee9ab833d6f338d567fc2e862b4838b76a/src/setup/setup.ts#L121).
-
-## Observed device behavior
-
-- **Press:** `longPress` comes before `pressOut`. `press` comes after `pressOut`, as [the React Native docs](https://reactnative.dev/docs/pressable#onpress) say. On a device, a very short press (less than 130 ms) can emit `press` before `pressOut`. `userEvent` ignores this, because most real presses are longer.
-- **Press duration:** React Native [delays `pressOut`](https://github.com/facebook/react-native/blob/50e38cc9f1e6713228a91ad50f426c4f65e65e1a/packages/react-native/Libraries/Pressability/Pressability.js#L264) until 130 ms have passed since press in, measured with `Date.now()`. The default delay of a long press (500 ms) comes from the same file. `press()` waits for the rest of that time, so that it does not return before `pressOut`. It uses the measured time and not the requested duration, because real timers can fire slightly early relative to `Date.now()`.
-- **Maximum text length:** when a `TextInput` has reached `maxLength`, iOS and React Native Web emit only `keyPress`. Android emits no events.
-- **Content size:** only a multiline `TextInput` emits [`contentSizeChange`](https://reactnative.dev/docs/textinput#oncontentsizechange). `estimateTextContentSize()` uses the number of lines and the longest line. It ignores the font and the letter widths.
-- **Caret position:** since React Native 0.85, `change` reports the caret in `nativeEvent.selection` on all platforms. Older React Native types do not declare it.
-- **Scroll:** `scroll` is emitted for every drag and momentum step, including the last. `scrollEndDrag` and `momentumScrollEnd` repeat the last offset. A vertical scroll has no horizontal part, and the other way around.
-- **Pull to refresh:** `refreshControl` is an element in a prop, not a rendered host instance. `dispatchEvent()` cannot reach its `onRefresh` handler, so `pullToRefresh()` calls it.
+- Event sequences should match a real device. Check on a device before changing one, and keep the code comments explaining the observed behavior.
 
 ## Warnings
 

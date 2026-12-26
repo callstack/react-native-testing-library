@@ -82,7 +82,9 @@ describe('type()', () => {
     });
   });
 
-  type SelectionMissingInOlderReactNativeTypes = {
+  // External fact: React Native reports the caret in `nativeEvent.selection` on all platforms since
+  // 0.85. Older React Native types do not declare it.
+  type EventWithSelection = {
     selection: { start: number; end: number };
   };
 
@@ -97,7 +99,7 @@ describe('type()', () => {
           value={value}
           onChange={(event) => {
             const { selection, text } = event.nativeEvent as typeof event.nativeEvent &
-              SelectionMissingInOlderReactNativeTypes;
+              EventWithSelection;
             onChange(selection);
             setValue(text.slice(0, selection.end));
           }}
@@ -384,7 +386,7 @@ describe('type()', () => {
     ]);
   });
 
-  // See: https://github.com/callstack/react-native-testing-library/issues/1588
+  // Ref: https://github.com/callstack/react-native-testing-library/issues/1588
   it('can call "persist()" on "onKeyPress" event handler', async () => {
     const handleKeyPress = jest.fn();
     await render(

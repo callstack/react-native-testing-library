@@ -89,6 +89,8 @@ function addIfMissing<T>(items: T[], item: T) {
   }
 }
 
+// External fact: React Native sends direct events only to the host element that emits them. The type of
+// the host element controls which events are direct.
 const COMMON_DIRECT_EVENTS = [
   'layout',
   'accessibilityAction',

@@ -194,6 +194,7 @@ function createInstance(config: UserEventConfig): UserEventInstance {
   return instance;
 }
 
+// Ref: https://github.com/testing-library/user-event/blob/7a305dee9ab833d6f338d567fc2e862b4838b76a/src/setup/setup.ts#L121
 function wrapAndBindImpl<Args extends unknown[], Result>(
   instance: UserEventInstance,
   impl: (this: UserEventInstance, ...args: Args) => Promise<Result>,

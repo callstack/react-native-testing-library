@@ -42,8 +42,8 @@ function isElementVisible(
     return false;
   }
 
-  // Note: this seems to be a bug in React Native.
-  // PR with fix: https://github.com/facebook/react-native/pull/39157
+  // Ref: https://github.com/facebook/react-native/pull/39157
+  // This check is necessary because of a bug in React Native.
   if (isHostModal(instance) && instance.props.visible === false) {
     return false;
   }

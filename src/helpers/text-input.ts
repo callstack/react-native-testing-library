@@ -9,6 +9,8 @@ export function isEditableTextInput(instance: TestInstance) {
     return false;
   }
 
+  // External fact: React Native's `TextInput` prefers `readOnly` over `editable`. The Jest preset mocks
+  // `TextInput`, so its host element gets both props unchanged.
   const props = getTextInputHostProps(instance);
   return props.readOnly !== undefined ? !props.readOnly : props.editable !== false;
 }

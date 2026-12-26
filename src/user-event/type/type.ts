@@ -112,6 +112,7 @@ export async function emitTypingEvents(
   await wait(config);
   await interaction.dispatchEvent('keyPress', buildKeyPressEvent(key));
 
+  // External fact: at `maxLength`, iOS and React Native Web emit only `keyPress`. Android emits no events.
   const hasReachedMaxLength = isAccepted === false;
   if (hasReachedMaxLength) {
     return;
@@ -129,6 +130,8 @@ export async function emitTypingEvents(
   await interaction.dispatchEvent('changeText', text);
   await interaction.dispatchEvent('selectionChange', buildTextSelectionChangeEvent(selectionRange));
 
+  // External fact: only a multiline `TextInput` emits `contentSizeChange`.
+  // https://reactnative.dev/docs/textinput#oncontentsizechange
   if (isMultiline) {
     const contentSize = estimateTextContentSize(text);
     await interaction.dispatchEvent('contentSizeChange', buildContentSizeChangeEvent(contentSize));

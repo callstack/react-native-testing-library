@@ -7,11 +7,7 @@ describe('timers', () => {
   });
 
   it('setImmediate polyfill keeps using real timers when fake timers are enabled', async () => {
-    // Regression test for https://github.com/callstack/react-native-testing-library/issues/1767.
-    // The module captures its timer functions once at import time. When the environment
-    // has no native `setImmediate` (e.g. jsdom/browser) it falls back to a polyfill built
-    // on `setTimeout`; that `setTimeout` must be the real one, so the polyfill keeps
-    // working after fake timers are re-applied (as happens during auto-cleanup).
+    // Ref: https://github.com/callstack/react-native-testing-library/issues/1767
     delete process.env.RNTL_SKIP_AUTO_DETECT_FAKE_TIMERS;
     jest.useRealTimers();
 

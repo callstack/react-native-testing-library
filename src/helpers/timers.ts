@@ -1,4 +1,6 @@
 /* globals jest */
+// Ref: https://github.com/testing-library/dom-testing-library/blob/6049cc0bc7cf2201625c476c95fa6299d0e2fa8b/src/helpers.js
+// Source of most of this file.
 const globalObj = typeof window === 'undefined' ? global : window;
 
 type FakeTimersTypes = 'modern' | 'legacy';
@@ -51,6 +53,7 @@ function getJestFakeTimersType(): FakeTimersTypes | null {
 }
 
 function areModernFakeTimersActive(): boolean {
+  // External fact: `jest.getRealSystemTime()` throws if modern fake timers are off.
   try {
     jest.getRealSystemTime();
     return true;
@@ -72,9 +75,10 @@ type BindTimeFunctions = {
 };
 
 function bindTimeFunctions(): BindTimeFunctions {
+  // Ref: https://github.com/callstack/react-native-testing-library/issues/1767
   // Capture the real `setTimeout` now. If the polyfill reads `globalObj.setTimeout` later, it gets the
   // fake one after fake timers are applied again. Node has `setImmediate`, but environments such as
-  // jsdom do not. See https://github.com/callstack/react-native-testing-library/issues/1767
+  // jsdom do not.
   const realSetTimeout = globalObj.setTimeout;
 
   function setImmediatePolyfillOnRealTimers(fn: () => void) {

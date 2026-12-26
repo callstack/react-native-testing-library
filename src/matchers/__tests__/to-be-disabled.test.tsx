@@ -152,7 +152,9 @@ test('toBeDisabled()/toBeEnabled() supports Pressable with "disabled" prop', asy
   `);
 });
 
-function HostForTouchablesWithoutOwnHost(props: React.ComponentProps<typeof View>) {
+// External fact: `TouchableWithoutFeedback` and `TouchableNativeFeedback` render their child as the host,
+// so the child must accept their props.
+function TouchableContent(props: React.ComponentProps<typeof View>) {
   return (
     <View {...props}>
       <Text>Button</Text>
@@ -173,7 +175,7 @@ test.each([
       // oxlint-disable-next-line typescript/ban-ts-comment -- the error occurs only with some React Native versions
       // @ts-ignore - JSX element type 'Component' does not have any construct or call signatures.
       <Component disabled testID="subject">
-        <HostForTouchablesWithoutOwnHost />
+        <TouchableContent />
       </Component>,
     );
 
