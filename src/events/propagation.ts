@@ -15,33 +15,23 @@ import type { EventHandler } from './types';
 import { warnAboutBubblingDirectEvent } from './warnings';
 
 export type FindEventHandlerOptions = {
-  /** When `false`, only checks the handler of the given element, e.g. for `fireEvent.layout`. */
   bubbles: boolean;
 };
 
 type FindEventHandlerResult = {
   handler: EventHandler | null;
-  /**
-   * Elements whose handler was found but rejected by `isEventEnabled`, nearest to the fired
-   * instance first. Lets callers tell "blocked handler" apart from "no handler at all".
-   */
   skippedTargets: TestInstance[];
 };
 
-/**
- * Finds the handler that should receive the event, as `fireEvent` does: events bubble up the
- * tree until an enabled handler is found, unless `bubbles` option is `false`.
- *
- * Note: handlers are looked up by the event type as passed, while event rules (direct events,
- * `isEventEnabled`) use the name without the `on*` prefix.
- */
 export function findEventHandler(
   instance: TestInstance,
   eventType: string,
   options: FindEventHandlerOptions,
 ): FindEventHandlerResult {
   if (!options.bubbles) {
-    const handler = getEventHandlerFromProps(instance.props, eventType, { loose: true });
+    const handler = getEventHandlerFromProps(instance.props, eventType, {
+      matchUnprefixedName: true,
+    });
     return { handler: handler ?? null, skippedTargets: [] };
   }
 
@@ -76,7 +66,7 @@ function findBubblingHandlerOwner(
   const touchResponder = isTouchResponder(instance) ? instance : nearestTouchResponder;
 
   const handler =
-    getEventHandlerFromProps(instance.props, eventType, { loose: true }) ??
+    getEventHandlerFromProps(instance.props, eventType, { matchUnprefixedName: true }) ??
     findEventHandlerFromFiber(instance.unstable_fiber, eventType);
   if (handler) {
     if (isEventEnabled(instance, normalizeEventType(eventType), touchResponder)) {
@@ -162,7 +152,8 @@ function findEventHandlerFromFiber(fiber: Fiber | null, eventType: string): Even
     return null;
   }
 
-  const handler = isObject(props) && getEventHandlerFromProps(props, eventType, { loose: true });
+  const handler =
+    isObject(props) && getEventHandlerFromProps(props, eventType, { matchUnprefixedName: true });
   if (handler) {
     return handler;
   }

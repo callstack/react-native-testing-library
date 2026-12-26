@@ -31,10 +31,6 @@ export interface HorizontalScrollToOptions extends CommonScrollToOptions {
 
 export type ScrollToOptions = VerticalScrollToOptions | HorizontalScrollToOptions;
 
-/**
- * Simulates a drag scroll and an optional momentum scroll. As on a device, `scroll` is emitted for
- * every step, including the last. `scrollEndDrag` and `momentumScrollEnd` repeat the last offset.
- */
 export async function scrollTo(
   this: UserEventInstance,
   instance: TestInstance,

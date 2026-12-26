@@ -39,7 +39,7 @@ test('getEventHandlerFromProps does not treat event names starting with "on" as 
   expect(getEventHandlerFromProps(screen.getByTestId('view').props, 'online')).toBe(onOnline);
 });
 
-test('getEventHandlerFromProps loose mode', async () => {
+test('getEventHandlerFromProps matchUnprefixedName option', async () => {
   const onPress = jest.fn();
   const testOnlyOnPress = jest.fn();
 
@@ -57,18 +57,28 @@ test('getEventHandlerFromProps loose mode', async () => {
   const testOnly = screen.getByTestId('testOnly');
   const both = screen.getByTestId('both');
 
-  expect(getEventHandlerFromProps(regular.props, 'press', { loose: true })).toBe(onPress);
-  expect(getEventHandlerFromProps(testOnly.props, 'press', { loose: true })).toBe(testOnlyOnPress);
-  expect(getEventHandlerFromProps(both.props, 'press', { loose: true })).toBe(onPress);
-
-  expect(getEventHandlerFromProps(regular.props, 'onPress', { loose: true })).toBe(onPress);
-  expect(getEventHandlerFromProps(testOnly.props, 'onPress', { loose: true })).toBe(
+  expect(getEventHandlerFromProps(regular.props, 'press', { matchUnprefixedName: true })).toBe(
+    onPress,
+  );
+  expect(getEventHandlerFromProps(testOnly.props, 'press', { matchUnprefixedName: true })).toBe(
     testOnlyOnPress,
   );
-  expect(getEventHandlerFromProps(both.props, 'onPress', { loose: true })).toBe(onPress);
+  expect(getEventHandlerFromProps(both.props, 'press', { matchUnprefixedName: true })).toBe(
+    onPress,
+  );
+
+  expect(getEventHandlerFromProps(regular.props, 'onPress', { matchUnprefixedName: true })).toBe(
+    onPress,
+  );
+  expect(getEventHandlerFromProps(testOnly.props, 'onPress', { matchUnprefixedName: true })).toBe(
+    testOnlyOnPress,
+  );
+  expect(getEventHandlerFromProps(both.props, 'onPress', { matchUnprefixedName: true })).toBe(
+    onPress,
+  );
 });
 
-test('getEventHandlerFromProps loose mode matches handlers named without the `on*` prefix', async () => {
+test('getEventHandlerFromProps matchUnprefixedName option matches handlers named without the `on*` prefix', async () => {
   const press = jest.fn();
   const testOnlyPress = jest.fn();
 
@@ -84,8 +94,12 @@ test('getEventHandlerFromProps loose mode matches handlers named without the `on
   const regular = screen.getByTestId('regular');
   const testOnly = screen.getByTestId('testOnly');
 
-  expect(getEventHandlerFromProps(regular.props, 'press', { loose: true })).toBe(press);
-  expect(getEventHandlerFromProps(testOnly.props, 'press', { loose: true })).toBe(testOnlyPress);
+  expect(getEventHandlerFromProps(regular.props, 'press', { matchUnprefixedName: true })).toBe(
+    press,
+  );
+  expect(getEventHandlerFromProps(testOnly.props, 'press', { matchUnprefixedName: true })).toBe(
+    testOnlyPress,
+  );
 
   expect(getEventHandlerFromProps(regular.props, 'press')).toBeUndefined();
   expect(getEventHandlerFromProps(testOnly.props, 'press')).toBeUndefined();
@@ -110,6 +124,6 @@ test('getEventHandlerFromProps does not read other props when it finds the "on*"
     },
   };
 
-  expect(getEventHandlerFromProps(props, 'key', { loose: true })).toBe(onKey);
+  expect(getEventHandlerFromProps(props, 'key', { matchUnprefixedName: true })).toBe(onKey);
   expect(readKey).not.toHaveBeenCalled();
 });

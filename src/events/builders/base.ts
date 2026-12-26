@@ -6,11 +6,6 @@ type NonStandardEventMethods = {
 
 type BaseEvent = Partial<BaseSyntheticEvent<object, unknown, unknown>> & NonStandardEventMethods;
 
-/**
- * Builds base synthetic event stub, with prop values as inspected in RN runtime.
- *
- * @see https://react.dev/reference/react-dom/components/common#react-event-object-methods
- */
 export function baseSyntheticEvent(): BaseEvent {
   return {
     currentTarget: {},

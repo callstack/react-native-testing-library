@@ -29,6 +29,7 @@ Detailed guides live in [`contributing/`](contributing/). They are written for b
 - [Native event propagation](contributing/native-events.md): which React Native events bubble and which are direct
 - [Native state](contributing/native-state.md): how RNTL simulates state that lives in native views, like `TextInput` text and scroll position
 - [Event dispatch](contributing/event-dispatch.md): how `fireEvent` and `userEvent` find handlers and which events they send
+- [Event payloads](contributing/event-payloads.md): rules and observed device values for the event builders
 - [Accessibility model](contributing/accessibility.md): hidden elements, roles, accessible names, and state used by queries and matchers
 - [Async, `act`, and timers](contributing/async-and-timers.md): `act` environment, fake timer detection, `waitFor`, `userEvent` delays, and cleanup
 - [Example app regeneration](contributing/example-apps.md): upgrading the Expo apps in `examples/`

@@ -28,20 +28,6 @@ export type AccessibilityActionName = StringWithAutocomplete<
   | 'collapse'
 >;
 
-/**
- * Simulate an assistive technology (e.g. screen reader) triggering an
- * accessibility action on a given element.
- *
- * This will call the `onAccessibilityAction` handler with an event carrying the
- * given `actionName`.
- *
- * Like a real assistive technology, the action must be declared in the element's
- * `accessibilityActions` prop, and the element must not be disabled. Otherwise an
- * error is thrown.
- *
- * @param instance element to trigger the action on
- * @param actionName name of the accessibility action to trigger
- */
 export async function accessibilityAction(
   this: UserEventInstance,
   instance: TestInstance,

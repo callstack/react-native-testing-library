@@ -2,16 +2,6 @@ import type { Fiber } from 'test-renderer';
 
 const REACT_HOST_ROOT_WORK_TAG = 3;
 
-/**
- * Returns the current (committed) copy of `fiber`.
- *
- * Port of React's `findCurrentFiberUsingSlowPath`:
- * https://github.com/facebook/react/blob/main/packages/react-reconciler/src/ReactFiberTreeReflection.js
- * No package exports the work tags, so they are copied from:
- * https://github.com/facebook/react/blob/main/packages/react-reconciler/src/ReactWorkTags.js
- *
- * Returns `fiber` where React would throw (e.g. unmounted fibers).
- */
 export function getCurrentFiber(fiber: Fiber): Fiber {
   const alternate = fiber.alternate;
   if (alternate === null) {
@@ -65,9 +55,6 @@ export function getCurrentFiber(fiber: Fiber): Fiber {
   return getRootCurrentFiber(a) === a ? fiber : alternate;
 }
 
-/**
- * Returns the committed `HostRoot` fiber of the tree that `hostRoot` belongs to.
- */
 export function getRootCurrentFiber(hostRoot: Fiber): Fiber {
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- React types `stateNode` as `any`, but it is a `FiberRoot` on a `HostRoot` fiber
   return (hostRoot.stateNode as { current: Fiber }).current;

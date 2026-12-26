@@ -1,11 +1,6 @@
 import { isObject } from '../../helpers/object';
 import type { EventProps } from '../types';
 
-/**
- * Deep merges custom props into a built event, so tests can override only the fields they need.
- * Nested objects are merged, other values (including arrays) are replaced. Mutates and returns
- * the passed event.
- */
 export function mergeEventProps<T extends EventProps>(event: T, eventProps?: EventProps): T {
   if (eventProps) {
     mergeInto(event, eventProps);

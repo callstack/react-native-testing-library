@@ -9,11 +9,6 @@ import {
 import { computeAriaDisabled } from '../../helpers/accessibility';
 import type { Interaction } from './interaction';
 
-/**
- * Warns when none of the events of a `userEvent` interaction called a handler or updated
- * native state. Events on an unmounted element have no effect, even if they updated its native
- * state.
- */
 export function warnAboutUnhandledInteraction(interaction: Interaction) {
   if (!getConfig().eventDiagnostics) {
     return;
@@ -23,7 +18,7 @@ export function warnAboutUnhandledInteraction(interaction: Interaction) {
     return;
   }
 
-  if (!interaction.isTargetMounted) {
+  if (!interaction.wasTargetMountedAtStart) {
     logEventWarning({
       message: `${interaction.name}() interaction did not call any event handlers. The element is unmounted. ${UNMOUNTED_ELEMENT_HINT}`,
       elements: [interaction.target],

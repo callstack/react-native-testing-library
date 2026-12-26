@@ -8,9 +8,6 @@ export type DebugOptions = {
   message?: string;
 } & FormatElementOptions;
 
-/**
- * Log pretty-printed deep test component instance
- */
 export function debug(
   node: JsonNode | JsonNode[],
   { message, ...formatOptions }: DebugOptions = {},

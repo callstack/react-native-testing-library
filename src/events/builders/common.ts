@@ -1,11 +1,6 @@
 import type { LayoutRectangle } from '../types';
 import { baseSyntheticEvent } from './base';
 
-/**
- * Experimental values:
- * - iOS: `{"changedTouches": [[Circular]], "identifier": 1, "locationX": 253, "locationY": 30.333328247070312, "pageX": 273, "pageY": 141.3333282470703, "target": 75, "timestamp": 875928682.0450834, "touches": [[Circular]]}`
- * - Android: `{"changedTouches": [[Circular]], "identifier": 0, "locationX": 160, "locationY": 40.3636360168457, "pageX": 180, "pageY": 140.36363220214844, "target": 53, "targetSurface": -1, "timestamp": 10290805, "touches": [[Circular]]}`
- */
 export function buildTouchEvent() {
   return {
     ...baseSyntheticEvent(),
@@ -40,11 +35,6 @@ export function buildResponderReleaseEvent() {
   };
 }
 
-/**
- * Experimental values:
- * - iOS: `{"eventCount": 0, "target": 75, "text": ""}`
- * - Android: `{"target": 53}`
- */
 export function buildFocusEvent() {
   return {
     ...baseSyntheticEvent(),
@@ -54,11 +44,6 @@ export function buildFocusEvent() {
   };
 }
 
-/**
- * Experimental values:
- * - iOS: `{"eventCount": 0, "target": 75, "text": ""}`
- * - Android: `{"target": 53}`
- */
 export function buildBlurEvent() {
   return {
     ...baseSyntheticEvent(),
@@ -68,13 +53,6 @@ export function buildBlurEvent() {
   };
 }
 
-/**
- * Builds an accessibility action event, as delivered to the `onAccessibilityAction`
- * handler when an assistive technology triggers an action.
- *
- * Experimental values:
- * - `{"actionName": "increment"}`
- */
 export function buildAccessibilityActionEvent(actionName: string) {
   return {
     ...baseSyntheticEvent(),
@@ -84,13 +62,6 @@ export function buildAccessibilityActionEvent(actionName: string) {
   };
 }
 
-/**
- * Builds a layout event, as delivered to the `onLayout` handler when an element's
- * size or position is measured by the layout engine.
- *
- * Missing and explicitly `undefined` `layout` values fall back to `0`, so only the
- * fields relevant to the test need to be provided.
- */
 export function buildLayoutEvent(layout?: Partial<LayoutRectangle>) {
   return {
     ...baseSyntheticEvent(),
