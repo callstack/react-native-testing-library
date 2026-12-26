@@ -18,13 +18,9 @@ type UnhandledEventInfo = {
 export type EventWarning = {
   message: string;
   elements: TestInstance[];
-  /** Elements whose `pointerEvents` blocked the event. */
   pointerEventsBlockers?: TestInstance[];
 };
 
-/**
- * Warns when no handler ran because the target is disabled or nothing handles the event.
- */
 export function warnAboutUnhandledEvent(
   instance: TestInstance,
   eventType: string,
@@ -40,9 +36,6 @@ export function warnAboutUnhandledEvent(
   }
 }
 
-/**
- * Warns when `fireEvent` skips an element that was unmounted after the test queried it.
- */
 export function warnAboutUnmountedElement(instance: TestInstance, eventType: string) {
   if (!getConfig().eventDiagnostics) {
     return;
@@ -56,10 +49,6 @@ export function warnAboutUnmountedElement(instance: TestInstance, eventType: str
 
 export const UNMOUNTED_ELEMENT_HINT = 'Query the element again after the update that removed it.';
 
-/**
- * Warns when `fireEvent` bubbles a direct event from the fired element up to `owner`. React Native
- * delivers direct events only to the emitting element, so the event should be fired on `owner`.
- */
 export function warnAboutBubblingDirectEvent(eventType: string, owner: TestInstance) {
   logger.warn(
     `fireEvent: "${eventType}" does not bubble in React Native. fireEvent will stop bubbling it in the next major version. ` +
@@ -83,12 +72,6 @@ export function logEventWarning({ message, elements, pointerEventsBlockers = [] 
   logger.warn([header, ...elementBlocks, ...blockerSection].join('\n\n'));
 }
 
-/**
- * Returns the targets that `pointerEvents` blocks along with their blockers, or `null` if it
- * blocks none of them.
- *
- * @param targets Skipped elements, nearest first.
- */
 export function getPointerEventsBlockedTargets(
   targets: TestInstance[],
 ): Pick<EventWarning, 'elements' | 'pointerEventsBlockers'> | null {
@@ -105,10 +88,6 @@ export function getPointerEventsBlockedTargets(
   return elements.length > 0 ? { elements, pointerEventsBlockers } : null;
 }
 
-/**
- * Describes the elements that `computeAriaDisabled` treats as disabled, e.g. "a disabled element".
- * Non-editable `TextInput`s are called non-editable, which is what users set (`editable={false}`).
- */
 export function formatDisabledTargets(targets: TestInstance[]): string {
   if (targets.every((target) => isHostTextInput(target) && !isEditableTextInput(target))) {
     return targets.length === 1 ? 'a non-editable TextInput' : 'non-editable TextInputs';

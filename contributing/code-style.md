@@ -11,7 +11,7 @@ Do not write comments in `src/`, tests included. Make the code explain itself wi
 
 The `no-excuses/no-comments` rule of the Oxlint preset allows only:
 
-- **JSDoc on exports.** Describe what the caller gets, not how the code works.
+- **JSDoc on the public API:** the exports of `src/index.ts` and `src/pure.ts`, their members, and the types that they use. Describe what the user gets, not how the code works. Other exports are internal, so JSDoc on them is reported.
 - **Tool directives with a reason:** `// oxlint-disable-next-line <rule> -- <reason>`, `// @ts-expect-error: <reason>`, `/* istanbul ignore next -- <reason> */`.
 - **Technical explanations with a link** to an issue, a pull request or an RFC. Use them for constraints that code cannot show, for example from React Native, React, or Jest. Write a short explanation next to the code, and add the link. See `bindTimeFunctions()` in `src/helpers/timers.ts` for an example.
 

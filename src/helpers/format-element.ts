@@ -18,11 +18,6 @@ export type FormatElementOptions = {
   mapProps?: MapPropsFunction | null;
 };
 
-/***
- * Format given instance as a pretty-printed string.
- *
- * @param instance Instance to format.
- */
 export function formatElement(
   instance: TestInstance | null,
   { compact, highlight = true, mapProps = defaultMapProps }: FormatElementOptions = {},

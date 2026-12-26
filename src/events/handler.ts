@@ -1,8 +1,7 @@
 import type { EventHandler } from './types';
 
 export type EventHandlerOptions = {
-  /** Include check for event handler named without adding `on*` prefix. */
-  loose?: boolean;
+  matchUnprefixedName?: boolean;
 };
 
 export function getEventHandlerFromProps(
@@ -11,7 +10,7 @@ export function getEventHandlerFromProps(
   options?: EventHandlerOptions,
 ): EventHandler | undefined {
   const handlerName = getEventHandlerName(eventType);
-  const propNames = options?.loose
+  const propNames = options?.matchUnprefixedName
     ? [handlerName, eventType, `testOnly_${handlerName}`, `testOnly_${eventType}`]
     : [handlerName, `testOnly_${handlerName}`];
 
@@ -29,11 +28,6 @@ function isEventHandler(value: unknown): value is EventHandler {
   return typeof value === 'function';
 }
 
-/**
- * Returns the event type without the `on*` prefix, e.g. `onLayout` -> `layout`.
- * Note: `fireEvent` accepts event types with and without the prefix, so use this
- * before comparing event types.
- */
 export function normalizeEventType(eventType: string) {
   if (hasOnPrefix(eventType)) {
     return eventType.charAt(2).toLowerCase() + eventType.slice(3);

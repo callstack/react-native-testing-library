@@ -35,9 +35,6 @@ function interpolate(end: number, start: number, interpolator: InterpolatorFn): 
   return interpolator(end, start, DEFAULT_STEPS_COUNT);
 }
 
-/**
- * Generate linear scroll values (with equal steps).
- */
 export function linearInterpolator(end: number, start: number, steps: number): number[] {
   const result = [];
   for (let i = 0; i < steps; i += 1) {
@@ -47,9 +44,6 @@ export function linearInterpolator(end: number, start: number, steps: number): n
   return result;
 }
 
-/**
- * Generate inertial scroll values (exponentially slowing down).
- */
 export function inertialInterpolator(end: number, start: number, steps: number): number[] {
   const result = [];
   let factor = 1;
@@ -62,13 +56,6 @@ export function inertialInterpolator(end: number, start: number, steps: number):
   return result;
 }
 
-/**
- * Linear interpolation function
- * @param v0 initial value (when t = 0)
- * @param v1 final value (when t = 1)
- * @param t interpolation factor form 0 to 1
- * @returns interpolated value between v0 and v1
- */
 export function lerp(v0: number, v1: number, t: number) {
   return v0 + t * (v1 - v0);
 }

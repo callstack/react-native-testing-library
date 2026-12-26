@@ -1,11 +1,6 @@
 import type { Size, TextRange } from '../../types';
 import { baseSyntheticEvent } from './base';
 
-/**
- * Experimental values:
- * - iOS: `{"eventCount": 4, "target": 75, "text": "Test"}`
- * - Android: `{"eventCount": 6, "target": 53, "text": "Tes"}`
- */
 export function buildTextChangeEvent(text: string, { start, end }: TextRange) {
   return {
     ...baseSyntheticEvent(),
@@ -13,11 +8,6 @@ export function buildTextChangeEvent(text: string, { start, end }: TextRange) {
   };
 }
 
-/**
- * Experimental values:
- * - iOS: `{"eventCount": 3, "key": "a", "target": 75}`
- * - Android: `{"key": "a"}`
- */
 export function buildKeyPressEvent(key: string) {
   return {
     ...baseSyntheticEvent(),
@@ -25,11 +15,6 @@ export function buildKeyPressEvent(key: string) {
   };
 }
 
-/**
- * Experimental values:
- * - iOS: `{"eventCount": 4, "target": 75, "text": "Test"}`
- * - Android: `{"target": 53, "text": "Test"}`
- */
 export function buildSubmitEditingEvent(text: string) {
   return {
     ...baseSyntheticEvent(),
@@ -37,11 +22,6 @@ export function buildSubmitEditingEvent(text: string) {
   };
 }
 
-/**
- * Experimental values:
- * - iOS: `{"eventCount": 4, "target": 75, "text": "Test"}`
- * - Android: `{"target": 53, "text": "Test"}`
- */
 export function buildEndEditingEvent(text: string) {
   return {
     ...baseSyntheticEvent(),
@@ -49,11 +29,6 @@ export function buildEndEditingEvent(text: string) {
   };
 }
 
-/**
- * Experimental values:
- * - iOS: `{"selection": {"end": 4, "start": 4}, "target": 75}`
- * - Android: `{"selection": {"end": 4, "start": 4}}`
- */
 export function buildTextSelectionChangeEvent({ start, end }: TextRange) {
   return {
     ...baseSyntheticEvent(),
@@ -61,11 +36,6 @@ export function buildTextSelectionChangeEvent({ start, end }: TextRange) {
   };
 }
 
-/**
- * Experimental values:
- * - iOS: `{"contentSize": {"height": 21.666666666666668, "width": 11.666666666666666}, "target": 75}`
- * - Android: `{"contentSize": {"height": 61.45454406738281, "width": 352.7272644042969}, "target": 53}`
- */
 export function buildContentSizeChangeEvent({ width, height }: Size) {
   return {
     ...baseSyntheticEvent(),

@@ -17,6 +17,15 @@ RNTL queries and matchers see the tree the way a screen reader would. The rules 
 - **Use the helpers.** Read accessibility info only through the functions in `src/helpers/accessibility.ts`, not from props directly. This keeps queries and matchers in agreement.
 - **Changes are broad.** A rule change affects many queries and matchers at once. Run the full test suite.
 
+## State and role details
+
+- **Default role:** only host `Text` has one (`text`). Other elements without an explicit role get `none`.
+- **Duplicate roles:** `Role` (ARIA) and `AccessibilityRole` overlap. `normalizeRole()` uses the ARIA name where possible, for example `img` for `image`.
+- **`Text`:** `disabled` wins over `aria-disabled` and `accessibilityState`. The Jest preset mocks `Text`, so its host element gets these props unchanged.
+- **`TextInput`:** `readOnly` wins over `editable`. The Jest preset mocks `TextInput`, so its host element gets both props unchanged.
+- **`Switch`:** on iOS, it passes `disabled` to its host element instead of `accessibilityState`.
+- **Wiki:** [busy](https://github.com/callstack/react-native-testing-library/wiki/Accessibility:-State#busy-state), [checked](https://github.com/callstack/react-native-testing-library/wiki/Accessibility:-State#checked-state), [disabled](https://github.com/callstack/react-native-testing-library/wiki/Accessibility:-State#disabled-state), [expanded](https://github.com/callstack/react-native-testing-library/wiki/Accessibility:-State#expanded-state) and [selected](https://github.com/callstack/react-native-testing-library/wiki/Accessibility:-State#selected-state) state.
+
 ## Platform rules
 
 | Rule                                                                                 | Platform   | Source                                                                                                                                                        |

@@ -1,18 +1,12 @@
 import type { TestInstance } from 'test-renderer';
 
 import { getConfig } from '../config';
+import type { CommonQueryOptions } from '../queries/options';
 import { isHiddenFromAccessibility } from './accessibility';
 
-export interface FindAllOptions {
-  /** Match elements hidden from accessibility */
-  includeHiddenElements?: boolean;
-
-  /** RTL-compatible alias to `includeHiddenElements` */
-  hidden?: boolean;
-
-  /** Exclude any ancestors of deepest matched elements even if they match the predicate */
+type FindAllOptions = CommonQueryOptions & {
   matchDeepestOnly?: boolean;
-}
+};
 
 export function findAll(
   root: TestInstance,

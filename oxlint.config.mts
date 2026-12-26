@@ -11,6 +11,10 @@ export default defineConfig({
       'error',
       { devDependencies: ['**/__tests__/**', '**/*.{spec,test}.{js,jsx,ts,tsx}'] },
     ],
+    'no-excuses/no-comments': [
+      'error',
+      { jsdoc: 'public', entries: ['src/index.ts', 'src/pure.ts'] },
+    ],
     'quality/no-unknown-returns': 'off',
     'quality/no-unsafe-dictionary-type': 'off',
     'typescript/no-redundant-type-constituents': 'off',
