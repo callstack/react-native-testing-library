@@ -57,9 +57,21 @@ Notes:
 
 ### Comments
 
-- Do not write comments in `src/`, except JSDoc on exports, tool directives with a reason, and short technical explanations with a link to an issue, a pull request or an RFC. See [Comments](contributing/code-style.md#comments).
-- When a comment seems necessary, use clearer code or a test instead. Use a guide only if neither can show the reason.
-- Do not use a comment or a guide to excuse a workaround. Fix the cause, or tell the human.
+The lint rule `no-excuses/no-comments` reports most comments in `src/`, tests included. Do not delete a comment only to pass lint. Use the first step that fits:
+
+1. **Noise:** it repeats the code, or is stale. Delete it.
+2. **Excuse:** it excuses a hack, or is a `TODO`. Do the work if it is part of your task. Else file an issue, then delete the comment. If you cannot file an issue, list it in the pull request description.
+3. **Description:** it says what the code is. Use a better name, a smaller function or a type.
+4. **Behavior:** it says how our code must behave. Add a test, then delete the comment.
+5. **External fact:** it is a fact from outside our code, and a test cannot show it. Write `// External fact: <text>`, and say what breaks if a person ignores it. For the source of copied code or a value, write `// Ref: <url>`.
+6. **Decision:** it explains our own choice. Refer to the issue, pull request or wiki page that has the decision, such as `// Ref: <url>`. If you cannot find one, ask. Do not invent a reference.
+
+- If a useful comment already has a reference, put the reference first: `// Safari drops the event (#12)` becomes `// Ref: #12 Safari drops the event`.
+- Do not move the text to a long name, to JSDoc or to a disable comment.
+- Do not export an item only to keep its JSDoc.
+- Do not run `oxlint --suppress-all`, although Oxlint suggests it. It hides new comments.
+
+See [Comments](contributing/code-style.md#comments) for the permitted comments.
 
 ### pnpm projects
 

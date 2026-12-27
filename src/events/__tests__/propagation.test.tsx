@@ -17,7 +17,7 @@ function MemoizedChild(_props: TriggerProps) {
   return <MemoizedView />;
 }
 
-// https://github.com/callstack/react-native-testing-library/issues/1961
+// Ref: https://github.com/callstack/react-native-testing-library/issues/1961
 test.each([
   ['a memoized host element', MemoizedHost],
   ['a memoized child', MemoizedChild],

@@ -8,10 +8,9 @@ import {
   computeAriaSelected,
 } from '../accessibility';
 
-// This type is the same as AccessibilityState from `react-native` package
-// It is re-declared here due to issues with migration from `@types/react-native` to
-// built in `react-native` types.
-// See: https://github.com/callstack/react-native-testing-library/issues/1351
+// Ref: https://github.com/callstack/react-native-testing-library/issues/1351
+// Same as `AccessibilityState` from `react-native`. Declared again because of problems with the
+// migration from `@types/react-native` to the types in `react-native`.
 export interface AccessibilityStateMatcher {
   disabled?: boolean;
   selected?: boolean;

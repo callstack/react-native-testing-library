@@ -18,7 +18,12 @@ import { isHostTextInput } from '../../helpers/host-component-names';
 import { getTextInputHostProps } from '../../helpers/host-props';
 import { getTextInputValue, isEditableTextInput } from '../../helpers/text-input';
 import type { UserEventConfig, UserEventInstance } from '../setup';
-import { Interaction, getTextContentSize, wait, warnAboutUnhandledInteraction } from '../utils';
+import {
+  Interaction,
+  estimateTextContentSize,
+  wait,
+  warnAboutUnhandledInteraction,
+} from '../utils';
 import { parseKeys } from './parse-keys';
 
 export interface TypeOptions {
@@ -107,6 +112,7 @@ export async function emitTypingEvents(
   await wait(config);
   await interaction.dispatchEvent('keyPress', buildKeyPressEvent(key));
 
+  // External fact: at `maxLength`, iOS and React Native Web emit only `keyPress`. Android emits no events.
   const hasReachedMaxLength = isAccepted === false;
   if (hasReachedMaxLength) {
     return;
@@ -124,8 +130,10 @@ export async function emitTypingEvents(
   await interaction.dispatchEvent('changeText', text);
   await interaction.dispatchEvent('selectionChange', buildTextSelectionChangeEvent(selectionRange));
 
+  // External fact: only a multiline `TextInput` emits `contentSizeChange`.
+  // https://reactnative.dev/docs/textinput#oncontentsizechange
   if (isMultiline) {
-    const contentSize = getTextContentSize(text);
+    const contentSize = estimateTextContentSize(text);
     await interaction.dispatchEvent('contentSizeChange', buildContentSizeChangeEvent(contentSize));
   }
 }

@@ -59,22 +59,18 @@ type TextInputHostProps = HostProps & {
   value?: string;
 };
 
-/** Gives types to the props of a host element. The types are not checked at runtime. */
 export function getHostProps(instance: TestInstance): HostProps {
   return instance.props;
 }
 
-/** Same as `getHostProps`, for a host `ScrollView`. */
 export function getScrollViewHostProps(instance: TestInstance): ScrollViewHostProps {
   return instance.props;
 }
 
-/** Same as `getHostProps`, for a host `Switch`. */
 export function getSwitchHostProps(instance: TestInstance): SwitchHostProps {
   return instance.props;
 }
 
-/** Same as `getHostProps`, for a host `TextInput`. */
 export function getTextInputHostProps(instance: TestInstance): TextInputHostProps {
   return instance.props;
 }

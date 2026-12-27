@@ -19,3 +19,5 @@ RNTL lets you test React Native components the way users interact with them, not
 Some host components need special handling, like `Text`, `TextInput` or `ScrollView`. RNTL recognizes them by their host `type` name, using the helpers in `src/helpers/host-component-names.ts`. Use these helpers instead of comparing `instance.type` to a string.
 
 The names come from React Native's Jest mocks, not from the native views on a device. A React Native upgrade can change them. `src/__tests__/host-component-names.test.tsx` catches that.
+
+Read host props through `getHostProps()` and its variants in `src/helpers/host-props.ts`. They give types to the props, but nothing checks the types at runtime.

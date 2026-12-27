@@ -307,8 +307,7 @@ describe('isHiddenFromAccessibility', () => {
     });
     const cache = new WeakMap();
 
-    const populateCache = () => isHiddenFromAccessibility(element, { cache });
-    populateCache();
+    isHiddenFromAccessibility(element, { cache });
     expect(isHiddenFromAccessibility(element, { cache })).toBe(false);
   });
 

@@ -55,18 +55,23 @@ export const isInaccessible = isHiddenFromAccessibility;
 function isSubtreeInaccessible(instance: TestInstance): boolean {
   const props = getHostProps(instance);
 
+  // Ref: https://reactnative.dev/docs/accessibility#aria-hidden
   if (props['aria-hidden']) {
     return true;
   }
 
+  // Ref: https://reactnative.dev/docs/accessibility#accessibilityelementshidden-ios
   const isHiddenOnIos = props.accessibilityElementsHidden;
+  // Ref: https://reactnative.dev/docs/accessibility#importantforaccessibility-android
   const isHiddenOnAndroid = props.importantForAccessibility === 'no-hide-descendants';
   if (isHiddenOnIos || isHiddenOnAndroid) {
     return true;
   }
 
+  // External fact: iOS does not hide elements with `opacity: 0` from assistive technologies.
   if (StyleSheet.flatten(props.style)?.display === 'none') return true;
 
+  // Ref: https://reactnative.dev/docs/accessibility#accessibilityviewismodal-ios
   const hostSiblings = getInstanceSiblings(instance);
   if (hostSiblings.some((sibling) => computeAriaModal(sibling))) {
     return true;
@@ -82,11 +87,13 @@ export function isAccessibilityElement(instance: TestInstance | null): boolean {
 
   const props = getHostProps(instance);
 
+  // Ref: https://github.com/facebook/react-native/blob/8dabed60f456e76a9e53273b601446f34de41fb5/packages/react-native/Libraries/Image/Image.ios.js#L172
   if (isHostImage(instance) && props.alt !== undefined) {
     return true;
   }
 
-  // Unmocked RN `Text` sets `accessible={false}` on Android. See: https://github.com/callstack/react-native-testing-library/issues/1963
+  // Ref: https://github.com/callstack/react-native-testing-library/issues/1963
+  // Unmocked RN `Text` sets `accessible={false}` on Android.
   if (Platform.OS === 'android' && isHostText(instance)) {
     return true;
   }
@@ -98,20 +105,6 @@ export function isAccessibilityElement(instance: TestInstance | null): boolean {
   return isHostText(instance) || isHostTextInput(instance) || isHostSwitch(instance);
 }
 
-/**
- * Returns the accessibility role for given element. It will return explicit
- * role from either `role` or `accessibilityRole` props if set.
- *
- * If explicit role is not available, it would try to return default element
- * role:
- * - `text` for `Text` elements
- *
- * In all other cases this functions returns `none`. That includes host `Image` elements: screen
- * readers report them as "image" only on Android, so they need an explicit role.
- *
- * @param instance
- * @returns
- */
 export function getRole(instance: TestInstance): string {
   const props = getHostProps(instance);
   const explicitRole = props.role ?? props.accessibilityRole;
@@ -123,16 +116,10 @@ export function getRole(instance: TestInstance): string {
     return 'text';
   }
 
+  // External fact: screen readers report the "image" role of a host `Image` on Android, but not on iOS.
   return 'none';
 }
 
-/**
- * There are some duplications between (ARIA) `Role` and `AccessibilityRole` types.
- * Resolve them by using ARIA `Role` type where possible.
- *
- * @param role Role to normalize
- * @returns Normalized role
- */
 export function normalizeRole(role: string): string {
   if (role === 'image') {
     return 'img';
@@ -171,6 +158,7 @@ export function computeAriaLabel(instance: TestInstance): string | undefined {
     return explicitLabel;
   }
 
+  // Ref: https://github.com/facebook/react-native/blob/8dabed60f456e76a9e53273b601446f34de41fb5/packages/react-native/Libraries/Image/Image.ios.js#L173
   if (isHostImage(instance) && props.alt) {
     return props.alt;
   }
@@ -197,13 +185,13 @@ function getAriaLabelledByIds(instance: TestInstance): string[] {
   return [];
 }
 
-/** @see https://github.com/callstack/react-native-testing-library/wiki/Accessibility:-State#busy-state */
+// Ref: https://github.com/callstack/react-native-testing-library/wiki/Accessibility:-State#busy-state
 export function computeAriaBusy(instance: TestInstance): boolean {
   const props = getHostProps(instance);
   return props['aria-busy'] ?? props.accessibilityState?.busy ?? false;
 }
 
-/** @see https://github.com/callstack/react-native-testing-library/wiki/Accessibility:-State#checked-state */
+// Ref: https://github.com/callstack/react-native-testing-library/wiki/Accessibility:-State#checked-state
 export function computeAriaChecked(instance: TestInstance): AccessibilityState['checked'] {
   if (isHostSwitch(instance)) {
     return getSwitchHostProps(instance).value;
@@ -218,13 +206,7 @@ export function computeAriaChecked(instance: TestInstance): AccessibilityState['
   return props['aria-checked'] ?? props.accessibilityState?.checked;
 }
 
-/**
- * React Native's `Text` prefers `disabled` over `aria-disabled` and `accessibilityState`. The Jest
- * preset mocks `Text`, so its host element gets these props unchanged. On iOS, `Switch` passes
- * `disabled` to its host element instead of `accessibilityState`.
- *
- * @see https://github.com/callstack/react-native-testing-library/wiki/Accessibility:-State#disabled-state
- */
+// Ref: https://github.com/callstack/react-native-testing-library/wiki/Accessibility:-State#disabled-state
 export function computeAriaDisabled(instance: TestInstance): boolean {
   if (isHostTextInput(instance) && !isEditableTextInput(instance)) {
     return true;
@@ -232,12 +214,15 @@ export function computeAriaDisabled(instance: TestInstance): boolean {
 
   const props = getHostProps(instance);
 
+  // External fact: React Native's `Text` prefers `disabled` over `aria-disabled` and `accessibilityState`.
+  // The Jest preset mocks `Text`, so its host element gets these props unchanged.
   if (isHostText(instance)) {
     return (
       (props.disabled ?? props['aria-disabled'] ?? props.accessibilityState?.disabled) === true
     );
   }
 
+  // External fact: on iOS, `Switch` passes `disabled` to its host element instead of `accessibilityState`.
   if (isHostSwitch(instance) && props.disabled === true) {
     return true;
   }
@@ -245,13 +230,13 @@ export function computeAriaDisabled(instance: TestInstance): boolean {
   return props['aria-disabled'] ?? props.accessibilityState?.disabled ?? false;
 }
 
-/** @see https://github.com/callstack/react-native-testing-library/wiki/Accessibility:-State#expanded-state */
+// Ref: https://github.com/callstack/react-native-testing-library/wiki/Accessibility:-State#expanded-state
 export function computeAriaExpanded(instance: TestInstance): boolean | undefined {
   const props = getHostProps(instance);
   return props['aria-expanded'] ?? props.accessibilityState?.expanded;
 }
 
-/** @see https://github.com/callstack/react-native-testing-library/wiki/Accessibility:-State#selected-state */
+// Ref: https://github.com/callstack/react-native-testing-library/wiki/Accessibility:-State#selected-state
 export function computeAriaSelected(instance: TestInstance): boolean {
   const props = getHostProps(instance);
   return props['aria-selected'] ?? props.accessibilityState?.selected ?? false;

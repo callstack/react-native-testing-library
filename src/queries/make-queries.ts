@@ -105,8 +105,8 @@ function appendElementTreeToError(error: Error) {
   const oldMessage = error.message;
   error.message = formatErrorMessage(oldMessage, true);
 
-  const stackPrintedByJest = error.stack?.replace(oldMessage, error.message);
-  error.stack = stackPrintedByJest;
+  // External fact: Jest prints `error.stack`, not `error.message`.
+  error.stack = error.stack?.replace(oldMessage, error.message);
 
   return error;
 }

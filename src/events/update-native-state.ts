@@ -14,23 +14,21 @@ const SCROLL_EVENTS = [
   'momentumScrollEnd',
 ];
 
-/**
- * Updates native state the way a device would have before emitting the event.
- * Expects event type without the `on*` prefix (see `normalizeEventType`).
- *
- * @returns `true` if native state was updated.
- */
 export function updateNativeStateFromEvent(
   instance: TestInstance,
-  eventType: string,
+  unprefixedEventType: string,
   value: unknown,
 ): boolean {
-  if (eventType === 'changeText' && typeof value === 'string' && isEditableTextInput(instance)) {
+  if (
+    unprefixedEventType === 'changeText' &&
+    typeof value === 'string' &&
+    isEditableTextInput(instance)
+  ) {
     nativeState.valueForInstance.set(instance, value);
     return true;
   }
 
-  if (SCROLL_EVENTS.includes(eventType) && isHostScrollView(instance)) {
+  if (SCROLL_EVENTS.includes(unprefixedEventType) && isHostScrollView(instance)) {
     const contentOffset = tryGetContentOffset(value);
     if (contentOffset) {
       nativeState.contentOffsetForInstance.set(instance, contentOffset);
@@ -38,7 +36,7 @@ export function updateNativeStateFromEvent(
     }
   }
 
-  if (eventType === 'layout') {
+  if (unprefixedEventType === 'layout') {
     const layoutSize = tryGetLayoutSize(value);
     if (layoutSize) {
       nativeState.layoutSizeForInstance.set(instance, layoutSize);

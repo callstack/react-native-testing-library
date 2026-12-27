@@ -23,3 +23,9 @@ test('returns false given 2 different non empty objects', () => {
     matchObjectProp({ fruit: 'banana', isRipe: true }, { fruit: 'banana', ripe: true }),
   ).toEqual(false);
 });
+
+test('compares nested objects only by reference', () => {
+  const nested = { color: 'yellow' };
+  expect(matchObjectProp({ fruit: nested }, { fruit: nested })).toEqual(true);
+  expect(matchObjectProp({ fruit: nested }, { fruit: { color: 'yellow' } })).toEqual(false);
+});

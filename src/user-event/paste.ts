@@ -14,7 +14,7 @@ import { ErrorWithStack } from '../helpers/errors';
 import { isHostTextInput } from '../helpers/host-component-names';
 import { getTextInputValue, isEditableTextInput } from '../helpers/text-input';
 import type { UserEventInstance } from './setup';
-import { Interaction, getTextContentSize, wait, warnAboutUnhandledInteraction } from './utils';
+import { Interaction, estimateTextContentSize, wait, warnAboutUnhandledInteraction } from './utils';
 
 export async function paste(
   this: UserEventInstance,
@@ -50,8 +50,10 @@ export async function paste(
   await interaction.dispatchEvent('selectionChange', buildTextSelectionChangeEvent(rangeAfter));
 
   const isMultiline = instance.props.multiline === true;
+  // External fact: only a multiline `TextInput` emits `contentSizeChange`.
+  // https://reactnative.dev/docs/textinput#oncontentsizechange
   if (isMultiline) {
-    const contentSize = getTextContentSize(text);
+    const contentSize = estimateTextContentSize(text);
     await interaction.dispatchEvent('contentSizeChange', buildContentSizeChangeEvent(contentSize));
   }
 

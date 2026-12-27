@@ -50,15 +50,6 @@ const defaultOptions: Required<UserEventSetupOptions> = {
   advanceTimers: advanceJestTimersIfFake,
 };
 
-/**
- * Creates a new instance of user event instance with the given options.
- *
- * Based on `testing-library/user-event`:
- * https://github.com/testing-library/user-event/blob/7a305dee9ab833d6f338d567fc2e862b4838b76a/src/setup/setup.ts#L121
- *
- * @param options
- * @returns UserEvent instance
- */
 export function setup(options?: UserEventSetupOptions): UserEventInstance {
   const config = createConfig(options, setup);
   const instance = createInstance(config);
@@ -203,6 +194,7 @@ function createInstance(config: UserEventConfig): UserEventInstance {
   return instance;
 }
 
+// Ref: https://github.com/testing-library/user-event/blob/7a305dee9ab833d6f338d567fc2e862b4838b76a/src/setup/setup.ts#L121
 function wrapAndBindImpl<Args extends unknown[], Result>(
   instance: UserEventInstance,
   impl: (this: UserEventInstance, ...args: Args) => Promise<Result>,

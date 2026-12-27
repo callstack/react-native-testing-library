@@ -24,9 +24,6 @@ export type EventType = StringWithAutocomplete<
   | EventTypesOfHandlerProps<ScrollViewProps>
 >;
 
-/**
- * Layout rectangle of an element, as measured by the layout engine.
- */
 export interface LayoutRectangle {
   x: number;
   y: number;

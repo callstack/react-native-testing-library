@@ -1,2 +1,2 @@
-export type { UserEventConfig, UserEventInstance } from './setup';
+export type { UserEventConfig, UserEventInstance, UserEventSetupOptions } from './setup';
 export { setup } from './setup';

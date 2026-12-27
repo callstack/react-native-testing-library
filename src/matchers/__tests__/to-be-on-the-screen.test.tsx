@@ -46,8 +46,7 @@ test('toBeOnTheScreen() on detached element', async () => {
   await render(<ShowChildren show={true} />);
 
   const element = screen.getByTestId('text');
-  const unmountElement = () => screen.rerender(<ShowChildren show={false} />);
-  await unmountElement();
+  await screen.rerender(<ShowChildren show={false} />);
 
   expect(element).toBeTruthy();
   expect(element).not.toBeOnTheScreen();

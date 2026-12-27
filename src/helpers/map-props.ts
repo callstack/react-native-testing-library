@@ -39,9 +39,6 @@ const propsToDisplay = [
   'value',
 ] as const;
 
-/**
- * Preserve props that are helpful in diagnosing test failures, while stripping rest
- */
 export function defaultMapProps(props: Record<string, unknown>): Record<string, unknown> {
   const result: Record<string, unknown> = {};
 

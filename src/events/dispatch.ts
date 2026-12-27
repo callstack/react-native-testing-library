@@ -4,14 +4,6 @@ import { act } from '../act';
 import { isInstanceMounted } from '../helpers/component-tree';
 import { getEventHandlerFromProps } from './handler';
 
-/**
- * Basic dispatch event function used by User Event module.
- *
- * @param instance instance to trigger event on
- * @param eventType type of the event
- * @param event event payload(s)
- * @returns `true` if a handler was called.
- */
 export async function dispatchEvent(
   instance: TestInstance,
   eventType: string,

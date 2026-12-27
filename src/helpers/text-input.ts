@@ -4,16 +4,13 @@ import { nativeState } from '../events/native-state';
 import { isHostTextInput } from './host-component-names';
 import { getTextInputHostProps } from './host-props';
 
-/**
- * Whether the element is a host `TextInput` the user can edit. As in React Native's `TextInput`,
- * `readOnly` wins over `editable`. The Jest preset mocks `TextInput`, so its host element gets
- * both props unchanged.
- */
 export function isEditableTextInput(instance: TestInstance) {
   if (!isHostTextInput(instance)) {
     return false;
   }
 
+  // External fact: React Native's `TextInput` prefers `readOnly` over `editable`. The Jest preset mocks
+  // `TextInput`, so its host element gets both props unchanged.
   const props = getTextInputHostProps(instance);
   return props.readOnly !== undefined ? !props.readOnly : props.editable !== false;
 }

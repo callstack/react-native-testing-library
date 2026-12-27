@@ -6,6 +6,8 @@ minimumReleaseAgeExclude:
   - test-renderer
   - '@react-native/*'
   - '@types/react'
+  - '@callstack/oxlint-preset@0.2.0'
+  - 'oxlint-plugin-no-excuses@0.2.0'
 
 overrides:
   jest-environment-node: 30.5.2

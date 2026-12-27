@@ -50,13 +50,6 @@ class HostElementTypeError extends Error {
   }
 }
 
-/**
- * Throws HostElementTypeError if passed instance is not a host instance.
- *
- * @param instance TestInstance to check.
- * @param matcherFn Matcher function calling the check used for formatting error.
- * @param context Jest matcher context used for formatting error.
- */
 export function checkHostElement(
   instance: TestInstance | null | undefined,
   matcherFn: CustomMatcher,

@@ -1534,9 +1534,10 @@ describe('unhandled event warning', () => {
 
   test('names the non-editable TextInput when the handler is on its parent', async () => {
     const onFocus = jest.fn();
-    const propsMissingInViewTypesBeforeRN088 = { onFocus };
+    // External fact: `View` types include `onFocus` only since React Native 0.88.
+    const focusProps = { onFocus };
     await render(
-      <View testID="parent" {...propsMissingInViewTypesBeforeRN088}>
+      <View testID="parent" {...focusProps}>
         <TextInput testID="input" editable={false} />
       </View>,
     );
