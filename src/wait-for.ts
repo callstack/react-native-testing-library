@@ -31,6 +31,8 @@ export type WaitForOptions = {
  * @returns The value returned by `expectation`, or the value its promise resolves to.
  */
 export function waitFor<T>(expectation: () => T, options?: WaitForOptions): Promise<T> {
+  // Ref: https://github.com/testing-library/dom-testing-library/blob/6049cc0bc7cf2201625c476c95fa6299d0e2fa8b/src/wait-for.js
+  // Create the error before any async step, so that its stack trace shows the line in the user's test.
   const callSiteError = new ErrorWithStack('STACK_TRACE_ERROR', waitFor);
   const optionsWithStackTrace = { stackTraceError: callSiteError, ...options };
 
@@ -82,6 +84,10 @@ function waitForInternal<T>(
 
         fakeTimeRemaining -= interval;
 
+        // Ref: https://github.com/testing-library/dom-testing-library/blob/6049cc0bc7cf2201625c476c95fa6299d0e2fa8b/src/wait-for.js
+        // Advance by one interval, not to the next timer: with rapid recursive timers, the user's timers
+        // might never run. Check before the flush: in the opposite order, `waitFor` advances one
+        // interval too far, or times out although the expectation passes.
         await advanceFakeTimersByInterval(fakeTimersType, interval);
         checkExpectation();
         await flushMicroTasks();
