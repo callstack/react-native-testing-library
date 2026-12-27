@@ -10,10 +10,10 @@ importers:
     dependencies:
       '@callstack/rspress-theme':
         specifier: ^0.6.8
-        version: 0.6.8(@rspress/core@2.2.0(@rspack/core@2.3.7(@swc/helpers@0.5.24))(micromark-util-types@2.0.2)(micromark@4.0.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 0.6.8(@rspress/core@2.2.1(@rspack/core@2.3.7(@swc/helpers@0.5.24))(micromark-util-types@2.0.2)(micromark@4.0.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@rspress/core':
-        specifier: ^2.2.0
-        version: 2.2.0(@rspack/core@2.3.7(@swc/helpers@0.5.24))(micromark-util-types@2.0.2)(micromark@4.0.2)
+        specifier: ^2.2.1
+        version: 2.2.1(@rspack/core@2.3.7(@swc/helpers@0.5.24))(micromark-util-types@2.0.2)(micromark@4.0.2)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -190,13 +190,13 @@ packages:
       '@rspack/core':
         optional: true
 
-  '@rspress/core@2.2.0':
-    resolution: {integrity: sha512-yVitaSRwvlSgC7H7QiRZJZgeXPNdDcFtraj7YMddltSnfG2oxC9DsbsVOe5dLyP2ElDDi9y/FRCsoGSxZ+DYYQ==}
+  '@rspress/core@2.2.1':
+    resolution: {integrity: sha512-bIkYRF88h/ZcYVp0alcBqJ6H42U7irkqq3N4PgB26L51O1nyeACqXBOfXqeqxRPbYcEJokkSlKeUntKfKGNwNA==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
 
-  '@rspress/shared@2.2.0':
-    resolution: {integrity: sha512-dFoAnw6Mdx8cMAOl2XJwNXgfGPVd6xjmpBmB7Ht0biUSHNLa/RT6iA/IyoEPQdRKb/zoUDSlazSg1Cyh6mN9Vg==}
+  '@rspress/shared@2.2.1':
+    resolution: {integrity: sha512-xV9LJy48c54JoGq/Qk6viKFB1oCxQ2AJuXQONJCnyM1rn1qdiehoWMR/4P3QZHP0+uDVA3opOtaf3a0PS7yLCA==}
 
   '@shikijs/core@4.8.2':
     resolution: {integrity: sha512-rMESIYZqufQXLjyBv2L+wZyXLmzS7/GEs0+XMCbiVO9jEBSYWWXZ83HZvCMtJPyrDQ0yQgUafBGQQa2//Hd9Rg==}
@@ -937,9 +937,9 @@ packages:
 
 snapshots:
 
-  '@callstack/rspress-theme@0.6.8(@rspress/core@2.2.0(@rspack/core@2.3.7(@swc/helpers@0.5.24))(micromark-util-types@2.0.2)(micromark@4.0.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@callstack/rspress-theme@0.6.8(@rspress/core@2.2.1(@rspack/core@2.3.7(@swc/helpers@0.5.24))(micromark-util-types@2.0.2)(micromark@4.0.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@rspress/core': 2.2.0(@rspack/core@2.3.7(@swc/helpers@0.5.24))(micromark-util-types@2.0.2)(micromark@4.0.2)
+      '@rspress/core': 2.2.1(@rspack/core@2.3.7(@swc/helpers@0.5.24))(micromark-util-types@2.0.2)(micromark@4.0.2)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
@@ -1095,14 +1095,14 @@ snapshots:
     optionalDependencies:
       '@rspack/core': 2.3.7(@swc/helpers@0.5.24)
 
-  '@rspress/core@2.2.0(@rspack/core@2.3.7(@swc/helpers@0.5.24))(micromark-util-types@2.0.2)(micromark@4.0.2)':
+  '@rspress/core@2.2.1(@rspack/core@2.3.7(@swc/helpers@0.5.24))(micromark-util-types@2.0.2)(micromark@4.0.2)':
     dependencies:
       '@fumari/image-size': 0.1.1
       '@mdx-js/mdx': 3.1.1
       '@mdx-js/react': 3.1.1(@types/react@19.3.4)(react@19.3.1)
       '@rsbuild/core': 2.3.10
       '@rsbuild/plugin-react': 2.1.1(@rsbuild/core@2.3.10)(@rspack/core@2.3.7(@swc/helpers@0.5.24))
-      '@rspress/shared': 2.2.0
+      '@rspress/shared': 2.2.1
       '@shikijs/rehype': 4.8.2
       '@shikijs/transformers': 4.8.2
       '@types/mdast': 4.0.4
@@ -1148,7 +1148,7 @@ snapshots:
       - micromark-util-types
       - supports-color
 
-  '@rspress/shared@2.2.0':
+  '@rspress/shared@2.2.1':
     dependencies:
       '@rsbuild/core': 2.3.10
       '@shikijs/rehype': 4.8.2
