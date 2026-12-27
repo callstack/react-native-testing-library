@@ -20,7 +20,7 @@ import { Interaction, estimateTextContentSize, wait, warnAboutUnhandledInteracti
 export async function paste(
   this: UserEventInstance,
   instance: TestInstance,
-  text: string,
+  clipboardText: string,
 ): Promise<void> {
   if (!isHostTextInput(instance)) {
     throw new ErrorWithStack(
@@ -42,31 +42,27 @@ export async function paste(
   const rangeToClear = { start: 0, end: textToClear.length };
   await interaction.dispatchEvent('selectionChange', buildTextSelectionChangeEvent(rangeToClear));
 
-  const pastedText = truncateToMaxLength(instance, text);
-  nativeState.valueForInstance.set(instance, pastedText);
+  const { maxLength } = getTextInputHostProps(instance);
+  const text = clipboardText.slice(0, maxLength);
+  nativeState.valueForInstance.set(instance, text);
   interaction.hasUpdatedNativeState = true;
 
-  const rangeAfter = { start: pastedText.length, end: pastedText.length };
-  await interaction.dispatchEvent('change', buildTextChangeEvent(pastedText, rangeAfter));
-  await interaction.dispatchEvent('changeText', pastedText);
+  const rangeAfter = { start: text.length, end: text.length };
+  await interaction.dispatchEvent('change', buildTextChangeEvent(text, rangeAfter));
+  await interaction.dispatchEvent('changeText', text);
   await interaction.dispatchEvent('selectionChange', buildTextSelectionChangeEvent(rangeAfter));
 
   const isMultiline = instance.props.multiline === true;
   // External fact: only a multiline `TextInput` emits `contentSizeChange`.
   // https://reactnative.dev/docs/textinput#oncontentsizechange
   if (isMultiline) {
-    const contentSize = estimateTextContentSize(pastedText);
+    const contentSize = estimateTextContentSize(text);
     await interaction.dispatchEvent('contentSizeChange', buildContentSizeChangeEvent(contentSize));
   }
 
   await wait(this.config);
-  await interaction.dispatchEvent('endEditing', buildEndEditingEvent(pastedText));
+  await interaction.dispatchEvent('endEditing', buildEndEditingEvent(text));
   await interaction.dispatchEvent('blur', buildBlurEvent());
 
   warnAboutUnhandledInteraction(interaction);
-}
-
-function truncateToMaxLength(instance: TestInstance, text: string) {
-  const { maxLength } = getTextInputHostProps(instance);
-  return maxLength === undefined ? text : text.slice(0, maxLength);
 }
