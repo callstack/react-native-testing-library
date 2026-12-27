@@ -4,15 +4,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Third-Party Library Integration - React Native Testing Library</title>
 <script>{;const saved = localStorage.getItem('rspress-theme-appearance');const preferDark = window.matchMedia('(prefers-color-scheme: dark)').matches;const defaultTheme = 'auto';const theme = saved === 'light' || saved === 'dark' || saved === 'auto' ? saved : defaultTheme;const isDark = theme === 'auto' ? preferDark : theme === 'dark';document.documentElement.classList.toggle('dark', isDark);document.documentElement.classList.toggle('rp-dark', isDark);document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';}</script>
-<link href="/react-native-testing-library/static/css/styles.03e38b4943.css" rel="stylesheet">
-<link rel="preload" href="/react-native-testing-library/static/js/async/route-cc1ada2b779e.046c65f267.js" as="script">
-<script defer src="/react-native-testing-library/static/js/styles.76f3c0ca72.js"></script>
-<script defer src="/react-native-testing-library/static/js/lib-react.0dc8a98e4f.js"></script>
+<link href="/react-native-testing-library/static/css/styles.a8d780f286.css" rel="stylesheet">
+<link rel="preload" href="/react-native-testing-library/static/js/async/route-cc1ada2b779e.4f99d08de1.js" as="script">
+<script defer src="/react-native-testing-library/static/js/styles.82e39b3ee9.js"></script>
+<script defer src="/react-native-testing-library/static/js/lib-react.0ceb13a37f.js"></script>
 <script defer src="/react-native-testing-library/static/js/lib-router.7e9963b62b.js"></script>
-<script defer src="/react-native-testing-library/static/js/7e.4433f5e451.js"></script>
-<script defer src="/react-native-testing-library/static/js/index.4c7d7bb453.js"></script>
+<script defer src="/react-native-testing-library/static/js/xq.3f98c53c70.js"></script>
+<script defer src="/react-native-testing-library/static/js/index.63d776833d.js"></script>
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
-<meta name="generator" content="Rspress v2.2.0">
+<meta name="generator" content="Rspress v2.2.1">
 <meta property="og:url" content="https://oss.callstack.com/react-native-testing-library/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Third-Party Library Integration - React Native Testing Library">
@@ -36,7 +36,7 @@
 <h3 class="rp-toc-include" id="example-react-native-gesture-handler"><a href="#example-react-native-gesture-handler" class="rp-header-anchor rp-link" aria-hidden="true" tabindex="-1">#</a>Example: React Native Gesture Handler</h3>
 <p>React Native Gesture Handler (RNGH) provides a composite <a href="https://docs.swmansion.com/react-native-gesture-handler/docs/components/pressable/" target="_blank" rel="noopener noreferrer" class="rp-link">Pressable</a> component with <code>onPress*</code> props. These event handlers are not exposed on the rendered host views; instead, they are invoked via RNGH’s internal event flow, which involves native modules. As a result, they are not accessible to RNTL’s event subsystems.</p>
 <p>To enable RNTL to interact with RNGH’s <code>Pressable</code> component, the library exposes <code>testOnly_onPress*</code> props on the <code>NativeButton</code> host component rendered by <code>Pressable</code>. This adjustment allows RNTL to simulate interactions during testing.</p>
-<div class="rp-codeblock language-tsx"><div class="rp-codeblock__title"><span>Simplified RNGH Pressable component</span></div><div class="rp-codeblock__content"><div class="rp-codeblock__content__scroll-container rp-scrollbar rp-scrollbar--always"><pre class="shiki css-variables" style="background-color:var(--shiki-background);color:var(--shiki-foreground)" tabindex="0" data-lang="tsx" data-title="Simplified RNGH Pressable component"><code><span class="line"><span style="color:var(--shiki-token-keyword)">function</span><span style="color:var(--shiki-token-function)"> Pressable</span><span style="color:var(--shiki-foreground)">({ onPress</span><span style="color:var(--shiki-token-punctuation)">,</span><span style="color:var(--shiki-foreground)"> onPressIn</span><span style="color:var(--shiki-token-punctuation)">,</span><span style="color:var(--shiki-foreground)"> onPressOut</span><span style="color:var(--shiki-token-punctuation)">,</span><span style="color:var(--shiki-foreground)"> onLongPress</span><span style="color:var(--shiki-token-punctuation)">,</span><span style="color:var(--shiki-foreground)"> ... }) {</span></span>
+<div class="rp-codeblock language-tsx"><div class="rp-codeblock__title"><span class="rp-codeblock__title-text">Simplified RNGH Pressable component</span></div><div class="rp-codeblock__content"><div class="rp-codeblock__content__scroll-container rp-scrollbar rp-scrollbar--always"><pre class="shiki css-variables" style="background-color:var(--shiki-background);color:var(--shiki-foreground)" tabindex="0" data-lang="tsx" data-title="Simplified RNGH Pressable component"><code><span class="line"><span style="color:var(--shiki-token-keyword)">function</span><span style="color:var(--shiki-token-function)"> Pressable</span><span style="color:var(--shiki-foreground)">({ onPress</span><span style="color:var(--shiki-token-punctuation)">,</span><span style="color:var(--shiki-foreground)"> onPressIn</span><span style="color:var(--shiki-token-punctuation)">,</span><span style="color:var(--shiki-foreground)"> onPressOut</span><span style="color:var(--shiki-token-punctuation)">,</span><span style="color:var(--shiki-foreground)"> onLongPress</span><span style="color:var(--shiki-token-punctuation)">,</span><span style="color:var(--shiki-foreground)"> ... }) {</span></span>
 <span class="line"></span>
 <span class="line"><span style="color:var(--shiki-token-comment)">  // Component logic...</span></span>
 <span class="line"></span>
