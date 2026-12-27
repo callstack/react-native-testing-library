@@ -70,7 +70,6 @@ The lint rule `no-excuses/no-comments` reports most comments in `src/`, tests in
 - Do not move the text to a long name, to JSDoc or to a disable comment.
 - Do not export an item only to keep its JSDoc.
 - Do not run `oxlint --suppress-all`, although Oxlint suggests it. It hides new comments.
-- In the pull request description, list each fact that you removed from a comment, and where it is now.
 
 See [Comments](contributing/code-style.md#comments) for the permitted comments.
 

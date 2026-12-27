@@ -3,10 +3,10 @@ import { setup } from './setup';
 
 export type { UserEventConfig, UserEventInstance } from './setup';
 
-interface UserEvent extends Omit<UserEventInstance, 'config'> {
+type UserEvent = Omit<UserEventInstance, 'config'> & {
   /** Creates a new `userEvent` instance with the given options. */
   setup: (options?: UserEventSetupOptions) => UserEventInstance;
-}
+};
 
 /**
  * Simulates user interactions. The methods other than `setup` give direct access, for compatibility
