@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@callstack/rspress-theme": "^0.6.8",
-    "@rspress/core": "^2.2.0",
+    "@rspress/core": "^2.2.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "rsbuild-plugin-open-graph": "^1.1.3"

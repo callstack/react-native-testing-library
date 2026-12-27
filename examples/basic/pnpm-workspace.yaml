@@ -4,8 +4,7 @@ autoInstallPeers: false
 
 overrides:
   glob: ^14.0.9
-  minimatch: ^11.0.22
-  tar: ^8.1.12
+  minimatch: ^11.0.27
 
 allowBuilds:
   '@parcel/watcher': false
