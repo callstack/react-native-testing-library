@@ -3,7 +3,7 @@ import type { TextInputProps } from 'react-native';
 import { TextInput, View } from 'react-native';
 
 import { render, screen, userEvent } from '../..';
-import { createEventLogger, getEventsNames } from '../../test-utils/events';
+import { createEventLogger, getEventsNames, lastEventPayload } from '../../test-utils/events';
 
 beforeEach(() => {
   jest.useRealTimers();
@@ -223,6 +223,46 @@ describe('paste()', () => {
     const user = userEvent.setup();
     await user.paste(screen.getByTestId('input'), 'Hi!');
     expect(parentHandler).not.toHaveBeenCalled();
+  });
+
+  it('truncates pasted text to the "maxLength" prop', async () => {
+    const { textInput, events } = await renderTextInputWithToolkit({ maxLength: 5 });
+
+    const user = userEvent.setup();
+    await user.paste(textInput, 'Hello World');
+
+    expect(textInput).toHaveDisplayValue('Hello');
+    expect(events.find((event) => event.name === 'changeText')?.payload).toBe('Hello');
+    expect(events.find((event) => event.name === 'endEditing')?.payload).toHaveProperty(
+      'nativeEvent.text',
+      'Hello',
+    );
+  });
+
+  it('does not truncate pasted text when "maxLength" is null', async () => {
+    const { textInput, events } = await renderTextInputWithToolkit({
+      // @ts-expect-error React Native types do not allow `null`, but React Native accepts it at runtime
+      maxLength: null,
+    });
+
+    const user = userEvent.setup();
+    await user.paste(textInput, 'Hello World');
+
+    expect(textInput).toHaveDisplayValue('Hello World');
+    expect(lastEventPayload(events, 'changeText')).toBe('Hello World');
+  });
+
+  it.each([
+    { maxLength: 5, expected: 'abcd' },
+    { maxLength: 6, expected: 'abcd😀' },
+  ])('does not split an emoji at "maxLength" of $maxLength', async ({ maxLength, expected }) => {
+    const { textInput, events } = await renderTextInputWithToolkit({ maxLength });
+
+    const user = userEvent.setup();
+    await user.paste(textInput, 'abcd😀');
+
+    expect(textInput).toHaveDisplayValue(expected);
+    expect(lastEventPayload(events, 'changeText')).toBe(expected);
   });
 
   it('sets native state value for unmanaged text inputs', async () => {

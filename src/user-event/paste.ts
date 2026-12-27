@@ -12,14 +12,17 @@ import {
 } from '../events';
 import { ErrorWithStack } from '../helpers/errors';
 import { isHostTextInput } from '../helpers/host-component-names';
+import { getTextInputHostProps } from '../helpers/host-props';
 import { getTextInputValue, isEditableTextInput } from '../helpers/text-input';
 import type { UserEventInstance } from './setup';
 import { Interaction, estimateTextContentSize, wait, warnAboutUnhandledInteraction } from './utils';
 
+const SPLIT_CHARACTER_AT_END = /\p{Surrogate}$/u;
+
 export async function paste(
   this: UserEventInstance,
   instance: TestInstance,
-  text: string,
+  clipboardText: string,
 ): Promise<void> {
   if (!isHostTextInput(instance)) {
     throw new ErrorWithStack(
@@ -41,6 +44,8 @@ export async function paste(
   const rangeToClear = { start: 0, end: textToClear.length };
   await interaction.dispatchEvent('selectionChange', buildTextSelectionChangeEvent(rangeToClear));
 
+  const { maxLength } = getTextInputHostProps(instance);
+  const text = clipboardText.slice(0, maxLength ?? undefined).replace(SPLIT_CHARACTER_AT_END, '');
   nativeState.valueForInstance.set(instance, text);
   interaction.hasUpdatedNativeState = true;
 
