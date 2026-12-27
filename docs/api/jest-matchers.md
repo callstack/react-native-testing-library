@@ -159,7 +159,7 @@ expect(element).toBeVisible();
 
 Checks if an element is visible.
 
-An element is invisible if it or any ancestor has `display: none` or `opacity: 0` styles, or if it's hidden from accessibility.
+An element is invisible if it or any ancestor has `display: none` or `opacity: 0` styles, if it is a `Modal` with `visible={false}`, or if it's hidden from accessibility.
 
 ### `toHaveStyle()`
 
