@@ -81,13 +81,13 @@ function bindTimeFunctions(): BindTimeFunctions {
   // jsdom do not.
   const realSetTimeout = globalObj.setTimeout;
 
-  function setImmediatePolyfillOnRealTimers(fn: () => void) {
+  function setImmediatePolyfill(fn: () => void) {
     return realSetTimeout(fn, 0);
   }
 
   return {
     clearTimeoutFn: globalObj.clearTimeout,
-    setImmediateFn: globalObj.setImmediate || setImmediatePolyfillOnRealTimers,
+    setImmediateFn: globalObj.setImmediate || setImmediatePolyfill,
     setTimeoutFn: realSetTimeout,
   };
 }

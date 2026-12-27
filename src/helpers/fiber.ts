@@ -1,7 +1,7 @@
 import type { Fiber } from 'test-renderer';
 
 // Ref: https://github.com/facebook/react/blob/b618bbb4422693bbb8d387180687b3f510300f42/packages/react-reconciler/src/ReactWorkTags.js
-const REACT_HOST_ROOT_WORK_TAG = 3;
+const HOST_ROOT_TAG = 3;
 
 // Ref: https://github.com/facebook/react/blob/b618bbb4422693bbb8d387180687b3f510300f42/packages/react-reconciler/src/ReactFiberTreeReflection.js
 // Port of `findCurrentFiberUsingSlowPath`. Returns `fiber` where React throws, e.g. for unmounted fibers.
@@ -51,7 +51,7 @@ export function getCurrentFiber(fiber: Fiber): Fiber {
   }
 
   // istanbul ignore if -- React clears `return` and `alternate` on deleted fibers
-  if (a.tag !== REACT_HOST_ROOT_WORK_TAG) {
+  if (a.tag !== HOST_ROOT_TAG) {
     return fiber;
   }
 

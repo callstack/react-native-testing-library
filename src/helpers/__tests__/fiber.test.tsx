@@ -12,10 +12,11 @@ function getMisresolvedFibers(): string[] {
         getCurrentFiber(fiber) !== fiber ||
         (fiber.alternate !== null && getCurrentFiber(fiber.alternate) !== fiber),
     )
-    .map(formatAcyclicFiberLabel);
+    .map(formatFiberLabel);
 }
 
-function formatAcyclicFiberLabel(fiber: Fiber): string {
+// External fact: when a test compares fibers and fails, Jest prints the full cyclic fiber graph.
+function formatFiberLabel(fiber: Fiber): string {
   return [fiber.tag, fiber.type?.displayName ?? fiber.type?.name ?? fiber.type].join(':');
 }
 
