@@ -3,7 +3,7 @@ import type { TextInputProps } from 'react-native';
 import { TextInput, View } from 'react-native';
 
 import { render, screen, userEvent } from '../..';
-import { createEventLogger, getEventsNames } from '../../test-utils/events';
+import { createEventLogger, getEventsNames, lastEventPayload } from '../../test-utils/events';
 
 beforeEach(() => {
   jest.useRealTimers();
@@ -237,6 +237,19 @@ describe('paste()', () => {
       'nativeEvent.text',
       'Hello',
     );
+  });
+
+  it('does not truncate pasted text when "maxLength" is null', async () => {
+    const { textInput, events } = await renderTextInputWithToolkit({
+      // @ts-expect-error React Native types do not allow `null`, but React Native accepts it at runtime
+      maxLength: null,
+    });
+
+    const user = userEvent.setup();
+    await user.paste(textInput, 'Hello World');
+
+    expect(textInput).toHaveDisplayValue('Hello World');
+    expect(lastEventPayload(events, 'changeText')).toBe('Hello World');
   });
 
   it('sets native state value for unmanaged text inputs', async () => {

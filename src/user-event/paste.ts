@@ -43,7 +43,7 @@ export async function paste(
   await interaction.dispatchEvent('selectionChange', buildTextSelectionChangeEvent(rangeToClear));
 
   const { maxLength } = getTextInputHostProps(instance);
-  const text = clipboardText.slice(0, maxLength);
+  const text = clipboardText.slice(0, maxLength ?? undefined);
   nativeState.valueForInstance.set(instance, text);
   interaction.hasUpdatedNativeState = true;
 
