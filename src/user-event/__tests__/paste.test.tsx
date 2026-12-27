@@ -252,6 +252,19 @@ describe('paste()', () => {
     expect(lastEventPayload(events, 'changeText')).toBe('Hello World');
   });
 
+  it.each([
+    { maxLength: 5, expected: 'abcd' },
+    { maxLength: 6, expected: 'abcd😀' },
+  ])('does not split an emoji at "maxLength" of $maxLength', async ({ maxLength, expected }) => {
+    const { textInput, events } = await renderTextInputWithToolkit({ maxLength });
+
+    const user = userEvent.setup();
+    await user.paste(textInput, 'abcd😀');
+
+    expect(textInput).toHaveDisplayValue(expected);
+    expect(lastEventPayload(events, 'changeText')).toBe(expected);
+  });
+
   it('sets native state value for unmanaged text inputs', async () => {
     await render(<TextInput testID="input" />);
 
