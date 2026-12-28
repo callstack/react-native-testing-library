@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Button, Image, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Image, Pressable, Text, TextInput, View } from 'react-native';
 
 import { getDefaultNormalizer, render, screen, within } from '../..';
 
@@ -31,9 +31,9 @@ type MyButtonProps = {
   onPress: () => void;
 };
 const MyButton = ({ children, onPress }: MyButtonProps) => (
-  <TouchableOpacity onPress={onPress}>
+  <Pressable onPress={onPress}>
     <Text>{children}</Text>
-  </TouchableOpacity>
+  </Pressable>
 );
 
 const Banana = () => {
@@ -320,7 +320,9 @@ describe('supports TextMatch options', () => {
     await render(
       <View>
         <Text testID="text">Text and details</Text>
-        <Button testID="button" title="Button and a detail" onPress={jest.fn()} />
+        <Pressable testID="button">
+          <Text>Button and a detail</Text>
+        </Pressable>
       </View>,
     );
 
@@ -367,7 +369,9 @@ describe('supports TextMatch options', () => {
     await render(
       <View>
         <Text testID="text">Text and details</Text>
-        <Button testID="button" title="Button and a DeTAil" onPress={jest.fn()} />
+        <Pressable testID="button">
+          <Text>Button and a DeTAil</Text>
+        </Pressable>
       </View>,
     );
 

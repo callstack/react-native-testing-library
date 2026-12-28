@@ -10,16 +10,18 @@ import {
   ScrollView,
   Text,
   TextInput,
-  TouchableHighlight,
-  TouchableNativeFeedback,
-  TouchableOpacity,
-  TouchableWithoutFeedback,
   View,
 } from 'react-native';
 
 import { fireEvent, render, screen } from '../..';
 import { configure } from '../../config';
 import { _console, logger } from '../../helpers/logger';
+import {
+  TouchableHighlight,
+  TouchableNativeFeedback,
+  TouchableOpacity,
+  TouchableWithoutFeedback,
+} from '../../test-utils/deprecated-components';
 import { getEventHandlerName } from '../handler';
 import { nativeState } from '../native-state';
 
@@ -81,9 +83,9 @@ test('fireEvent.press returns undefined when event handler returns a value', asy
 test('fireEvent bubbles event to parent handler', async () => {
   const onPress = jest.fn();
   await render(
-    <TouchableOpacity onPress={onPress}>
+    <Pressable onPress={onPress}>
       <Text>Press me</Text>
-    </TouchableOpacity>,
+    </Pressable>,
   );
   await fireEvent.press(screen.getByText('Press me'));
   expect(onPress).toHaveBeenCalled();
@@ -1027,9 +1029,9 @@ test('fireEvent bubbles to a composite component through a keyed fragment with m
 
 test('fireEvent fires custom event (onCustomEvent) on composite component', async () => {
   const CustomComponent = ({ onCustomEvent }: { onCustomEvent: (data: string) => void }) => (
-    <TouchableOpacity onPress={() => onCustomEvent('event data')}>
+    <Pressable onPress={() => onCustomEvent('event data')}>
       <Text>Custom</Text>
-    </TouchableOpacity>
+    </Pressable>
   );
   const handler = jest.fn();
   await render(<CustomComponent onCustomEvent={handler} />);
@@ -1039,9 +1041,9 @@ test('fireEvent fires custom event (onCustomEvent) on composite component', asyn
 
 test('fireEvent fires event with custom prop name (handlePress) on composite component', async () => {
   const MyButton = ({ handlePress }: { handlePress: () => void }) => (
-    <TouchableOpacity onPress={handlePress}>
+    <Pressable onPress={handlePress}>
       <Text>Button</Text>
-    </TouchableOpacity>
+    </Pressable>
   );
   const handler = jest.fn();
   await render(<MyButton handlePress={handler} />);
@@ -1060,11 +1062,11 @@ test('fireEvent calls handler on element when both element and parent have handl
   const childHandler = jest.fn();
   const parentHandler = jest.fn();
   await render(
-    <TouchableOpacity onPress={parentHandler}>
+    <Pressable onPress={parentHandler}>
       <Pressable testID="child" onPress={childHandler}>
         <Text>Press me</Text>
       </Pressable>
-    </TouchableOpacity>,
+    </Pressable>,
   );
   await fireEvent.press(screen.getByTestId('child'));
   expect(childHandler).toHaveBeenCalledTimes(1);
@@ -1181,9 +1183,9 @@ describe('disabled elements', () => {
 
   test('ignores custom disabled prop on composite component (only respects native disabled)', async () => {
     const TestComponent = ({ onPress }: { onPress: () => void; disabled?: boolean }) => (
-      <TouchableOpacity onPress={onPress}>
+      <Pressable onPress={onPress}>
         <Text>Trigger Test</Text>
-      </TouchableOpacity>
+      </Pressable>
     );
     const handlePress = jest.fn();
     await render(<TestComponent onPress={handlePress} disabled={true} />);
@@ -1819,9 +1821,9 @@ describe('responder system', () => {
     }) {
       return (
         <View>
-          <TouchableOpacity onPress={onPress} disabled={someProp}>
+          <Pressable onPress={onPress} disabled={someProp}>
             <Text>Trigger</Text>
-          </TouchableOpacity>
+          </Pressable>
         </View>
       );
     }

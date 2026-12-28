@@ -1,5 +1,5 @@
 import React from 'react';
-import { Button, Text, TextInput, View } from 'react-native';
+import { Pressable, Text, TextInput, View } from 'react-native';
 
 import { render, screen } from '../..';
 
@@ -31,7 +31,7 @@ test('getByTestId returns only native elements', async () => {
       <Text testID="text">Text</Text>
       <TextInput testID="textInput" />
       <View testID="view" />
-      <Button testID="button" title="Button" onPress={jest.fn()} />
+      <Pressable testID="button" />
       <MyComponent testID="myComponent" />
     </View>,
   );
@@ -60,7 +60,7 @@ test('supports a regex matcher', async () => {
       <Text testID="text">Text</Text>
       <TextInput testID="textInput" />
       <View testID="view" />
-      <Button testID="button" title="Button" onPress={jest.fn()} />
+      <Pressable testID="button" />
       <MyComponent testID="myComponent" />
     </View>,
   );

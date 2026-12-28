@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { fireEvent, render, screen, waitForElementToBeRemoved } from '..';
 
@@ -18,9 +18,9 @@ const TestSetup = ({ shouldUseDelay = true }) => {
     <View>
       {isAdded && <Text>Observed Element</Text>}
 
-      <TouchableOpacity onPress={removeElement}>
+      <Pressable onPress={removeElement}>
         <Text>Remove Element</Text>
-      </TouchableOpacity>
+      </Pressable>
     </View>
   );
 };
