@@ -53,6 +53,7 @@ export const DIRECT_EVENT_TYPES = [
   'drawerSlide',
   'drawerStateChanged',
   'error',
+  'insertInputSuggestion',
   'keyPressSync',
   'layout',
   'load',

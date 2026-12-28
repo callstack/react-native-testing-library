@@ -32,6 +32,7 @@ const TEXT_EDITING_EVENT_TYPES = new Set([
   'changeSync',
   'endEditing',
   'focus',
+  'insertInputSuggestion',
   'keyPress',
   'keyPressSync',
   'submitEditing',
