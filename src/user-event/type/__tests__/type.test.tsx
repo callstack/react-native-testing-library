@@ -422,6 +422,27 @@ describe('type()', () => {
     expect(handleKeyPress).toHaveBeenCalledTimes(3);
   });
 
+  test('delivers a supplementary character in a single change', async () => {
+    const onChangeText = jest.fn();
+    await renderTextInputWithToolkit({ onChangeText });
+    await userEvent.type(screen.getByTestId('input'), '😀');
+    expect(onChangeText.mock.calls).toEqual([['😀']]);
+  });
+
+  test('rejects the whole character if only one UTF-16 unit fits', async () => {
+    await renderTextInputWithToolkit({ maxLength: 2 });
+    const input = screen.getByTestId('input');
+    await userEvent.type(input, 'a😀');
+    expect(input).toHaveDisplayValue('a');
+  });
+
+  test('deletes both halves of a surrogate pair with one Backspace', async () => {
+    await renderTextInputWithToolkit({ defaultValue: 'a😀' });
+    const input = screen.getByTestId('input');
+    await userEvent.type(input, '{Backspace}');
+    expect(input).toHaveDisplayValue('a');
+  });
+
   test('respects the "maxLength" prop', async () => {
     const { events } = await renderTextInputWithToolkit({ maxLength: 2 });
 

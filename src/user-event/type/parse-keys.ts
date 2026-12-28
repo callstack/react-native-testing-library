@@ -6,7 +6,7 @@ export function parseKeys(text: string) {
   let remainingText = text;
   while (remainingText) {
     const [token, rest] = getNextToken(remainingText);
-    if (token.length > 1 && !knownKeys.has(token)) {
+    if (token.length > 1 && !knownKeys.has(token) && Array.from(token).length > 1) {
       throw new Error(`Unknown key "${token}" in "${text}"`);
     }
 
@@ -37,5 +37,6 @@ function getNextToken(text: string): [string, string] {
     return ['Enter', text.slice(1)];
   }
 
-  return [text[0], text.slice(1)];
+  const size = (text.codePointAt(0) ?? 0) > 0xffff ? 2 : 1;
+  return [text.slice(0, size), text.slice(size)];
 }

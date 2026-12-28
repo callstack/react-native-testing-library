@@ -141,7 +141,7 @@ function applyKey(text: string, key: string) {
   }
 
   if (key === 'Backspace') {
-    return text.slice(0, -1);
+    return text.replace(/.$/su, '');
   }
 
   return text + key;
