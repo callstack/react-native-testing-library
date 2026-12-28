@@ -170,7 +170,10 @@ function getAriaLabelledByIds(instance: TestInstance): string[] {
   const props = getHostProps(instance);
   const ariaLabelledBy = props['aria-labelledby'];
   if (typeof ariaLabelledBy === 'string') {
-    return [ariaLabelledBy];
+    // External fact: React Native splits `aria-labelledby` on commas, but `TextInput` and `Image` pass
+    // it to the native view as one ID. If we split it there, tests find a label that devices do not.
+    const isSingleId = isHostTextInput(instance) || isHostImage(instance);
+    return isSingleId ? [ariaLabelledBy] : ariaLabelledBy.split(/\s*,\s*/g);
   }
 
   const accessibilityLabelledBy = props.accessibilityLabelledBy;

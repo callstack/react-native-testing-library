@@ -39,6 +39,9 @@ with v14.
 - `fireEvent` calls the handler of a composite component from the latest render. Before, when
   React skipped the host element on a re-render, for example because it was memoized, an event
   could call the handler from an earlier render.
+- `aria-labelledby` accepts a comma-separated list of IDs, as React Native does, so `*ByLabelText`,
+  `*ByRole` with `name`, and `toHaveAccessibleName()` find the referenced labels. On `TextInput` and
+  `Image` it is still one ID, because React Native does not split it there.
 - Matcher type declarations no longer depend on the global `jest` namespace, fixing `TS2694` in
   TypeScript projects without `@types/jest` (e.g. when using `@jest/globals` or Vitest with
   `skipLibCheck: false`).

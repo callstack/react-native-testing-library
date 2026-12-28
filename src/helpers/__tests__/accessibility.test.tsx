@@ -510,6 +510,68 @@ describe('computeAriaLabel', () => {
     expect(computeAriaLabel(screen.getByTestId('subject'))).toEqual('Image Alt');
   });
 
+  test.each([
+    'first-label,second-label',
+    'first-label, second-label',
+    'first-label , second-label',
+  ])(
+    'concatenates labels referenced by comma-separated aria-labelledby "%s"',
+    async (ariaLabelledBy) => {
+      await render(
+        <View>
+          <View testID="subject" aria-labelledby={ariaLabelledBy} />
+          <Text nativeID="first-label">First</Text>
+          <Text nativeID="second-label">Second</Text>
+        </View>,
+      );
+
+      expect(computeAriaLabel(screen.getByTestId('subject'))).toBe('First Second');
+    },
+  );
+
+  test('joins aria-labelledby labels in reference order, not in render order', async () => {
+    await render(
+      <View>
+        <View testID="subject" aria-labelledby="second-label, first-label" />
+        <Text nativeID="first-label">First</Text>
+        <Text nativeID="second-label">Second</Text>
+      </View>,
+    );
+
+    expect(computeAriaLabel(screen.getByTestId('subject'))).toBe('Second First');
+  });
+
+  test('prefers comma-separated aria-labelledby over accessibilityLabelledBy', async () => {
+    await render(
+      <View>
+        <View
+          testID="subject"
+          aria-labelledby="first-label, second-label"
+          accessibilityLabelledBy="other-label"
+        />
+        <Text nativeID="first-label">First</Text>
+        <Text nativeID="second-label">Second</Text>
+        <Text nativeID="other-label">Other</Text>
+      </View>,
+    );
+
+    expect(computeAriaLabel(screen.getByTestId('subject'))).toBe('First Second');
+  });
+
+  test('treats aria-labelledby on TextInput and Image as one ID', async () => {
+    await render(
+      <View>
+        <TextInput testID="input" aria-labelledby="first-label, second-label" />
+        <Image testID="image" aria-labelledby="first-label, second-label" />
+        <Text nativeID="first-label">First</Text>
+        <Text nativeID="second-label">Second</Text>
+      </View>,
+    );
+
+    expect(computeAriaLabel(screen.getByTestId('input'))).toBeUndefined();
+    expect(computeAriaLabel(screen.getByTestId('image'))).toBeUndefined();
+  });
+
   test('returns undefined when aria-labelledby references non-existent element', async () => {
     await render(<View testID="subject" aria-labelledby="non-existent-id" />);
     expect(computeAriaLabel(screen.getByTestId('subject'))).toBeUndefined();
