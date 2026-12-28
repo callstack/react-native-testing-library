@@ -93,13 +93,34 @@ The event object throws when:
 - `timeStamp` isn't a finite number.
 - `dispatch` isn't `'direct'` or `'bubbling'`.
 
-The `SyntheticEvent` has:
+The handler gets a `SyntheticEvent` of this shape (simplified):
 
-- `type`: the event type in lowercase, e.g. `'pointerdown'`. [Press events](#press-events) have `'responderGrant'` or `'responderRelease'`.
-- `nativeEvent`, `timeStamp`, `bubbles`, `cancelable`, `defaultPrevented` and `isTrusted`.
-- `target`: the host element the event was dispatched to, the same object queries return.
-- `currentTarget` and `eventPhase`: the element whose handler runs and the dispatch phase. They are reset after the dispatch.
-- `stopPropagation()`, `stopImmediatePropagation()`, `preventDefault()`, `composedPath()`, `isPropagationStopped()`, `isDefaultPrevented()` and `persist()` (a no-op).
+```ts
+type SyntheticEvent = {
+  type: string; // Lowercase, e.g. 'pointerdown'
+  nativeEvent: Record<string, unknown>; // Includes any default payload
+  timeStamp: number;
+
+  target: TestInstance; // Host element the event was dispatched to
+  currentTarget: TestInstance | null; // Element whose handler runs
+  eventPhase: 0 | 1 | 2 | 3; // None, capturing, at target, bubbling
+
+  bubbles: boolean;
+  cancelable: boolean;
+  defaultPrevented: boolean;
+  isTrusted: boolean;
+
+  stopPropagation(): void;
+  stopImmediatePropagation(): void;
+  preventDefault(): void;
+  isPropagationStopped(): boolean;
+  isDefaultPrevented(): boolean;
+  composedPath(): TestInstance[];
+  persist(): void; // Does nothing
+};
+```
+
+After the dispatch, `currentTarget` is `null` and `eventPhase` is `0`. [Press events](#press-events) have the `type` `'responderGrant'` or `'responderRelease'`.
 
 ```tsx
 import { fireEvent, render, screen } from '@testing-library/react-native';
