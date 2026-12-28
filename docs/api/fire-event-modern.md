@@ -198,12 +198,19 @@ Third-party native components render as host elements with all their props in Je
 The handler props follow the event type: `pageSelected` calls `onPageSelected`, and `onPageSelectedCapture` for `'bubbling'`. Without `dispatch`, an event type React Native doesn't know throws.
 
 ```tsx
-import { fireEvent, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import PagerView from 'react-native-pager-view'; // or another native component
 
-// `pager` is the host element of a native pager component.
-await fireEvent(screen.getByTestId('pager'), 'pageSelected', {
-  nativeEvent: { position: 1 },
-  dispatch: 'direct',
+test('fires a third-party native event', async () => {
+  const onPageSelected = jest.fn();
+  await render(<PagerView testID="pager" onPageSelected={onPageSelected} />);
+
+  await fireEvent(screen.getByTestId('pager'), 'pageSelected', {
+    nativeEvent: { position: 1 },
+    dispatch: 'direct',
+  });
+
+  expect(onPageSelected.mock.calls[0][0].nativeEvent).toEqual({ position: 1 });
 });
 ```
 

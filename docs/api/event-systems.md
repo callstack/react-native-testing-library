@@ -29,7 +29,7 @@ Each API has a reference page per event system:
 
 ## How to enable the modern event system
 
-Add these two lines to your Jest setup file:
+Add this to your Jest setup file:
 
 ```ts title=jest-setup.ts
 // Type-checks `fireEvent` arguments for the modern event system.
@@ -82,7 +82,7 @@ Modern `fireEvent` calls only props of host elements. It throws for event types 
 await fireEvent(list, 'contentSizeChange', 320, 1200);
 await fireEvent(datePicker, 'onInputChange', '2024-01-01');
 await fireEvent(input, 'changeText', 'Hello');
-// After
+// After: import `UNSAFE_invokeHandler` from '@testing-library/react-native'
 await UNSAFE_invokeHandler(list, 'onContentSizeChange', 320, 1200);
 await UNSAFE_invokeHandler(datePicker, 'onInputChange', '2024-01-01');
 await fireEvent.changeText(input, 'Hello');
@@ -128,6 +128,18 @@ await fireEvent.scroll(screen.getByTestId('scroll-view'), { nativeEvent });
 ### 8. Fix events a device wouldn't emit
 
 Modern `fireEvent` drops events a device wouldn't emit from the element, e.g. `focus` on a non-editable `TextInput`. Both `fireEvent` and `userEvent` drop a press inside a `display: 'none'` view. A test that relied on such an event now calls no handler, and `eventDiagnostics` names the reason. See [Device checks](./fire-event-modern.md#device-checks).
+
+If the test checks that the element ignores the event, assert that. Otherwise, render the element in a state that can receive the event.
+
+```tsx
+await render(<TextInput testID="input" editable={false} onFocus={onFocus} />);
+await fireEvent(screen.getByTestId('input'), 'focus');
+
+// Before
+expect(onFocus).toHaveBeenCalled();
+// After
+expect(onFocus).not.toHaveBeenCalled();
+```
 
 ### 9. Check handlers of ancestors
 
