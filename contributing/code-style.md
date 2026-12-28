@@ -16,7 +16,21 @@ Make the code explain itself with names, small functions, types and tests. The `
 
 `External fact:` and `Ref:` comments have a maximum of 4 lines. Put them next to the code that depends on them, not in a guide. Do not use them to excuse a workaround: fix the cause, or tell the reviewer. Lint checks only the form, so check in the review that each fact is true, comes from outside our code, and is still necessary.
 
-To change or remove a comment, follow the steps in [AGENTS.md](../AGENTS.md#comments).
+### Change or remove a comment
+
+Do not delete a comment only to pass lint. Use the first step that fits:
+
+1. **Noise:** it repeats the code, or is stale. Delete it.
+2. **Excuse:** it excuses a hack, or is a `TODO`. Do the work if it is part of your task. Else file an issue, then delete the comment. If you cannot file an issue, list it in the pull request description.
+3. **Description:** it says what the code is. Use a better name, a smaller function or a type.
+4. **Behavior:** it says how our code must behave. Add a test, then delete the comment.
+5. **External fact:** it is a fact from outside our code, and a test cannot show it. Write `// External fact: <text>`, and say what breaks if a person ignores it. For the source of copied code or a value, write `// Ref: <url>`.
+6. **Decision:** it explains our own choice. Refer to the issue, pull request or wiki page that has the decision, such as `// Ref: <url>`. If you cannot find one, ask. Do not invent a reference.
+
+- If a useful comment already has a reference, put the reference first: `// Safari drops the event (#12)` becomes `// Ref: #12 Safari drops the event`.
+- Do not move the text to a long name, to JSDoc or to a disable comment.
+- Do not export an item only to keep its JSDoc.
+- Do not run `oxlint --suppress-all`, although Oxlint suggests it. It hides new comments.
 
 ## File Layout
 

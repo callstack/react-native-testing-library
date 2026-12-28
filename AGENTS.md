@@ -2,7 +2,7 @@
 
 `@testing-library/react-native` is a TypeScript/Jest library for testing React Native components with user-focused testing patterns.
 
-- Package manager: `pnpm` (`pnpm@12.30.1`)
+- Package manager: `pnpm` (see `packageManager` in `package.json` for the version)
 - Common commands:
   - `pnpm test`
   - `pnpm test:ci`
@@ -40,28 +40,19 @@ Notes:
 - `refs/` is read-only. Never edit it or import from it in `src/`.
 - Submodules are pinned to fixed commits and can differ from `node_modules/`. For behavior this library runs against, check `node_modules/`.
 - Refresh with `git submodule update --remote --depth 1`. Moved refs show as modified pointers in `git status`. Bump them in their own PR, never in unrelated work.
-- If `refs/` is empty, run `git submodule update --init --depth 1`.
+- A fresh clone has empty submodule folders. When you need an upstream source, initialize only that submodule: `git submodule update --init --depth 1 -- refs/<name>`.
 - Tooling ignores `refs/` (Jest, Oxlint, oxfmt, `tsc`). Keep it that way when changing configs.
 
 ## Agent rules
 
+### Git
+
+- Preserve unrelated changes in the working tree. Stage only the files that belong to your task.
+- Before you open a pull request, run `pnpm validate` and follow the [pull request guidelines](contributing/git-workflow.md#pull-requests).
+
 ### Comments
 
-The lint rule `no-excuses/no-comments` reports most comments in `src/`, tests included. Do not delete a comment only to pass lint. Use the first step that fits:
-
-1. **Noise:** it repeats the code, or is stale. Delete it.
-2. **Excuse:** it excuses a hack, or is a `TODO`. Do the work if it is part of your task. Else file an issue, then delete the comment. If you cannot file an issue, list it in the pull request description.
-3. **Description:** it says what the code is. Use a better name, a smaller function or a type.
-4. **Behavior:** it says how our code must behave. Add a test, then delete the comment.
-5. **External fact:** it is a fact from outside our code, and a test cannot show it. Write `// External fact: <text>`, and say what breaks if a person ignores it. For the source of copied code or a value, write `// Ref: <url>`.
-6. **Decision:** it explains our own choice. Refer to the issue, pull request or wiki page that has the decision, such as `// Ref: <url>`. If you cannot find one, ask. Do not invent a reference.
-
-- If a useful comment already has a reference, put the reference first: `// Safari drops the event (#12)` becomes `// Ref: #12 Safari drops the event`.
-- Do not move the text to a long name, to JSDoc or to a disable comment.
-- Do not export an item only to keep its JSDoc.
-- Do not run `oxlint --suppress-all`, although Oxlint suggests it. It hides new comments.
-
-See [Comments](contributing/code-style.md#comments) for the permitted comments.
+Lint reports most comments in `src/`, tests included. Do not delete a comment only to pass lint. Follow [Change or remove a comment](contributing/code-style.md#change-or-remove-a-comment).
 
 ### pnpm projects
 
