@@ -499,7 +499,7 @@ For example, after removing `concurrentRoot`, `createNodeMock`, or `unstable_val
 
 _Added in v14.3.0_
 
-v14 has two event systems. The legacy one is the default, so upgrading doesn't require this step. We recommend switching to the modern one:
+v14 has two event systems. The legacy one is the default, so you can upgrade to v14 without switching. We recommend switching to the modern one:
 
 - Events are dispatched as in React Native: bubbling events reach ancestors, direct events reach only the element, and handlers receive a `SyntheticEvent`.
 - `fireEvent` doesn't call handlers for events a device wouldn't emit, so tests are less likely to pass for behavior that can't happen in the app.

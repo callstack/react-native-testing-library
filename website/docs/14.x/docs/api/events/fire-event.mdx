@@ -29,7 +29,7 @@ Some events are direct in React Native: they are delivered only to the host elem
 
 Events with these names bubble without a warning to other handlers, such as an `onLoad` prop of your own composite component.
 
-Unlike User Event, `fireEvent(instance, eventType, ...data)` doesn't create an event object: it passes the `data` arguments to the handler as they are, so build the event object yourself when the handler needs one. Convenience helpers such as `fireEvent.press` and `fireEvent.scroll` are different: they create a default event object and accept one optional object to merge into it.
+Unlike User Event, `fireEvent(instance, eventType, ...data)` doesn't create an event object. It passes the `data` arguments to the handler as they are, so build the event object yourself when the handler needs one. Convenience helpers such as `fireEvent.press` and `fireEvent.scroll` are different: they create a default event object and accept one optional object to merge into it.
 
 This function uses async `act` internally to execute all pending React updates during event handling. It resolves to the handler's return value.
 

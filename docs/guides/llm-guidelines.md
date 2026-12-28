@@ -96,7 +96,7 @@ Since v14.3.0, RNTL has two event systems. Check which one the project uses befo
 - **Modern**: follow [Fire Event (modern)](../api/fire-event-modern.md) and [User Event (modern)](../api/user-event-modern.md).
 - **Legacy** (no such call, the v14 default): follow [Fire Event](../api/fire-event.md) and [User Event](../api/user-event.md).
 
-Rules that most often break modern tests:
+Follow these rules to avoid the most common failures in modern tests:
 
 - **No `on` prefix**: `fireEvent(input, 'focus')`, not `'onFocus'`.
 - **Payloads go in `nativeEvent`**: `fireEvent(view, 'layout', { nativeEvent: { layout } })`. Only `nativeEvent`, `timeStamp` and `dispatch` are allowed, and at most one event object.

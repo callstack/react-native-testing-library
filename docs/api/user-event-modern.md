@@ -163,7 +163,7 @@ Simulates focusing a `TextInput`, typing `text` one character at a time, and lea
 
 The sequence depends on the `multiline` prop and the options.
 
-Events marked _bubbling_ get a `SyntheticEvent` and also reach handlers of the ancestors of the `TextInput`. The others reach only the `TextInput`.
+Events marked _bubbling_ also reach handlers of the ancestors of the `TextInput`. The others reach only the `TextInput`.
 
 **Entering the element**:
 
@@ -293,14 +293,14 @@ await user.scrollTo(scrollView, { y: 100, momentumY: 200 });
 
 Simulates a user scrolling a host `ScrollView`. `FlatList` and `SectionList` are accepted, as they render a host `ScrollView`. Throws for other elements.
 
-Pass options matching the scroll direction, otherwise it throws:
+Pass options that match the scroll direction. Options for the other direction throw an error:
 
 - Vertical `ScrollView` (default, or `horizontal={false}`): `y`, and optionally `momentumY`.
 - Horizontal `ScrollView` (`horizontal={true}`): `x`, and optionally `momentumX`.
 
-Each scroll has a drag part, the user moving the content with a finger to `y` or `x`, optionally followed by a momentum part, the content moving on after the finger lifts, to `momentumY` or `momentumX`.
+Each scroll starts with a drag: the user moves the content with a finger to `y` or `x`. An optional momentum scroll can follow. In it, the content keeps moving to `momentumY` or `momentumX` after the finger lifts.
 
-The scroll starts where the previous one ended, or at the position from the last [`fireEvent.scroll()`](./fire-event-modern.md#scroll), and at `{ x: 0, y: 0 }` initially.
+The scroll starts at the current position of the `ScrollView`, initially `{ x: 0, y: 0 }`. Earlier `scrollTo()` calls, and [`fireEvent.scroll()`](./fire-event-modern.md#scroll) calls with a `contentOffset`, change this position.
 
 ### Options
 

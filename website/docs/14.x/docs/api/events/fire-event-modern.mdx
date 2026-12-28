@@ -30,7 +30,7 @@ type FireEventInit = {
 };
 ```
 
-Fires one native event on a host element, as a device would emit it. It creates a [`SyntheticEvent`](#event-object) from `event` and [dispatches](#dispatch) it to host element handlers. It runs inside async `act`, so state updates from handlers are rendered when the promise resolves. It resolves to `undefined`.
+`fireEvent` creates a [`SyntheticEvent`](#event-object) from `event` and [dispatches](#dispatch) it to host element handlers. It runs inside async `act`, so state updates from handlers are rendered when the promise resolves. It resolves to `undefined`.
 
 - `instance`: the element the event starts from, e.g. from a `screen` query.
 - `eventType`: the React Native event name, without the `on` prefix, e.g. `'focus'`. See [Event type](#event-type).
@@ -126,8 +126,8 @@ test('fires layout with a payload', async () => {
 
 These event types get the payload a device would send, with the `nativeEvent` you pass deep merged onto it. Nested objects are merged; arrays and other values are replaced.
 
-- Touch events (`touchStart`, `touchMove`, `touchEnd`, `touchCancel`) and [press events](#press-events): a touch at `0, 0` (`identifier`, `locationX`, `locationY`, `pageX`, `pageY`, `target`, `timestamp`). `changedTouches` holds the touch. `touches` holds it while the touch lasts: for `touchStart`, `touchMove`, `pressIn` and `longPress`. It is empty for the others. Pass `changedTouches` or `touches` to replace them.
-- Scroll events (`scroll`, `scrollBeginDrag`, `scrollEndDrag`, `momentumScrollBegin`, `momentumScrollEnd`): the same payload as [`fireEvent.scroll()`](#scroll).
+- Touch events (`touchStart`, `touchMove`, `touchEnd`, `touchCancel`) and [press events](#press-events) get a touch at `0, 0`. The touch has `identifier`, `locationX`, `locationY`, `pageX`, `pageY`, `target` and `timestamp`. `changedTouches` holds it, and `touches` holds it only for `touchStart`, `touchMove`, `pressIn` and `longPress`. Pass `changedTouches` or `touches` to replace them.
+- Scroll events (`scroll`, `scrollBeginDrag`, `scrollEndDrag`, `momentumScrollBegin`, `momentumScrollEnd`) get the same payload as [`fireEvent.scroll()`](#scroll).
 
 Other event types, and any event fired with `dispatch`, get `nativeEvent` exactly as you pass it.
 
@@ -237,9 +237,9 @@ Fired this way, `press` is a native event and skips the [Press events](#press-ev
 
 `fireEvent` doesn't call handlers for events a device wouldn't emit from the element:
 
-- **Touch and pointer events** (`touchStart`, `touchMove`, `touchEnd`, `touchCancel`, `click` and `pointer*` except pointer capture events) go to the element a touch would hit. When `pointerEvents` blocks the element, they go to its nearest ancestor that `pointerEvents` doesn't block, which becomes `event.target`. They are dropped when `pointerEvents` blocks every element. `disabled` doesn't block them.
+- **Touch and pointer events** (`touchStart`, `touchMove`, `touchEnd`, `touchCancel`, `click` and `pointer*` except pointer capture events) go to the element a touch would hit. When `pointerEvents` blocks the element, they go to its nearest ancestor that `pointerEvents` doesn't block, which becomes `event.target`. They are dropped when `pointerEvents` blocks the element and all its ancestors. `disabled` doesn't block them.
 - **`display: 'none'`**: touch and pointer events, and [press events](#press-events), are dropped on an element hidden by `display: 'none'` on itself or an ancestor. This also applies to an element that became hidden after you queried it.
-- **Text editing events** (`focus`, `blur`, `change`, `changeSync`, `endEditing`, `insertInputSuggestion`, `keyPress`, `keyPressSync`, `submitEditing`) fired on a `TextInput`, or on a `Text` nested in one, go to the `TextInput`. They are dropped when the `TextInput` is not editable (`editable={false}` or `readOnly`). On other elements they go to the element itself.
+- **Text editing events** go to the `TextInput` when fired on it or on a `Text` nested in it. They are `focus`, `blur`, `change`, `changeSync`, `endEditing`, `insertInputSuggestion`, `keyPress`, `keyPressSync` and `submitEditing`. They are dropped when the `TextInput` is not editable (`editable={false}` or `readOnly`). On other elements they go to the element itself.
 - **Disabled `Switch`**: `change` is dropped.
 
 Other events, like `layout`, `scroll`, `selectionChange` and `contentSizeChange`, reach the element whatever its `pointerEvents`, `disabled` or `editable` props. Events fired with `dispatch` skip these checks.

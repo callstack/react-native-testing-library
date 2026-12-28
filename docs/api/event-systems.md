@@ -3,7 +3,7 @@
 The event system decides which handlers `fireEvent` and `userEvent` call, and what those handlers receive. RNTL has two event systems, selected with the [`eventSystem`](./configuration.md#eventsystem-option) option:
 
 - **Legacy** (`'legacy'`, default in v14): the simplified system RNTL has used from the beginning. `fireEvent` calls the first matching handler prop it finds, with the arguments you pass.
-- **Modern** (`'modern'`, recommended, added in v14.3.0): simulates React Native's event dispatch, with bubbling and direct events and `SyntheticEvent` objects. We plan to make it the default in the next major release.
+- **Modern** (`'modern'`, recommended, added in v14.3.0): simulates React Native's event dispatch, with [bubbling and direct events](./fire-event-modern.md#dispatch) and `SyntheticEvent` objects. We plan to make it the default in the next major release.
 
 With the modern one, tests are less likely to pass for behavior that can't happen in the app, and presses don't wait for timers.
 
@@ -17,15 +17,15 @@ Each API has a reference page per event system:
 
 ## Key differences
 
-|                               | Legacy                                                    | Modern                                                                      |
-| ----------------------------- | --------------------------------------------------------- | --------------------------------------------------------------------------- |
-| Event dispatch                | Calls the first handler found, walking up from the target | Bubbling and direct events, as in React Native                              |
-| Event object                  | What you pass, as any number of arguments                 | One `SyntheticEvent`, with your payload in `nativeEvent`                    |
-| Handlers called               | Props of host and composite components                    | Props of host elements, and press callbacks of `Pressable` and `Touchable*` |
-| Event type names              | With or without the `on` prefix                           | Without the `on` prefix; unknown types need `dispatch`                      |
-| Events a device wouldn't emit | Some are blocked: `pointerEvents`, disabled, non-editable | Dropped as on a device, also for `display: 'none'` and a disabled `Switch`  |
-| `fireEvent` result            | The handler's return value                                | `undefined`                                                                 |
-| `press()` and `longPress()`   | Wait for Pressability's timers (130 ms, 500 ms)           | Call the press callbacks directly, without waiting                          |
+|                               | Legacy                                                                              | Modern                                                                      |
+| ----------------------------- | ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Event dispatch                | Calls the first handler found, walking up from the target                           | Bubbling and direct events, as in React Native                              |
+| Event object                  | What you pass, as any number of arguments                                           | One `SyntheticEvent`, with your payload in `nativeEvent`                    |
+| Handlers called               | Props of host and composite components                                              | Props of host elements, and press callbacks of `Pressable` and `Touchable*` |
+| Event type names              | With or without the `on` prefix                                                     | Without the `on` prefix; unknown types need `dispatch`                      |
+| Events a device wouldn't emit | Some are blocked: `pointerEvents`, disabled, non-editable                           | Dropped as on a device, also for `display: 'none'` and a disabled `Switch`  |
+| `fireEvent` result            | The handler's return value                                                          | `undefined`                                                                 |
+| `press()` and `longPress()`   | Wait for the timers of Pressability, React Native's press handling (130 ms, 500 ms) | Call the press callbacks directly, without waiting                          |
 
 ## How to enable the modern event system
 
@@ -145,7 +145,7 @@ expect(onFocus).not.toHaveBeenCalled();
 
 Bubbling events now also reach ancestors, so check tests that assert a handler is not called.
 
-A press goes to the touch responder, the element that handles the touch on a device. For example, a `TextInput` inside a `Pressable` keeps the press, and the `Pressable` doesn't get it.
+Press callbacks don't bubble. A press goes to the touch responder, the element that handles the touch on a device. For example, a `TextInput` inside a `Pressable` keeps the press, so the `Pressable`'s `onPress` isn't called.
 
 ## Next
 
