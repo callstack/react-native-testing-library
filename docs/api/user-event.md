@@ -1,6 +1,6 @@
 # User Event interactions
 
-> **Default** in v14. The modern event system is recommended. [How to switch](./event-systems.md#enable). See the [modern version](./user-event-modern.md).
+> **Default** in v14. The modern event system is recommended. [How to switch](./event-systems.md#enable). If your Jest setup calls `configure({ eventSystem: 'modern' })`, use the [modern version](./user-event-modern.md).
 
 ## Comparison with Fire Event API
 

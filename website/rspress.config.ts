@@ -248,7 +248,15 @@ const sidebar14x = {
           text: 'Triggering events',
           items: [
             { text: 'Fire Event', link: '/14.x/docs/api/events/fire-event' },
+            {
+              text: 'Fire Event (modern)',
+              link: '/14.x/docs/api/events/fire-event-modern',
+            },
             { text: 'User Event', link: '/14.x/docs/api/events/user-event' },
+            {
+              text: 'User Event (modern)',
+              link: '/14.x/docs/api/events/user-event-modern',
+            },
             {
               text: 'Event Systems',
               link: '/14.x/docs/api/events/event-systems',
@@ -349,7 +357,15 @@ const sidebarDefault = {
           text: 'Triggering events',
           items: [
             { text: 'Fire Event', link: '/docs/api/events/fire-event' },
+            {
+              text: 'Fire Event (modern)',
+              link: '/docs/api/events/fire-event-modern',
+            },
             { text: 'User Event', link: '/docs/api/events/user-event' },
+            {
+              text: 'User Event (modern)',
+              link: '/docs/api/events/user-event-modern',
+            },
             {
               text: 'Event Systems',
               link: '/docs/api/events/event-systems',

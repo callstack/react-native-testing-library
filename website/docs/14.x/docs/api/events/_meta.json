@@ -1,5 +1,7 @@
 [
   { "type": "file", "name": "fire-event", "label": "Fire Event" },
+  { "type": "file", "name": "fire-event-modern", "label": "Fire Event (modern)" },
   { "type": "file", "name": "user-event", "label": "User Event" },
+  { "type": "file", "name": "user-event-modern", "label": "User Event (modern)" },
   { "type": "file", "name": "event-systems", "label": "Event Systems" }
 ]

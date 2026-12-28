@@ -250,7 +250,8 @@ function normalizeEventSystemSwitch(markdown) {
 
       return (
         `> **Default** in v14. The modern event system is recommended. [How to switch](${enable}). ` +
-        `See the [modern version](/docs/api/events/${api}-modern).`
+        `If your Jest setup calls \`configure({ eventSystem: 'modern' })\`, use the ` +
+        `[modern version](/docs/api/events/${api}-modern).`
       );
     },
   );

@@ -51,9 +51,18 @@ export function EventSystemSwitch({ api, current }: EventSystemSwitchProps) {
 
   // Markdown has no switch, so it also links to the counterpart page.
   if (isMarkdown) {
+    const counterpartLink = link(pageHref(counterpart), `${counterpart} version`);
     return (
       <blockquote>
-        {note} See the {link(pageHref(counterpart), `${counterpart} version`)}.
+        {note}{' '}
+        {current === 'legacy' ? (
+          <>
+            If your Jest setup calls <code>{"configure({ eventSystem: 'modern' })"}</code>, use the{' '}
+            {counterpartLink}.
+          </>
+        ) : (
+          <>See the {counterpartLink}.</>
+        )}
       </blockquote>
     );
   }
