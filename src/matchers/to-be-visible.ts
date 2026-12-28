@@ -5,7 +5,6 @@ import type { TestInstance } from 'test-renderer';
 
 import { isHiddenFromAccessibility } from '../helpers/accessibility';
 import { formatElement } from '../helpers/format-element';
-import { isHostModal } from '../helpers/host-component-names';
 import { getHostProps } from '../helpers/host-props';
 import type { MatcherContext } from './utils';
 import { checkHostElement } from './utils';
@@ -39,12 +38,6 @@ function isElementVisible(
   }
 
   if (isHiddenForStyles(instance)) {
-    return false;
-  }
-
-  // Ref: https://github.com/facebook/react-native/pull/39157
-  // This check is necessary because of a bug in React Native.
-  if (isHostModal(instance) && instance.props.visible === false) {
     return false;
   }
 

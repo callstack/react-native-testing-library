@@ -150,6 +150,7 @@ test('toBeVisible() on not visible Modal', async () => {
     </Modal>,
   );
 
+  expect(screen.queryByTestId('modal')).toBeNull();
   expect(screen.queryByTestId('modal')).not.toBeVisible();
 
   expect(screen.queryByTestId('view-within-modal')).toBeNull();
