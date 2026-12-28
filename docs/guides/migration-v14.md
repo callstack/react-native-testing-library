@@ -506,7 +506,7 @@ v14 has two event systems. The legacy one is the default, so you can upgrade to 
 - `userEvent.press()` and `longPress()` don't wait for the 130 ms and 500 ms press timers.
 - We plan to make it the default in the next major release, so switching now makes that upgrade easier.
 
-Finish the v14 upgrade first, so you can tell the failures of the two changes apart. Then add these lines to your Jest setup file:
+Finish the v14 upgrade first, so you can tell the failures of the two changes apart. Then add these lines to your Jest setup file. In a large test suite, you can [migrate one test file at a time](../api/event-systems.md#enable) instead.
 
 ```ts title=jest-setup.ts
 // Type-checks `fireEvent` arguments for the modern event system.
@@ -519,7 +519,7 @@ configure({ eventSystem: 'modern' });
 
 Make sure your `tsconfig.json` includes the setup file. Otherwise you don't get the stricter type checks.
 
-Some `fireEvent` calls need changes, mostly those that call props of composite components or pass custom arguments. Follow the [migration checklist](../api/event-systems.md#migration-checklist). In a large test suite, you can [migrate one test file at a time](../api/event-systems.md#enable).
+Some `fireEvent` calls need changes, mostly those that call props of composite components or pass custom arguments. Follow the [migration checklist](../api/event-systems.md#migration-checklist).
 
 ## Codemods
 

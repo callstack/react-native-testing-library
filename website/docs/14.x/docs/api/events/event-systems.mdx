@@ -126,25 +126,25 @@ await fireEvent.scroll(screen.getByTestId('scroll-view'), { nativeEvent });
 
 ### 8. Fix events a device wouldn't emit {#migrate-device-checks}
 
-Modern `fireEvent` drops events a device wouldn't emit from the element, e.g. `focus` on a non-editable `TextInput`. Both `fireEvent` and `userEvent` drop a press inside a `display: 'none'` view. A test that relied on such an event now calls no handler, and `eventDiagnostics` names the reason. See [Device checks](/docs/api/events/fire-event-modern#device-checks).
+Modern `fireEvent` drops more events that a device wouldn't emit from the element, e.g. `change` on a disabled `Switch`. Both `fireEvent` and `userEvent` drop a press inside a `display: 'none'` view. A test that relied on such an event now calls no handler, and `eventDiagnostics` names the reason. See [Device checks](/docs/api/events/fire-event-modern#device-checks).
 
 If the test checks that the element ignores the event, assert that. Otherwise, render the element in a state that can receive the event.
 
 ```tsx
-await render(<TextInput testID="input" editable={false} onFocus={onFocus} />);
-await fireEvent(screen.getByTestId('input'), 'focus');
+await render(<Switch testID="switch" disabled onChange={onChange} />);
+await fireEvent(screen.getByTestId('switch'), 'change', { nativeEvent: { value: true } });
 
 // Before
-expect(onFocus).toHaveBeenCalled();
+expect(onChange).toHaveBeenCalled();
 // After
-expect(onFocus).not.toHaveBeenCalled();
+expect(onChange).not.toHaveBeenCalled();
 ```
 
 ### 9. Check handlers of ancestors {#migrate-ancestors}
 
 Bubbling events now also reach ancestors, so check tests that assert a handler is not called.
 
-Press callbacks don't bubble. A press goes to the touch responder, the element that handles the touch on a device. For example, a `TextInput` inside a `Pressable` keeps the press, so the `Pressable`'s `onPress` isn't called.
+Press callbacks don't bubble. A press goes to the [touch responder](/docs/api/events/fire-event-modern#press-events), the element that handles the touch on a device. For example, a `TextInput` inside a `Pressable` keeps the press, so the `Pressable`'s `onPress` isn't called.
 
 ## Next
 
