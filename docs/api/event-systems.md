@@ -45,106 +45,6 @@ Make sure your `tsconfig.json` includes the setup file. If it doesn't, TypeScrip
 
 To migrate one test file at a time, call `configure({ eventSystem: 'modern' })` at the top of each migrated file instead. Add the `modern-types` import once all files are migrated, because it changes the types for the whole project.
 
-## How modern events work
-
-These rules apply to both `fireEvent` and `userEvent` in the modern event system.
-
-### `SyntheticEvent`
-
-Handlers of native events and press callbacks get a `SyntheticEvent`, shaped like the one React Native creates (simplified):
-
-```ts
-type SyntheticEvent = {
-  type: string; // Lowercase, e.g. 'pointerdown'
-  nativeEvent: Record<string, unknown>; // Includes any default payload
-  timeStamp: number;
-
-  target: TestInstance; // Host element the event was dispatched to
-  currentTarget: TestInstance | null; // Element whose handler runs
-  eventPhase: 0 | 1 | 2 | 3; // None, capturing, at target, bubbling
-
-  bubbles: boolean;
-  cancelable: boolean;
-  defaultPrevented: boolean;
-  isTrusted: boolean;
-
-  stopPropagation(): void;
-  stopImmediatePropagation(): void;
-  preventDefault(): void;
-  isPropagationStopped(): boolean;
-  isDefaultPrevented(): boolean;
-  composedPath(): TestInstance[];
-  persist(): void; // Does nothing
-};
-```
-
-After the dispatch, `currentTarget` is `null` and `eventPhase` is `0`. [Press events](./fire-event-modern.md#press-events) have the `type` `'responderGrant'` or `'responderRelease'`.
-
-### Dispatch
-
-A native event is dispatched as React Native does for its type:
-
-- **Bubbling events**: capture phase from the root down to the target (`on*Capture` props), then bubble phase from the target up to the root (`on*` props). Every handler on the path runs until one calls `event.stopPropagation()`.
-- **Direct events**: only the target's `on*` prop. No capture phase, no ancestors.
-
-The path holds only host elements, so props of composite components, like your own `onInputChange`, are never called. Use [`UNSAFE_invokeHandler`](./fire-event.md#unsafe-invoke-handler) for those. All handlers of one dispatch run in a single `act` call.
-
-```tsx
-import { fireEvent, render, screen } from '@testing-library/react-native';
-import { View } from 'react-native';
-
-test('runs capture and bubble phases', async () => {
-  const calls: string[] = [];
-  await render(
-    <View
-      onPointerDownCapture={() => calls.push('parent capture')}
-      onPointerDown={() => calls.push('parent')}
-    >
-      <View testID="target" onPointerDown={() => calls.push('target')} />
-    </View>,
-  );
-
-  await fireEvent(screen.getByTestId('target'), 'pointerDown', { nativeEvent: { pointerId: 1 } });
-
-  expect(calls).toEqual(['parent capture', 'target', 'parent']);
-});
-```
-
-### Bubbling and direct events
-
-React Native defines whether each native event type bubbles or is direct.
-
-These events are **bubbling**:
-
-| Group       | Event types                                                                                                                                                                     |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Touch       | `touchStart`, `touchMove`, `touchEnd`, `touchCancel`                                                                                                                            |
-| Pointer     | `pointerDown`, `pointerMove`, `pointerUp`, `pointerCancel`, `pointerOver`, `pointerOut`, `pointerEnter`\*, `pointerLeave`\*, `gotPointerCapture`, `lostPointerCapture`, `click` |
-| Focus       | `focus`, `blur`                                                                                                                                                                 |
-| Keyboard    | `keyDown`, `keyUp`                                                                                                                                                              |
-| `TextInput` | `change`, `keyPress`, `submitEditing`, `endEditing`                                                                                                                             |
-| `Switch`    | `change`                                                                                                                                                                        |
-| Other       | `select`                                                                                                                                                                        |
-
-\* The capture phase runs in full, but the bubble phase calls only the target.
-
-These events are **direct**:
-
-| Group                 | Event types                                                                                                                                      |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Layout                | `layout`                                                                                                                                         |
-| Accessibility         | `accessibilityAction`, `accessibilityTap`, `accessibilityEscape`, `magicTap`                                                                     |
-| `ScrollView`          | `scroll`, `scrollBeginDrag`, `scrollEndDrag`, `momentumScrollBegin`, `momentumScrollEnd`, `scrollToTop`                                          |
-| `RefreshControl`      | `refresh`                                                                                                                                        |
-| `TextInput`           | `selectionChange`, `contentSizeChange`, `scroll`, `changeSync`, `keyPressSync`, `insertInputSuggestion` (React Native 0.90 nightly)              |
-| `Text`                | `textLayout`                                                                                                                                     |
-| `Image`               | `loadStart`, `progress`, `partialLoad`, `load`, `error`, `loadEnd`                                                                               |
-| `Modal`               | `show`, `requestClose`, `dismiss`, `orientationChange`                                                                                           |
-| `DrawerLayoutAndroid` | `drawerOpen`, `drawerClose`, `drawerSlide`, `drawerStateChanged`                                                                                 |
-| Other                 | `loadingStart`, `loadingFinish`, `loadingError`, `message`, `modeChange`, `safeAreaInsetsChange` (handler `experimental_onSafeAreaInsetsChange`) |
-
-`press` is not in the tables, because `fireEvent` handles it as a [press event](./fire-event-modern.md#press-events) unless you pass `dispatch`.
-
 ## Migration checklist
 
 Turn on [`eventDiagnostics`](./configuration.md#eventdiagnostics-option) while migrating. Most broken calls throw an error that names the fix. `eventDiagnostics` finds the others, which call no handler and don't throw.
@@ -246,6 +146,106 @@ expect(onChange).not.toHaveBeenCalled();
 Bubbling events now also reach ancestors, so check tests that assert a handler is not called.
 
 Press callbacks don't bubble. A press goes to the [touch responder](./fire-event-modern.md#press-events), the element that handles the touch on a device. For example, a `TextInput` inside a `Pressable` keeps the press, so the `Pressable`'s `onPress` isn't called.
+
+## How modern events work
+
+These rules apply to both `fireEvent` and `userEvent` in the modern event system.
+
+### `SyntheticEvent`
+
+Handlers of native events and press callbacks get a `SyntheticEvent`, shaped like the one React Native creates (simplified):
+
+```ts
+type SyntheticEvent = {
+  type: string; // Lowercase, e.g. 'pointerdown'
+  nativeEvent: Record<string, unknown>; // Includes any default payload
+  timeStamp: number;
+
+  target: TestInstance; // Host element the event was dispatched to
+  currentTarget: TestInstance | null; // Element whose handler runs
+  eventPhase: 0 | 1 | 2 | 3; // None, capturing, at target, bubbling
+
+  bubbles: boolean;
+  cancelable: boolean;
+  defaultPrevented: boolean;
+  isTrusted: boolean;
+
+  stopPropagation(): void;
+  stopImmediatePropagation(): void;
+  preventDefault(): void;
+  isPropagationStopped(): boolean;
+  isDefaultPrevented(): boolean;
+  composedPath(): TestInstance[];
+  persist(): void; // Does nothing
+};
+```
+
+After the dispatch, `currentTarget` is `null` and `eventPhase` is `0`. [Press events](./fire-event-modern.md#press-events) have the `type` `'responderGrant'` or `'responderRelease'`.
+
+### Dispatch
+
+A native event is dispatched as React Native does for its type:
+
+- **Bubbling events**: capture phase from the root down to the target (`on*Capture` props), then bubble phase from the target up to the root (`on*` props). Every handler on the path runs until one calls `event.stopPropagation()`.
+- **Direct events**: only the target's `on*` prop. No capture phase, no ancestors.
+
+The path holds only host elements, so props of composite components, like your own `onInputChange`, are never called. Use [`UNSAFE_invokeHandler`](./fire-event.md#unsafe-invoke-handler) for those. All handlers of one dispatch run in a single `act` call.
+
+```tsx
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import { View } from 'react-native';
+
+test('runs capture and bubble phases', async () => {
+  const calls: string[] = [];
+  await render(
+    <View
+      onPointerDownCapture={() => calls.push('parent capture')}
+      onPointerDown={() => calls.push('parent')}
+    >
+      <View testID="target" onPointerDown={() => calls.push('target')} />
+    </View>,
+  );
+
+  await fireEvent(screen.getByTestId('target'), 'pointerDown', { nativeEvent: { pointerId: 1 } });
+
+  expect(calls).toEqual(['parent capture', 'target', 'parent']);
+});
+```
+
+### Bubbling and direct events
+
+React Native defines whether each native event type bubbles or is direct.
+
+These events are **bubbling**:
+
+| Group       | Event types                                                                                                                                                                     |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Touch       | `touchStart`, `touchMove`, `touchEnd`, `touchCancel`                                                                                                                            |
+| Pointer     | `pointerDown`, `pointerMove`, `pointerUp`, `pointerCancel`, `pointerOver`, `pointerOut`, `pointerEnter`\*, `pointerLeave`\*, `gotPointerCapture`, `lostPointerCapture`, `click` |
+| Focus       | `focus`, `blur`                                                                                                                                                                 |
+| Keyboard    | `keyDown`, `keyUp`                                                                                                                                                              |
+| `TextInput` | `change`, `keyPress`, `submitEditing`, `endEditing`                                                                                                                             |
+| `Switch`    | `change`                                                                                                                                                                        |
+| Other       | `select`                                                                                                                                                                        |
+
+\* The capture phase runs in full, but the bubble phase calls only the target.
+
+These events are **direct**:
+
+| Group                 | Event types                                                                                                                                      |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Layout                | `layout`                                                                                                                                         |
+| Accessibility         | `accessibilityAction`, `accessibilityTap`, `accessibilityEscape`, `magicTap`                                                                     |
+| `ScrollView`          | `scroll`, `scrollBeginDrag`, `scrollEndDrag`, `momentumScrollBegin`, `momentumScrollEnd`, `scrollToTop`                                          |
+| `RefreshControl`      | `refresh`                                                                                                                                        |
+| `TextInput`           | `selectionChange`, `contentSizeChange`, `scroll`, `changeSync`, `keyPressSync`, `insertInputSuggestion` (React Native 0.90 nightly)              |
+| `Text`                | `textLayout`                                                                                                                                     |
+| `Image`               | `loadStart`, `progress`, `partialLoad`, `load`, `error`, `loadEnd`                                                                               |
+| `Modal`               | `show`, `requestClose`, `dismiss`, `orientationChange`                                                                                           |
+| `DrawerLayoutAndroid` | `drawerOpen`, `drawerClose`, `drawerSlide`, `drawerStateChanged`                                                                                 |
+| Other                 | `loadingStart`, `loadingFinish`, `loadingError`, `message`, `modeChange`, `safeAreaInsetsChange` (handler `experimental_onSafeAreaInsetsChange`) |
+
+`press` is not in the tables, because `fireEvent` handles it as a [press event](./fire-event-modern.md#press-events) unless you pass `dispatch`.
 
 ## Next
 
