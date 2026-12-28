@@ -5,8 +5,9 @@ export default defineConfig({
     'src/index.ts',
     'src/pure.ts',
     'src/matchers/index.ts',
-    // Internal, but existing projects import it from `dist/`
+    // Internal, but existing projects import these from `dist/`
     'src/matchers/extend-expect.ts',
+    'src/matchers/types.ts',
   ],
   format: 'cjs',
   dts: true,
