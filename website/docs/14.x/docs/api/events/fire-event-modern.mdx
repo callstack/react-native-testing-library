@@ -21,9 +21,9 @@ Use `fireEvent` to fire a single event that User Event doesn't cover, e.g. `focu
 ## `fireEvent` {#fire-event}
 
 ```ts
-function fireEvent(instance: TestInstance, eventType: string, event?: FireEventInit): Promise<void>;
+function fireEvent(instance: TestInstance, eventType: string, event?: FireEventData): Promise<void>;
 
-type FireEventInit = {
+type FireEventData = {
   nativeEvent?: Record<string, unknown>;
   timeStamp?: number;
   dispatch?: 'direct' | 'bubbling';
@@ -293,7 +293,7 @@ Prefer the User Event [`press()`](/docs/api/events/user-event-modern#press) help
 :::
 
 ```ts
-fireEvent.press: (instance: TestInstance, event?: FireEventInit) => Promise<void>;
+fireEvent.press: (instance: TestInstance, event?: FireEventData) => Promise<void>;
 ```
 
 Calls `onPress` of the touch responder, found as described in [Press events](#press-events). It doesn't call `onPressIn`, `onPressOut` or `onLongPress`. It is the same as `fireEvent(instance, 'press', event)`.
@@ -362,7 +362,7 @@ Prefer the User Event [`scrollTo()`](/docs/api/events/user-event-modern#scroll-t
 :::
 
 ```ts
-fireEvent.scroll: (instance: TestInstance, event?: FireEventInit) => Promise<void>;
+fireEvent.scroll: (instance: TestInstance, event?: FireEventData) => Promise<void>;
 ```
 
 Fires a direct `scroll` event, so only the element's own `onScroll` is called. It is the same as `fireEvent(instance, 'scroll', event)`.

@@ -34,12 +34,12 @@ import {
   warnAboutUnhandledPressabilityEvent,
 } from './warnings';
 
-export type FireEventInit = CreateEventInit;
+export type FireEventData = CreateEventInit;
 
 export async function fireEvent(
   instance: TestInstance,
   eventType: string,
-  event: FireEventInit = {},
+  event: FireEventData = {},
 ): Promise<void> {
   ensureInstanceForEvent(instance, eventType, fireEvent);
   ensureEventType(eventType, event, fireEvent);
@@ -73,7 +73,7 @@ fireEvent.changeText = async (instance: TestInstance, text: string): Promise<voi
   await fireEventInternal(instance, 'change', { nativeEvent: payload }, options);
 };
 
-fireEvent.press = async (instance: TestInstance, event: FireEventInit = {}): Promise<void> => {
+fireEvent.press = async (instance: TestInstance, event: FireEventData = {}): Promise<void> => {
   ensureInstanceForEvent(instance, 'press', fireEvent.press);
 
   const init = validateEventInit('press', event, fireEvent.press);
@@ -85,7 +85,7 @@ fireEvent.press = async (instance: TestInstance, event: FireEventInit = {}): Pro
   await firePressabilityEvent(instance, 'press', init);
 };
 
-fireEvent.scroll = async (instance: TestInstance, event: FireEventInit = {}): Promise<void> => {
+fireEvent.scroll = async (instance: TestInstance, event: FireEventData = {}): Promise<void> => {
   ensureInstanceForEvent(instance, 'scroll', fireEvent.scroll);
 
   const init = validateEventInit('scroll', event, fireEvent.scroll);

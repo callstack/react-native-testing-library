@@ -18,9 +18,9 @@ Use `fireEvent` to fire a single event that User Event doesn't cover, e.g. `focu
 ## `fireEvent`
 
 ```ts
-function fireEvent(instance: TestInstance, eventType: string, event?: FireEventInit): Promise<void>;
+function fireEvent(instance: TestInstance, eventType: string, event?: FireEventData): Promise<void>;
 
-type FireEventInit = {
+type FireEventData = {
   nativeEvent?: Record<string, unknown>;
   timeStamp?: number;
   dispatch?: 'direct' | 'bubbling';
@@ -283,7 +283,7 @@ Import `@testing-library/react-native/modern-types` in your Jest setup file to t
 > Prefer the User Event [`press()`](./user-event-modern.md#press) helper. It calls `onPressIn`, `onPressOut` and `onPress` in order, as a tap does.
 
 ```ts
-fireEvent.press: (instance: TestInstance, event?: FireEventInit) => Promise<void>;
+fireEvent.press: (instance: TestInstance, event?: FireEventData) => Promise<void>;
 ```
 
 Calls `onPress` of the touch responder, found as described in [Press events](#press-events). It doesn't call `onPressIn`, `onPressOut` or `onLongPress`. It is the same as `fireEvent(instance, 'press', event)`.
@@ -350,7 +350,7 @@ test('changes the text', async () => {
 > Prefer the User Event [`scrollTo()`](./user-event-modern.md#scroll-to) helper for `ScrollView`, `FlatList` and `SectionList`. It fires the drag and momentum events of a scroll gesture.
 
 ```ts
-fireEvent.scroll: (instance: TestInstance, event?: FireEventInit) => Promise<void>;
+fireEvent.scroll: (instance: TestInstance, event?: FireEventData) => Promise<void>;
 ```
 
 Fires a direct `scroll` event, so only the element's own `onScroll` is called. It is the same as `fireEvent(instance, 'scroll', event)`.
