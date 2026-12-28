@@ -197,17 +197,38 @@ test('runs capture and bubble phases', async () => {
 
 ### Bubbling and direct events
 
-Each native event type is either bubbling, like `focus`, `change` and `touchStart`, or direct, like `layout` and `scroll`. `pointerEnter` and `pointerLeave` run the full capture phase, but call only the target in the bubble phase.
+React Native defines whether each native event type bubbles or is direct.
 
-**All bubbling event types**
+These events are **bubbling**:
 
-`blur`, `change`, `click`, `endEditing`, `focus`, `gotPointerCapture`, `keyDown`, `keyPress`, `keyUp`, `lostPointerCapture`, `pointerCancel`, `pointerDown`, `pointerEnter`, `pointerLeave`, `pointerMove`, `pointerOut`, `pointerOver`, `pointerUp`, `select`, `submitEditing`, `touchCancel`, `touchEnd`, `touchMove` and `touchStart`.
+| Group       | Event types                                                                                                                                                                     |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Touch       | `touchStart`, `touchMove`, `touchEnd`, `touchCancel`                                                                                                                            |
+| Pointer     | `pointerDown`, `pointerMove`, `pointerUp`, `pointerCancel`, `pointerOver`, `pointerOut`, `pointerEnter`\*, `pointerLeave`\*, `gotPointerCapture`, `lostPointerCapture`, `click` |
+| Focus       | `focus`, `blur`                                                                                                                                                                 |
+| Keyboard    | `keyDown`, `keyUp`                                                                                                                                                              |
+| `TextInput` | `change`, `keyPress`, `submitEditing`, `endEditing`                                                                                                                             |
+| `Switch`    | `change`                                                                                                                                                                        |
+| Other       | `select`                                                                                                                                                                        |
 
-**All direct event types**
+\* The capture phase runs in full, but the bubble phase calls only the target.
 
-`accessibilityAction`, `accessibilityEscape`, `accessibilityTap`, `changeSync`, `contentSizeChange`, `dismiss`, `drawerClose`, `drawerOpen`, `drawerSlide`, `drawerStateChanged`, `error`, `insertInputSuggestion` (React Native 0.90 nightly), `keyPressSync`, `layout`, `load`, `loadEnd`, `loadStart`, `loadingError`, `loadingFinish`, `loadingStart`, `magicTap`, `message`, `modeChange`, `momentumScrollBegin`, `momentumScrollEnd`, `orientationChange`, `partialLoad`, `progress`, `refresh`, `requestClose`, `safeAreaInsetsChange` (handler `experimental_onSafeAreaInsetsChange`), `scroll`, `scrollBeginDrag`, `scrollEndDrag`, `scrollToTop`, `selectionChange`, `show` and `textLayout`.
+These events are **direct**:
 
-`press` is also a native bubbling event, but `fireEvent` sends it to Pressability unless you pass `dispatch`. See [Press events](#press-events).
+| Group                 | Event types                                                                                                                                      |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Layout                | `layout`                                                                                                                                         |
+| Accessibility         | `accessibilityAction`, `accessibilityTap`, `accessibilityEscape`, `magicTap`                                                                     |
+| `ScrollView`          | `scroll`, `scrollBeginDrag`, `scrollEndDrag`, `momentumScrollBegin`, `momentumScrollEnd`, `scrollToTop`                                          |
+| `RefreshControl`      | `refresh`                                                                                                                                        |
+| `TextInput`           | `selectionChange`, `contentSizeChange`, `scroll`, `changeSync`, `keyPressSync`, `insertInputSuggestion` (React Native 0.90 nightly)              |
+| `Text`                | `textLayout`                                                                                                                                     |
+| `Image`               | `loadStart`, `progress`, `partialLoad`, `load`, `error`, `loadEnd`                                                                               |
+| `Modal`               | `show`, `requestClose`, `dismiss`, `orientationChange`                                                                                           |
+| `DrawerLayoutAndroid` | `drawerOpen`, `drawerClose`, `drawerSlide`, `drawerStateChanged`                                                                                 |
+| Other                 | `loadingStart`, `loadingFinish`, `loadingError`, `message`, `modeChange`, `safeAreaInsetsChange` (handler `experimental_onSafeAreaInsetsChange`) |
+
+`press` is not in the tables, because `fireEvent` handles it as a [press event](#press-events) unless you pass `dispatch`.
 
 ### Custom events
 
