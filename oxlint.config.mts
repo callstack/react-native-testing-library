@@ -16,4 +16,10 @@ export default defineConfig({
     'quality/no-unsafe-dictionary-type': 'off',
     'typescript/no-redundant-type-constituents': 'off',
   },
+  overrides: [
+    {
+      files: ['src/test-utils/deprecated-components.ts'],
+      rules: { 'typescript/no-deprecated': 'off' },
+    },
+  ],
 });

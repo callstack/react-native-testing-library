@@ -1,16 +1,8 @@
 import React from 'react';
-import {
-  Image,
-  Platform,
-  Pressable,
-  Switch,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { Image, Platform, Pressable, Switch, Text, TextInput, View } from 'react-native';
 
 import { isHiddenFromAccessibility, isInaccessible, render, screen } from '../..';
+import { TouchableOpacity } from '../../test-utils/deprecated-components';
 import {
   computeAccessibleName,
   computeAriaBusy,

@@ -1,8 +1,9 @@
 import React from 'react';
-import { Pressable, Text, TouchableHighlight, TouchableOpacity } from 'react-native';
+import { Pressable, Text } from 'react-native';
 
 import { userEvent } from '../..';
 import { render, screen } from '../../..';
+import { TouchableHighlight, TouchableOpacity } from '../../../test-utils/deprecated-components';
 import { createEventLogger, getEventsNames } from '../../../test-utils/events';
 
 describe('userEvent.longPress with real timers', () => {

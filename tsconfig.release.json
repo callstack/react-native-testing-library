@@ -4,5 +4,5 @@
     "noEmit": false,
     "emitDeclarationOnly": true
   },
-  "exclude": ["**/__tests__**"]
+  "exclude": ["**/__tests__**", "src/test-utils"]
 }

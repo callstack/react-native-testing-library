@@ -1,16 +1,13 @@
 import * as React from 'react';
-import {
-  Button,
-  Pressable,
-  Text,
-  TextInput,
-  TouchableHighlight,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { Pressable, Text, TextInput, View } from 'react-native';
 
 import { userEvent } from '../..';
 import { render, screen } from '../../..';
+import {
+  Button,
+  TouchableHighlight,
+  TouchableOpacity,
+} from '../../../test-utils/deprecated-components';
 import { createEventLogger, getEventsNames } from '../../../test-utils/events';
 
 const TYPICAL_PRESS_ORDER = 'pressIn, pressOut, press';

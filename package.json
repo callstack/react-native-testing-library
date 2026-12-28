@@ -39,7 +39,7 @@
     "validate:examples": "pnpm --dir examples/basic validate && pnpm --dir examples/cookbook validate",
     "validate:all": "pnpm validate && pnpm validate:examples && pnpm docs:check && pnpm --dir website validate",
     "validate:fix": "pnpm format:fix && pnpm lint --fix && pnpm typecheck && pnpm test -u && pnpm docs:generate",
-    "build:js": "babel src --out-dir dist --extensions \".js,.ts,.jsx,.tsx\" --source-maps --ignore \"**/__tests__/**\"",
+    "build:js": "babel src --out-dir dist --extensions \".js,.ts,.jsx,.tsx\" --source-maps --ignore \"**/__tests__/**,src/test-utils/**\"",
     "build:ts": "tsc --build tsconfig.release.json",
     "build": "pnpm clean && pnpm build:js && pnpm build:ts",
     "release": "release-it",

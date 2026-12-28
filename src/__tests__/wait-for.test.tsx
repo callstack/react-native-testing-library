@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Pressable, Text, TouchableOpacity, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { configure, fireEvent, render, screen, waitFor } from '..';
 import { cleanup } from '../pure';
@@ -358,9 +358,9 @@ describe('configuration', () => {
       return (
         <View>
           {active && <Text>Active</Text>}
-          <TouchableOpacity onPress={handlePress}>
+          <Pressable onPress={handlePress}>
             <Text>Activate</Text>
-          </TouchableOpacity>
+          </Pressable>
         </View>
       );
     }

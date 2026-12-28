@@ -1,18 +1,14 @@
 import React from 'react';
+import { Pressable, Switch, Text, TextInput, View } from 'react-native';
+
+import { render, screen } from '../..';
 import {
   Button,
-  Pressable,
-  Switch,
-  Text,
-  TextInput,
   TouchableHighlight,
   TouchableNativeFeedback,
   TouchableOpacity,
   TouchableWithoutFeedback,
-  View,
-} from 'react-native';
-
-import { render, screen } from '../..';
+} from '../../test-utils/deprecated-components';
 
 test('toBeDisabled()/toBeEnabled() supports basic case', async () => {
   await render(
