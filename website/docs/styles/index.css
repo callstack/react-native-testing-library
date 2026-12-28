@@ -42,6 +42,15 @@
   opacity: 0.85;
 }
 
+/* Indent nested headings in the page outline. `@callstack/rspress-theme` overrides the indent. */
+.rp-toc-item[data-depth='1'] {
+  padding-left: 24px !important;
+}
+
+.rp-toc-item[data-depth='2'] {
+  padding-left: 36px !important;
+}
+
 /* Event system switch (Fire Event and User Event pages) */
 .event-system-switch {
   display: flex;
