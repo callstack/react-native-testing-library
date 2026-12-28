@@ -13,6 +13,8 @@ User Event simulates a whole user interaction, like a press or typing text. Each
 
 [Fire Event](./fire-event-modern.md) fires a single event. Prefer User Event for the interactions it supports, and use Fire Event for other events.
 
+## How handlers are called
+
 User Event calls handlers as React Native does:
 
 - Native events, like `focus`, `change` or `scroll`, pass a `SyntheticEvent` to handlers. Bubbling events also reach the ancestors of the element, and direct events reach only the element. See [Dispatch](./fire-event-modern.md#dispatch).
@@ -20,6 +22,8 @@ User Event calls handlers as React Native does:
 - Callbacks that components call from JavaScript, like `onChangeText(text)`, are called on the target element only, with the arguments React Native passes.
 
 All interactions return a promise, so always `await` them. The handlers of each event run inside async `act`, so their state updates are rendered before the next event.
+
+If an interaction calls no handler, turn on [`eventDiagnostics`](./configuration.md#eventdiagnostics-option). It logs a warning with the reason, such as a non-editable `TextInput`.
 
 ## `setup()`
 

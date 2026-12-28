@@ -50,7 +50,7 @@ test('fires focus', async () => {
 });
 ```
 
-:::details Errors and ignored events
+### Errors and ignored events {#errors}
 
 `fireEvent` throws when:
 
@@ -65,8 +65,6 @@ test('fires focus', async () => {
 - The element is unmounted.
 - A device wouldn't emit the event from the element. See [Device checks](#device-checks).
 - No element on the dispatch path has a handler. Turn on [`eventDiagnostics`](/docs/api/misc/config#eventdiagnostics-option) to get a warning for these cases. It doesn't warn when the event updates native state: the text value, scroll position or layout size.
-
-:::
 
 ### Event type {#event-type}
 

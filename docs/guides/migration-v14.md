@@ -47,11 +47,11 @@ command={{
 
 After running the codemods, review the changes and run your tests.
 
+If your project uses coding agents, add the RNTL package-docs instruction snippet from the [Quick Start](./quick-start.md#agent-docs-in-the-package) so agents read the docs that match your installed package version.
+
 **Step 3: Enable the modern event system (recommended)**
 
 Once your tests pass on v14, switch `fireEvent` and `userEvent` to the [modern event system](#modern-event-system). It is optional in v14, but we plan to make it the default in the next major release.
-
-If your project uses coding agents, add the RNTL package-docs instruction snippet from the [Quick Start](./quick-start.md#agent-docs-in-the-package) so agents read the docs that match your installed package version.
 
 ## Breaking Changes
 
@@ -516,6 +516,8 @@ import { configure } from '@testing-library/react-native';
 
 configure({ eventSystem: 'modern' });
 ```
+
+Make sure your `tsconfig.json` includes the setup file. Otherwise you don't get the stricter type checks.
 
 Some `fireEvent` calls need changes, mostly those that call props of composite components or pass custom arguments. Follow the [migration checklist](../api/event-systems.md#migration-checklist). In a large test suite, you can [migrate one test file at a time](../api/event-systems.md#enable).
 

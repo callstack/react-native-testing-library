@@ -47,7 +47,7 @@ test('fires focus', async () => {
 });
 ```
 
-**Errors and ignored events**
+### Errors and ignored events
 
 `fireEvent` throws when:
 
