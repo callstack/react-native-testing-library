@@ -3,6 +3,7 @@ import { Image, Platform, Pressable, Switch, Text, TextInput, View } from 'react
 
 import { isHiddenFromAccessibility, isInaccessible, render, screen } from '../..';
 import { TouchableOpacity } from '../../test-utils/deprecated-components';
+import { getReactNativeVersion } from '../../test-utils/version';
 import {
   computeAccessibleName,
   computeAriaBusy,
@@ -558,21 +559,35 @@ describe('computeAriaLabel', () => {
     expect(computeAriaLabel(screen.getByTestId('subject'))).toBe('First Second');
   });
 
-  test.each([
-    ['Text', Text],
-    ['TextInput', TextInput],
-    ['Image', Image],
-    ['Switch', Switch],
-  ])('treats aria-labelledby on %s as one ID', async (_name, Component) => {
+  test('treats aria-labelledby on Text, TextInput and Image as one ID', async () => {
     await render(
       <View>
-        <Component testID="subject" aria-labelledby="first-label, second-label" />
+        <Text testID="text" aria-labelledby="first-label, second-label" />
+        <TextInput testID="text-input" aria-labelledby="first-label, second-label" />
+        <Image testID="image" aria-labelledby="first-label, second-label" />
         <Text nativeID="first-label">First</Text>
         <Text nativeID="second-label">Second</Text>
       </View>,
     );
 
-    expect(computeAriaLabel(screen.getByTestId('subject'))).toBeUndefined();
+    expect(computeAriaLabel(screen.getByTestId('text'))).toBeUndefined();
+    expect(computeAriaLabel(screen.getByTestId('text-input'))).toBeUndefined();
+    expect(computeAriaLabel(screen.getByTestId('image'))).toBeUndefined();
+  });
+
+  test('splits aria-labelledby on Switch only when React Native does (0.90+)', async () => {
+    await render(
+      <View>
+        <Switch testID="subject" aria-labelledby="first-label, second-label" />
+        <Text nativeID="first-label">First</Text>
+        <Text nativeID="second-label">Second</Text>
+      </View>,
+    );
+
+    const isSplitByReactNative = getReactNativeVersion().minor >= 90;
+    expect(computeAriaLabel(screen.getByTestId('subject'))).toBe(
+      isSplitByReactNative ? 'First Second' : undefined,
+    );
   });
 
   test('splits aria-labelledby on components that render a host View', async () => {
