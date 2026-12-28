@@ -76,7 +76,7 @@ Event system used by `fireEvent` and `userEvent`. Defaults to `'legacy'`. [`UNSA
 configure({ eventSystem: 'modern' });
 ```
 
-See [Modern Event System](./modern-event-system.md) for the differences and how to enable it.
+See [Event Systems](./event-systems.md) for the differences and how to enable it.
 
 ### `defaultDebugOptions` option
 

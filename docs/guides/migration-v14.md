@@ -517,7 +517,7 @@ import { configure } from '@testing-library/react-native';
 configure({ eventSystem: 'modern' });
 ```
 
-Some `fireEvent` calls need changes, mostly those that call props of composite components or pass custom arguments. Follow the [migration checklist](../api/modern-event-system.md#migration-checklist). In a large test suite, you can [migrate one test file at a time](../api/modern-event-system.md#enable).
+Some `fireEvent` calls need changes, mostly those that call props of composite components or pass custom arguments. Follow the [migration checklist](../api/event-systems.md#migration-checklist). In a large test suite, you can [migrate one test file at a time](../api/event-systems.md#enable).
 
 ## Codemods
 

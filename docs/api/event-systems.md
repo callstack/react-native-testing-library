@@ -1,28 +1,27 @@
-# Modern Event System
+# Event Systems
 
-_Added in v14.3.0_
-
-RNTL has two event systems, selected with the [`eventSystem`](/docs/api/misc/config#eventsystem-option) option:
+RNTL has two event systems, selected with the [`eventSystem`](./configuration.md#eventsystem-option) option:
 
 - **Legacy** (`'legacy'`, default in v14): the simplified system RNTL has used from the beginning. `fireEvent` calls the first matching handler prop it finds, with the arguments you pass.
-- **Modern** (`'modern'`, recommended): simulates React Native's event dispatch, with bubbling and direct events and `SyntheticEvent` objects. We plan to make it the default in the next major release.
+- **Modern** (`'modern'`, recommended, added in v14.3.0): simulates React Native's event dispatch, with bubbling and direct events and `SyntheticEvent` objects. We plan to make it the default in the next major release.
 
 The event system controls how `fireEvent` and `userEvent` deliver events. Each has a reference page per event system:
 
-| API                    | Legacy                                                            | Modern                                                                   |
-| ---------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `fireEvent`            | [Fire Event](/docs/api/events/fire-event)                         | [Fire Event (modern)](/docs/api/events/fire-event-modern)                |
-| `userEvent`            | [User Event](/docs/api/events/user-event)                         | [User Event (modern)](/docs/api/events/user-event-modern)                |
-| `UNSAFE_invokeHandler` | [Same in both](/docs/api/events/fire-event#unsafe-invoke-handler) | [Same in both](/docs/api/events/fire-event-modern#unsafe-invoke-handler) |
+| API                    | Legacy                                                | Modern                                                       |
+| ---------------------- | ----------------------------------------------------- | ------------------------------------------------------------ |
+| `fireEvent`            | [Fire Event](./fire-event.md)                         | [Fire Event (modern)](./fire-event-modern.md)                |
+| `userEvent`            | [User Event](./user-event.md)                         | [User Event (modern)](./user-event-modern.md)                |
+| `UNSAFE_invokeHandler` | [Same in both](./fire-event.md#unsafe-invoke-handler) | [Same in both](./fire-event-modern.md#unsafe-invoke-handler) |
 
-## How to enable the modern event system {#enable}
+## How to enable the modern event system
 
 Add these two lines to your Jest setup file:
 
 ```ts title=jest-setup.ts
-import { configure } from '@testing-library/react-native';
 // Type-checks `fireEvent` arguments for the modern event system.
 import '@testing-library/react-native/modern-types';
+
+import { configure } from '@testing-library/react-native';
 
 // Switches `fireEvent` and `userEvent` to the modern event system.
 configure({ eventSystem: 'modern' });
@@ -44,11 +43,11 @@ To migrate one test file at a time, call `configure({ eventSystem: 'modern' })` 
 | `fireEvent` result            | The handler's return value                                | `undefined`                                                                 |
 | `press()` and `longPress()`   | Wait for Pressability's timers (130 ms, 500 ms)           | Call the press callbacks directly, without waiting                          |
 
-## Migration checklist {#migration-checklist}
+## Migration checklist
 
-Turn on [`eventDiagnostics`](/docs/api/misc/config#eventdiagnostics-option) while migrating. It warns when an event calls no handler, which is how most broken calls show up.
+Turn on [`eventDiagnostics`](./configuration.md#eventdiagnostics-option) while migrating. It warns when an event calls no handler, which is how most broken calls show up.
 
-### 1. Drop the `on` prefix {#migrate-on-prefix}
+### 1. Drop the `on` prefix
 
 The prefix still works, with a deprecation warning.
 
@@ -59,7 +58,7 @@ await fireEvent(input, 'onFocus');
 await fireEvent(input, 'focus');
 ```
 
-### 2. Pass payloads in `nativeEvent` {#migrate-native-event}
+### 2. Pass payloads in `nativeEvent`
 
 Modern `fireEvent` takes at most one event object, with only `nativeEvent`, `timeStamp` and `dispatch` keys. Other keys and extra arguments throw.
 
@@ -72,9 +71,9 @@ await fireEvent.press(button, { nativeEvent: { pageX: 20 } });
 await fireEvent.press(button); // The event sets `target` and `currentTarget`.
 ```
 
-### 3. Use `UNSAFE_invokeHandler` for composite props and JavaScript callbacks {#migrate-invoke-handler}
+### 3. Use `UNSAFE_invokeHandler` for composite props and JavaScript callbacks
 
-Modern `fireEvent` calls only props of host elements. It throws for event types React Native doesn't dispatch natively, like `changeText` or your own prop names. Call those props with [`UNSAFE_invokeHandler`](/docs/api/events/fire-event-modern#unsafe-invoke-handler), or use [`fireEvent.changeText()`](/docs/api/events/fire-event-modern#change-text) for a host `TextInput`.
+Modern `fireEvent` calls only props of host elements. It throws for event types React Native doesn't dispatch natively, like `changeText` or your own prop names. Call those props with [`UNSAFE_invokeHandler`](./fire-event-modern.md#unsafe-invoke-handler), or use [`fireEvent.changeText()`](./fire-event-modern.md#change-text) for a host `TextInput`.
 
 ```ts
 // Before
@@ -87,9 +86,9 @@ await UNSAFE_invokeHandler(datePicker, 'onInputChange', '2024-01-01');
 await fireEvent.changeText(input, 'Hello');
 ```
 
-### 4. Pass `dispatch` for third-party native events {#migrate-dispatch}
+### 4. Pass `dispatch` for third-party native events
 
-Event types React Native doesn't know throw without `dispatch`. Match the component's handler prop type: `'direct'` for `DirectEventHandler`, `'bubbling'` for `BubblingEventHandler`. See [Custom events](/docs/api/events/fire-event-modern#custom-events).
+Event types React Native doesn't know throw without `dispatch`. Match the component's handler prop type: `'direct'` for `DirectEventHandler`, `'bubbling'` for `BubblingEventHandler`. See [Custom events](./fire-event-modern.md#custom-events).
 
 ```ts
 // Before
@@ -98,11 +97,11 @@ await fireEvent(pager, 'pageSelected', { nativeEvent: { position: 1 } });
 await fireEvent(pager, 'pageSelected', { nativeEvent: { position: 1 }, dispatch: 'direct' });
 ```
 
-### 5. Don't rely on the `fireEvent` result {#migrate-return-value}
+### 5. Don't rely on the `fireEvent` result
 
 Modern `fireEvent` resolves to `undefined`. Assert on rendered output or mocks instead. `UNSAFE_invokeHandler` still resolves to the handler's return value.
 
-### 6. Review press timing {#migrate-press-timing}
+### 6. Review press timing
 
 Modern `userEvent.press()` and `longPress()` don't wait 130 ms and 500 ms for Pressability's timers. `longPress()` always calls `onLongPress`, `delayLongPress` is ignored, and `duration` only sets how long the touch lasts. Remove `duration` values that only matched `delayLongPress`, and fake-timer steps that only waited for a press.
 
@@ -113,8 +112,8 @@ await user.longPress(button, { duration: 1000 }); // `delayLongPress={1000}`
 await user.longPress(button);
 ```
 
-### 7. Fix events a device wouldn't emit {#migrate-device-checks}
+### 7. Fix events a device wouldn't emit
 
-Modern `fireEvent` and `userEvent` drop events a device wouldn't emit from the element, e.g. a press inside a `display: 'none'` view, or `focus` on a non-editable `TextInput`. A test that relied on such an event now calls no handler, and `eventDiagnostics` names the reason. See [Device checks](/docs/api/events/fire-event-modern#device-checks).
+Modern `fireEvent` and `userEvent` drop events a device wouldn't emit from the element, e.g. a press inside a `display: 'none'` view, or `focus` on a non-editable `TextInput`. A test that relied on such an event now calls no handler, and `eventDiagnostics` names the reason. See [Device checks](./fire-event-modern.md#device-checks).
 
 Bubbling events also reach ancestors now, and a press goes to the touch responder, e.g. a `TextInput` inside a `Pressable` keeps the press. Check tests that assert a handler is not called.

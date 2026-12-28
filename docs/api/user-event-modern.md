@@ -1,11 +1,11 @@
 # User Event interactions (modern)
 
-> **Recommended**, but not yet the default. [Enable it](./modern-event-system.md#enable) in your Jest setup. See the [legacy version](./user-event.md).
+> **Recommended**, but not yet the default. [Enable it](./event-systems.md#enable) in your Jest setup. See the [legacy version](./user-event.md).
 
 _Added in v14.3.0_
 
 > [!NOTE] Coming from legacy?
-> See the [migration checklist](./modern-event-system.md#migration-checklist).
+> See the [migration checklist](./event-systems.md#migration-checklist).
 
 ## Comparison with Fire Event API
 

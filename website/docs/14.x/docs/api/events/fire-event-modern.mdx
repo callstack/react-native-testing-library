@@ -7,7 +7,7 @@ import { EventSystemSwitch } from '@theme';
 _Added in v14.3.0_
 
 :::note Coming from legacy?
-See the [migration checklist](/docs/api/events/modern-event-system#migration-checklist).
+See the [migration checklist](/docs/api/events/event-systems#migration-checklist).
 :::
 
 ## When to use `fireEvent` {#when-to-use}
@@ -255,7 +255,7 @@ test('fires pressIn', async () => {
 
 ### TypeScript {#typescript}
 
-Import `@testing-library/react-native/modern-types` in your Jest setup file to type-check `fireEvent` arguments for the modern event system. It rejects unknown event types without `dispatch`, more than one event argument, and keys other than `nativeEvent`, `timeStamp` and `dispatch`. See [How to enable the modern event system](/docs/api/events/modern-event-system#enable) for the setup.
+Import `@testing-library/react-native/modern-types` in your Jest setup file to type-check `fireEvent` arguments for the modern event system. It rejects unknown event types without `dispatch`, more than one event argument, and keys other than `nativeEvent`, `timeStamp` and `dispatch`. See [How to enable the modern event system](/docs/api/events/event-systems#enable) for the setup.
 
 ## Convenience helpers {#helpers}
 

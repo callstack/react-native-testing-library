@@ -11,7 +11,7 @@ React Native Testing Library consists of following APIs:
 - [User Event](./user-event.md) - simulate common user interactions like [`press`](./user-event.md#press) or [`type`](./user-event.md#type) in a realistic way
 - [Fire Event](./fire-event.md) - simulate any component event in a simplified way
   - [`UNSAFE_invokeHandler`](./fire-event.md#unsafe-invoke-handler) - call a handler prop directly, for callbacks that no event reaches
-- [Modern Event System](./modern-event-system.md) - opt-in event system for User Event and Fire Event that follows React Native's event dispatch
+- [Event Systems](./event-systems.md) - the legacy and modern event systems of User Event and Fire Event, and how to switch to the modern one
 - Misc APIs:
   - [`renderHook` function](./render-hook.md) - render hooks for testing
   - [Async utils](./async-utilities.md): `findBy*` queries, `waitFor`, `waitForElementToBeRemoved`

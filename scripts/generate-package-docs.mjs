@@ -98,9 +98,9 @@ const pages = [
     description: 'Built-in RNTL assertions.',
   },
   {
-    title: 'Modern Event System',
-    source: 'docs/api/events/modern-event-system.mdx',
-    output: 'api/modern-event-system.md',
+    title: 'Event Systems',
+    source: 'docs/api/events/event-systems.mdx',
+    output: 'api/event-systems.md',
     description: 'Legacy and modern event systems, how to enable modern, and migration steps.',
   },
   {
@@ -239,7 +239,7 @@ function normalizeEventSystemSwitch(markdown) {
   return markdown.replace(
     /<EventSystemSwitch\s+api="([\w-]+)"\s+current="(legacy|modern)"\s*\/>/g,
     (match, api, current) => {
-      const overview = '/docs/api/events/modern-event-system';
+      const overview = '/docs/api/events/event-systems';
       const enable = `${overview}#enable`;
       if (current === 'modern') {
         return (
@@ -316,7 +316,7 @@ function rewriteInternalLinks(markdown, output) {
     ['docs/api/events/user-event-modern', 'api/user-event-modern.md'],
     ['docs/api/events/fire-event', 'api/fire-event.md'],
     ['docs/api/events/fire-event-modern', 'api/fire-event-modern.md'],
-    ['docs/api/events/modern-event-system', 'api/modern-event-system.md'],
+    ['docs/api/events/event-systems', 'api/event-systems.md'],
     ['docs/api/misc/async', 'api/async-utilities.md'],
     ['docs/api/misc/render-hook', 'api/render-hook.md'],
     ['docs/api/misc/config', 'api/configuration.md'],

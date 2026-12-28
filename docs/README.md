@@ -19,7 +19,7 @@ Start with [LLM Guidelines](./guides/llm-guidelines.md) for rules overview, or u
 - [screen](./api/screen.md) - Recommended global query surface.
 - [Queries](./api/queries.md) - Query variants and predicates.
 - [Jest Matchers](./api/jest-matchers.md) - Built-in RNTL assertions.
-- [Modern Event System](./api/modern-event-system.md) - Legacy and modern event systems, how to enable modern, and migration steps.
+- [Event Systems](./api/event-systems.md) - Legacy and modern event systems, how to enable modern, and migration steps.
 - [User Event](./api/user-event.md) - Realistic user interactions (legacy event system, the default).
 - [User Event (modern)](./api/user-event-modern.md) - Realistic user interactions (modern event system).
 - [Fire Event](./api/fire-event.md) - Low-level event triggering (legacy event system, the default).

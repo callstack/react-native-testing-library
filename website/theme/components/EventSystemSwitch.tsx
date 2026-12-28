@@ -11,7 +11,7 @@ type EventSystemSwitchProps = {
   current: EventSystem;
 };
 
-const OVERVIEW_SLUG = 'modern-event-system';
+const OVERVIEW_SLUG = 'event-systems';
 
 /**
  * Switch between the legacy and modern page of an event API. Links are built from the current

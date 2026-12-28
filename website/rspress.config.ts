@@ -250,8 +250,8 @@ const sidebar14x = {
             { text: 'Fire Event', link: '/14.x/docs/api/events/fire-event' },
             { text: 'User Event', link: '/14.x/docs/api/events/user-event' },
             {
-              text: 'Modern Event System',
-              link: '/14.x/docs/api/events/modern-event-system',
+              text: 'Event Systems',
+              link: '/14.x/docs/api/events/event-systems',
             },
           ],
         },
@@ -351,8 +351,8 @@ const sidebarDefault = {
             { text: 'Fire Event', link: '/docs/api/events/fire-event' },
             { text: 'User Event', link: '/docs/api/events/user-event' },
             {
-              text: 'Modern Event System',
-              link: '/docs/api/events/modern-event-system',
+              text: 'Event Systems',
+              link: '/docs/api/events/event-systems',
             },
           ],
         },
