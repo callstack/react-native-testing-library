@@ -61,7 +61,7 @@ test('fires focus', async () => {
 
 - The element is unmounted.
 - A device wouldn't emit the event from the element. See [Device checks](#device-checks).
-- No element on the dispatch path has a handler. Turn on [`eventDiagnostics`](./configuration.md#eventdiagnostics-option) to get a warning for these cases.
+- No element on the dispatch path has a handler. Turn on [`eventDiagnostics`](./configuration.md#eventdiagnostics-option) to get a warning for these cases. It doesn't warn when the event updates native state: the text value, scroll position or layout size.
 
 ### Event type
 
@@ -80,7 +80,7 @@ The event type must be one of:
 Handlers always receive a `SyntheticEvent`, shaped like the one React Native creates. Its fields come from the event object you pass:
 
 - `nativeEvent`: becomes `event.nativeEvent`. Defaults to `{}`. Some event types get a [default payload](#default-payloads).
-- `timeStamp`: becomes `event.timeStamp`. Defaults to `nativeEvent.timeStamp` or `nativeEvent.timestamp`, then to `performance.now()`.
+- `timeStamp`: becomes `event.timeStamp`. Defaults to `nativeEvent.timeStamp` or `nativeEvent.timestamp`, then to `performance.now()`. [Press events](#press-events) don't use the `nativeEvent` timestamps.
 - `dispatch`: how to dispatch the event. See [Custom events](#custom-events).
 
 **Event object validation**
@@ -121,7 +121,7 @@ test('fires layout with a payload', async () => {
 
 These event types get the payload a device would send, with the `nativeEvent` you pass deep merged onto it. Nested objects are merged; arrays and other values are replaced.
 
-- Touch events (`touchStart`, `touchMove`, `touchEnd`, `touchCancel`): a touch at `0, 0` (`identifier`, `locationX`, `locationY`, `pageX`, `pageY`, `target`, `timestamp`). `changedTouches` holds the touch. `touches` holds it for `touchStart` and `touchMove`, and is empty for `touchEnd` and `touchCancel`. Pass `changedTouches` or `touches` to replace them.
+- Touch events (`touchStart`, `touchMove`, `touchEnd`, `touchCancel`) and [press events](#press-events): a touch at `0, 0` (`identifier`, `locationX`, `locationY`, `pageX`, `pageY`, `target`, `timestamp`). `changedTouches` holds the touch. `touches` holds it while the touch lasts: for `touchStart`, `touchMove`, `pressIn` and `longPress`. It is empty for the others. Pass `changedTouches` or `touches` to replace them.
 - Scroll events (`scroll`, `scrollBeginDrag`, `scrollEndDrag`, `momentumScrollBegin`, `momentumScrollEnd`): the same payload as [`fireEvent.scroll()`](#scroll).
 
 Other event types, and any event fired with `dispatch`, get `nativeEvent` exactly as you pass it.
@@ -184,7 +184,7 @@ Each native event type is either bubbling, like `focus`, `change` and `touchStar
 
 **All direct event types**
 
-`accessibilityAction`, `accessibilityEscape`, `accessibilityTap`, `changeSync`, `contentSizeChange`, `dismiss`, `drawerClose`, `drawerOpen`, `drawerSlide`, `drawerStateChanged`, `error`, `insertInputSuggestion` (React Native 0.90+), `keyPressSync`, `layout`, `load`, `loadEnd`, `loadStart`, `loadingError`, `loadingFinish`, `loadingStart`, `magicTap`, `message`, `modeChange`, `momentumScrollBegin`, `momentumScrollEnd`, `orientationChange`, `partialLoad`, `progress`, `refresh`, `requestClose`, `safeAreaInsetsChange` (handler `experimental_onSafeAreaInsetsChange`), `scroll`, `scrollBeginDrag`, `scrollEndDrag`, `scrollToTop`, `selectionChange`, `show` and `textLayout`.
+`accessibilityAction`, `accessibilityEscape`, `accessibilityTap`, `changeSync`, `contentSizeChange`, `dismiss`, `drawerClose`, `drawerOpen`, `drawerSlide`, `drawerStateChanged`, `error`, `insertInputSuggestion` (React Native 0.90 nightly), `keyPressSync`, `layout`, `load`, `loadEnd`, `loadStart`, `loadingError`, `loadingFinish`, `loadingStart`, `magicTap`, `message`, `modeChange`, `momentumScrollBegin`, `momentumScrollEnd`, `orientationChange`, `partialLoad`, `progress`, `refresh`, `requestClose`, `safeAreaInsetsChange` (handler `experimental_onSafeAreaInsetsChange`), `scroll`, `scrollBeginDrag`, `scrollEndDrag`, `scrollToTop`, `selectionChange`, `show` and `textLayout`.
 
 `press` is also a native bubbling event, but `fireEvent` sends it to Pressability unless you pass `dispatch`. See [Press events](#press-events).
 
@@ -237,7 +237,7 @@ With [`eventDiagnostics`](./configuration.md#eventdiagnostics-option) turned on,
 1. **Hit testing**: the touch lands on the element, or on its nearest ancestor when `pointerEvents` blocks it. Nothing is called when `display: 'none'` hides the element.
 2. **Touch responder**: the first element from there up to the root that claims the touch becomes the responder:
    - `Pressable` and `Touchable*`, unless disabled. A disabled one declines, so the touch goes on to its ancestors.
-   - A `Text` with a press callback, unless disabled.
+   - Any other host element with a press callback prop, e.g. `Text` or a third-party native component. A disabled `Text` declines.
    - Any `TextInput`, even without press callbacks and even when not editable.
    - Any element whose own `onStartShouldSetResponder` returns `true`, e.g. a `PanResponder`. It gets no press callback.
 3. **Callback**: the responder's callback for the event type is called, e.g. `onPressIn` for `pressIn`. `Pressable` and `Touchable*` callbacks are read from Pressability's `testOnly_pressabilityConfig()`, which exists when `NODE_ENV` is `test`, as Jest sets it. If the responder has no such callback, nothing is called: ancestors don't get it.

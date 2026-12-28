@@ -19,7 +19,7 @@ User Event calls handlers as React Native does:
 - Press callbacks (`onPressIn`, `onPressOut`, `onPress`, `onLongPress`) are called on the touch responder, as React Native's Pressability calls them.
 - Callbacks that components call from JavaScript, like `onChangeText(text)`, are called on the target element only, with the arguments React Native passes.
 
-All interactions return a promise that runs inside async `act`. Always `await` them.
+All interactions return a promise, so always `await` them. The handlers of each event run inside async `act`, so their state updates are rendered before the next event.
 
 ## `setup()`
 
@@ -235,6 +235,7 @@ await user.paste(textInput, 'Text to paste');
 
 Simulates pasting `text` into a `TextInput`, replacing its content.
 
+- Cuts `text` to the `maxLength` of the `TextInput`. The events get the shortened text.
 - Supports only host `TextInput` elements. Throws for other elements.
 - Emits no events when the `TextInput` is not editable (`editable={false}` or `readOnly`) or `pointerEvents` blocks it.
 
@@ -365,7 +366,7 @@ As with a real assistive technology, the action must be reachable. It throws whe
 
 - The element isn't a host element.
 - The action isn't declared in the element's `accessibilityActions` prop.
-- The element is disabled (`aria-disabled` or `accessibilityState={{ disabled: true }}`).
+- The element is disabled: it has `aria-disabled` or `accessibilityState={{ disabled: true }}`, or it is a disabled `Text` or `Switch`, or a non-editable `TextInput`.
 
 ### Sequence of events
 

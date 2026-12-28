@@ -45,7 +45,7 @@ To migrate one test file at a time, call `configure({ eventSystem: 'modern' })` 
 
 ## Migration checklist
 
-Turn on [`eventDiagnostics`](./configuration.md#eventdiagnostics-option) while migrating. It warns when an event calls no handler, which is how most broken calls show up.
+Turn on [`eventDiagnostics`](./configuration.md#eventdiagnostics-option) while migrating. Most broken calls throw an error that names the fix. `eventDiagnostics` finds the others, which call no handler and don't throw.
 
 ### 1. Drop the `on` prefix
 
@@ -112,9 +112,20 @@ await user.longPress(button, { duration: 1000 }); // `delayLongPress={1000}`
 await user.longPress(button);
 ```
 
-### 7. Fix events a device wouldn't emit
+### 7. Fire direct events on the element that has the handler
 
-Modern `fireEvent` and `userEvent` drop events a device wouldn't emit from the element. Examples are a press inside a `display: 'none'` view, or `focus` on a non-editable `TextInput`. A test that relied on such an event now calls no handler, and `eventDiagnostics` names the reason. See [Device checks](./fire-event-modern.md#device-checks).
+Direct events, such as `scroll`, `layout` and `selectionChange`, no longer reach handlers of ancestors.
+
+```ts
+// Before: `onScroll` is on the `ScrollView` around the text
+await fireEvent.scroll(screen.getByText('Item 1'), { nativeEvent });
+// After
+await fireEvent.scroll(screen.getByTestId('scroll-view'), { nativeEvent });
+```
+
+### 8. Fix events a device wouldn't emit
+
+Modern `fireEvent` drops events a device wouldn't emit from the element, e.g. `focus` on a non-editable `TextInput`. Both `fireEvent` and `userEvent` drop a press inside a `display: 'none'` view. A test that relied on such an event now calls no handler, and `eventDiagnostics` names the reason. See [Device checks](./fire-event-modern.md#device-checks).
 
 Bubbling events also reach ancestors now, so check tests that assert a handler is not called. A press goes to the touch responder: a `TextInput` inside a `Pressable` keeps the press, and the `Pressable` doesn't get it.
 
