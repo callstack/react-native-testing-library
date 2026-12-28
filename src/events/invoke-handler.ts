@@ -4,6 +4,8 @@ import { act } from '../act';
 import { isInstanceMounted } from '../helpers/component-tree';
 import { ErrorWithStack } from '../helpers/errors';
 import { getComponentName, getCompositeOwnerFibers } from '../helpers/fiber';
+import { isObject } from '../helpers/object';
+import { isEventHandler } from './shared/handler';
 import type { EventHandler } from './shared/types';
 
 /**
@@ -48,27 +50,23 @@ export async function UNSAFE_invokeHandler(
   return await act(() => handler(...args));
 }
 
-/** Checks the element's props, then its composite owners' props, up to the next host element. */
 function findHandler(instance: TestInstance, handlerName: string): EventHandler | null {
-  const ownHandler = instance.props[handlerName];
-  if (typeof ownHandler === 'function') {
-    return ownHandler as EventHandler;
+  const ownHandler: unknown = instance.props[handlerName];
+  if (isEventHandler(ownHandler)) {
+    return ownHandler;
   }
 
   for (const fiber of getCompositeOwnerFibers(instance)) {
-    const handler: unknown = fiber.memoizedProps?.[handlerName];
-    if (typeof handler === 'function') {
-      return handler as EventHandler;
+    const props: unknown = fiber.memoizedProps;
+    const handler = isObject(props) ? props[handlerName] : undefined;
+    if (isEventHandler(handler)) {
+      return handler;
     }
   }
 
   return null;
 }
 
-/**
- * E.g. `View, Pressable, MyButton`. Collapses adjacent duplicates, e.g. `memo(forwardRef(Pressable))`
- * in older React Native versions renders two fibers named `Pressable`.
- */
 function formatCompositeNames(instance: TestInstance): string {
   const names = getCompositeOwnerFibers(instance)
     .map((fiber) => getComponentName(fiber.type))

@@ -4,6 +4,7 @@ import {
   formatDisabledTargets,
   getPressBlockedReason,
   logEventWarning,
+  UNMOUNTED_ELEMENT_HINT,
 } from '../../events/shared/warnings';
 import type { Interaction } from './interaction';
 
@@ -65,6 +66,8 @@ function getUnhandledInteractionWarning({
         message: `${summary} Cannot interact with ${formatDisabledTargets(blockedReason.elements)}.`,
         elements: blockedReason.elements,
       };
+    case undefined:
+      break;
   }
 
   if (eventNames.length === 0) {

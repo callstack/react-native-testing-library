@@ -77,15 +77,13 @@ function isChildOf(parent: Fiber, fiber: Fiber): boolean {
   return false;
 }
 
-/** Fibers of the composite components that render the element, nearest first. */
 export function getCompositeOwnerFibers(instance: TestInstance): Fiber[] {
   const fibers: Fiber[] = [];
   let fiber = instance.unstable_fiber ? getCurrentFiber(instance.unstable_fiber).return : null;
   while (fiber != null) {
-    // Like react-test-renderer's `ReactTestInstance._currentFiber()`: `return` can point to a stale
-    // copy, whose props are from an older render.
+    // External fact: `return` can point to a stale copy of the fiber, which has the props of an
+    // older render.
     fiber = getCurrentFiber(fiber);
-    // Stops at the next host element, or at the root container, which has no parent.
     if (fiber.return === null || typeof fiber.type === 'string') {
       break;
     }
@@ -97,7 +95,6 @@ export function getCompositeOwnerFibers(instance: TestInstance): Fiber[] {
   return fibers;
 }
 
-/** Display name of a component type, e.g. `Pressable`, unwrapping `memo()` and `forwardRef()`. */
 export function getComponentName(type: unknown): string | null {
   if (typeof type === 'function') {
     const component = type as { displayName?: string; name?: string };
@@ -105,7 +102,7 @@ export function getComponentName(type: unknown): string | null {
   }
 
   if (type != null && typeof type === 'object') {
-    // `memo()` and `forwardRef()` wrap the component in `type` or `render`.
+    // External fact: `memo()` and `forwardRef()` keep the component in `type` or `render`.
     const wrapper = type as { displayName?: string; type?: unknown; render?: unknown };
     return wrapper.displayName || getComponentName(wrapper.type ?? wrapper.render);
   }

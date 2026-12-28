@@ -51,6 +51,7 @@ A warning is logged in these cases:
 - The element is a non-editable `TextInput` (`editable={false}`). It blocks most events, including `changeText`, `focus`, `blur`, `press` and `submitEditing`, also when the handler is on one of its ancestors. The warning shows the `TextInput`.
 - The element is blocked by `pointerEvents`, e.g. it is inside a `View` with `pointerEvents="none"`. The warning shows the element that sets `pointerEvents`. This takes precedence over the disabled warning, because the event wouldn't reach the element even if it were enabled.
 - Neither the element nor any of its ancestors has a handler for the event. For direct events like `layout`, which don't bubble, only the element itself is checked.
+- The element was unmounted after the test queried it, e.g. by a re-render, so the event is skipped. Query the element again after the update. This takes precedence over the native state exception below.
 - The element is a disabled `Switch` and the event is `change` (modern event system only).
 - The touch responder has no callback for the fired press event, e.g. `fireEvent.press` on a `Pressable` with only `onLongPress` (modern event system only). No warning is logged when the responder handles touches without Pressability, like a `PanResponder`, or when a responder declines the touch.
 

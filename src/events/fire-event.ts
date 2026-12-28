@@ -7,14 +7,8 @@ import { fireEvent as legacyFireEvent } from './legacy/fire-event';
 import type { CustomEventDispatch, KnownEventType } from './modern/event-types';
 import type { FireEventInit } from './modern/fire-event';
 import { fireEvent as modernFireEvent } from './modern/fire-event';
+import type { Register } from './register';
 import type { EventProps, EventType, LayoutRectangle } from './shared/types';
-
-/**
- * Settings that users augment to change RNTL's types. `@testing-library/react-native/modern-types`
- * sets `eventSystem: 'modern'`, so `fireEvent` takes the modern signatures.
- */
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
-export interface Register {}
 
 type RegisteredEventSystem = Register extends { eventSystem: infer S extends EventSystem }
   ? S
@@ -32,14 +26,8 @@ type KnownEventName = KnownEventType | `on${Capitalize<KnownEventType>}`;
 
 type CustomFireEventInit = FireEventInit & { dispatch: CustomEventDispatch };
 
-/** Shown in the type error of `fireEvent(input, 'changeText', 'Hello')`, as the runtime error. */
 type ChangeTextHint = 'Use fireEvent.changeText() or userEvent.type() instead.';
 
-/**
- * Event object that modern `fireEvent` accepts at runtime: optional for event types React Native
- * knows, and required with `dispatch` for the others. Not distributive, so a union with an unknown
- * event type requires it.
- */
 type ModernFireEventArgs<T extends string> = [T] extends [KnownEventName]
   ? [event?: FireEventInit]
   : [T] extends ['changeText' | 'onChangeText']
@@ -60,13 +48,6 @@ type ModernFireEvent = {
 
 export type FireEvent = RegisteredEventSystem extends 'modern' ? ModernFireEvent : LegacyFireEvent;
 
-/**
- * Public `fireEvent`. Calls the implementation of the event system selected by
- * `configure({ eventSystem })`, read on each call, so `configure()` inside a test applies.
- *
- * Types follow the legacy signatures, or the modern ones when `Register` sets `eventSystem`. The
- * modern implementation also checks its arguments at runtime.
- */
 async function fireEventImpl(
   instance: TestInstance,
   eventType: EventType,
@@ -74,6 +55,7 @@ async function fireEventImpl(
 ): Promise<unknown> {
   if (isModern()) {
     const args = normalizeModernFireEventArgs(instance, eventType, data, fireEventImpl);
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- modern `fireEvent` validates the event at runtime
     return await modernFireEvent(instance, args.eventType, args.event as FireEventInit | undefined);
   }
 
@@ -90,7 +72,7 @@ fireEventImpl.changeText = async (instance: TestInstance, text: string): Promise
 
 fireEventImpl.press = async (instance: TestInstance, eventProps?: EventProps): Promise<void> => {
   if (isModern()) {
-    await modernFireEvent.press(instance, eventProps as FireEventInit);
+    await modernFireEvent.press(instance, eventProps);
     return;
   }
 
@@ -99,7 +81,7 @@ fireEventImpl.press = async (instance: TestInstance, eventProps?: EventProps): P
 
 fireEventImpl.scroll = async (instance: TestInstance, eventProps?: EventProps): Promise<void> => {
   if (isModern()) {
-    await modernFireEvent.scroll(instance, eventProps as FireEventInit);
+    await modernFireEvent.scroll(instance, eventProps);
     return;
   }
 
@@ -122,6 +104,7 @@ function isModern() {
   return getConfig().eventSystem === 'modern';
 }
 
+// oxlint-disable-next-line typescript/no-unnecessary-type-assertion -- necessary when `modern-types` changes `FireEvent`
 const fireEvent = fireEventImpl as FireEvent;
 
 export { fireEvent };

@@ -231,8 +231,8 @@ Calls the handler prop named `handlerName` with the given arguments, inside asyn
 `handlerName` is the exact prop name, e.g. `onContentSizeChange`, not `contentSizeChange`. Any function prop can be called, not only `on*` handlers. The prop is looked up on the given element first, then on the composite components that render it, nearest first, up to the next host element. Handlers of parent host elements are never called. If no function prop with that name is found, or the element is unmounted, it throws.
 
 ```jsx
-import { FlatList, Text } from 'react-native';
 import { render, screen, UNSAFE_invokeHandler } from '@testing-library/react-native';
+import { FlatList, Text } from 'react-native';
 
 const onContentSizeChangeMock = jest.fn();
 

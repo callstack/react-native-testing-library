@@ -3,8 +3,13 @@ import { Pressable, Text, View } from 'react-native';
 
 import { userEvent } from '../..';
 import { render, screen } from '../../..';
+import { TouchableHighlight, TouchableOpacity } from '../../../test-utils/deprecated-components';
 import { isModernEventSystem } from '../../../test-utils/event-system';
-import { createEventLogger, getEventsNames } from '../../../test-utils/events';
+import {
+  createEventLogger,
+  getEventsNames,
+  getTouchEventPayloads,
+} from '../../../test-utils/events';
 
 describe('userEvent.longPress with fake timers', () => {
   beforeEach(() => {
@@ -37,14 +42,13 @@ describe('userEvent.longPress with fake timers', () => {
       target: 0,
       timestamp: 0,
     };
-    // Modern matches React Native, which passes the touch in the touch arrays.
-    expect(events[0].payload.nativeEvent).toEqual({
+    // External fact: React Native passes the touch in the touch arrays.
+    expect(getTouchEventPayloads(events)[0].nativeEvent).toEqual({
       ...touch,
       changedTouches: isModernEventSystem() ? [touch] : [],
       touches: isModernEventSystem() ? [touch] : [],
     });
-    // Legacy holds the touch for Pressability's long press delay (500 ms).
-    expect(events.map((event) => event.payload.nativeEvent.timestamp)).toEqual([
+    expect(getTouchEventPayloads(events).map((payload) => payload.nativeEvent.timestamp)).toEqual([
       0,
       0,
       isModernEventSystem() ? 0 : 500,
@@ -67,7 +71,7 @@ describe('userEvent.longPress with fake timers', () => {
 
     await user.longPress(screen.getByTestId('pressable'));
     await user.press(screen.getByTestId('pressable'));
-    const [pressIn, longPress, pressOut, , pressOut2, press] = events.map((e) => e.payload);
+    const [pressIn, longPress, pressOut, , pressOut2, press] = getTouchEventPayloads(events);
     expect(longPress).toBe(pressIn);
     expect(pressIn.dispatchConfig).toMatchObject({ registrationName: 'onResponderGrant' });
     expect(pressOut.dispatchConfig).toMatchObject({ registrationName: 'onResponderRelease' });
@@ -90,7 +94,7 @@ describe('userEvent.longPress with fake timers', () => {
     await user.longPress(screen.getByTestId('pressable'));
     if (!isModernEventSystem()) return;
 
-    // Modern matches React Native, where Pressability calls `onLongPress` from a timer, after the
+    // External fact: in React Native, Pressability calls `onLongPress` from a timer, after the
     // dispatch of the responder grant event.
     expect(currentTargets).toEqual([null]);
   });
@@ -200,7 +204,6 @@ describe('userEvent.longPress with fake timers', () => {
     );
     await user.longPress(screen.getByText('press me'));
 
-    // Modern `longPress()` doesn't wait for Pressability's long press timer.
     expect(mockOnLongPress).toHaveBeenCalledTimes(isModernEventSystem() ? 1 : 0);
     expect(mockOnPress).toHaveBeenCalledTimes(isModernEventSystem() ? 0 : 1);
   });
@@ -250,13 +253,11 @@ describe('userEvent.longPress with fake timers', () => {
     );
 
     await user.longPress(screen.getByTestId('pressable'), { duration: 50 });
-    // Legacy runs Pressability, whose long press timer doesn't fire within 50 ms, and which delays
-    // `onPressOut` for touches shorter than its `minPressDuration` (130 ms).
     expect(getEventsNames(events)).toEqual(
       isModernEventSystem()
         ? ['pressIn', 'longPress', 'pressOut']
         : ['pressIn', 'press', 'pressOut'],
     );
-    expect(events.at(-1)?.payload.nativeEvent.timestamp).toBe(50);
+    expect(getTouchEventPayloads(events).at(-1)?.nativeEvent.timestamp).toBe(50);
   });
 });

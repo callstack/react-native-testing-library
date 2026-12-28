@@ -1,8 +1,7 @@
-/** Logged handler call. A class, so `event-serializer.ts` can recognize it with `instanceof`. */
 export class EventEntry {
   constructor(
     readonly name: string,
-    readonly payload: any,
+    readonly payload: unknown,
   ) {}
 }
 
@@ -19,6 +18,16 @@ export function createEventLogger() {
 
 export function getEventsNames(events: EventEntry[]) {
   return events.map((event) => event.name);
+}
+
+export type TouchEventPayload = {
+  nativeEvent: Record<string, unknown>;
+  dispatchConfig?: object;
+};
+
+export function getTouchEventPayloads(events: EventEntry[]): TouchEventPayload[] {
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the press events in the tests always have a payload with `nativeEvent`
+  return events.map((event) => event.payload as TouchEventPayload);
 }
 
 export function lastEventPayload(events: EventEntry[], name: string) {

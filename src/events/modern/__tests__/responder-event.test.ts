@@ -50,7 +50,6 @@ test('creates the event as React Native responder system does', () => {
   expect(event.composed).toBe(false);
   expect(event.rnIsDirect).toBe(false);
   expect(event.isTrusted).toBe(false);
-  // From `performance.now()`, not the native timestamp.
   expect(event.timeStamp).toBe(456);
   expect(event.target).toBeNull();
   expect(event.currentTarget).toBeNull();
@@ -70,7 +69,6 @@ test('fills the touch arrays from the passed nativeEvent', () => {
   const expectedTouch = { ...touch, pageX: 20, pageY: 30, timestamp: 1 };
   expect(event.nativeEvent.changedTouches).toEqual([expectedTouch]);
   expect(event.nativeEvent.touches).toEqual([expectedTouch]);
-  // Separate objects, as on a device.
   expect(event.nativeEvent.touches).not.toBe(event.nativeEvent.changedTouches);
 });
 

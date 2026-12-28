@@ -3,6 +3,11 @@ import { Pressable, Text, TextInput, View } from 'react-native';
 
 import { userEvent } from '../..';
 import { render, screen } from '../../..';
+import {
+  Button,
+  TouchableHighlight,
+  TouchableOpacity,
+} from '../../../test-utils/deprecated-components';
 import { isModernEventSystem } from '../../../test-utils/event-system';
 import { createEventLogger, getEventsNames } from '../../../test-utils/events';
 
@@ -277,7 +282,7 @@ describe('userEvent.press with real timers', () => {
       />,
     );
     await userEvent.press(screen.getByPlaceholderText('email'));
-    // Modern matches iOS, where `editable={false}` only stops TextInput from focusing.
+    // External fact: on iOS, `editable={false}` only stops TextInput from focusing.
     expect(getEventsNames(events)).toEqual(isModernEventSystem() ? ['pressIn', 'pressOut'] : []);
   });
 

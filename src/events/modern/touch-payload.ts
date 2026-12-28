@@ -2,18 +2,9 @@ import { mergeEventProps } from '../shared/merge';
 import { buildTouchNativeEvent } from '../shared/payloads';
 import type { NativeEventPayload } from './event';
 
-/**
- * React Native's touch payload (`touchEventPayload()` in `TouchEventEmitter.cpp`): the changed
- * touch's fields, plus the touch arrays. On the New Architecture, `timestamp` uses the clock of
- * `performance.now()`.
- *
- * `init` is deep merged onto a default touch. As on a device, `changedTouches` has the touch, and
- * `touches` has it while the touch is active (touch start and move) and is empty once it ends,
- * unless `init` sets them.
- *
- * @param isActive whether the touch is still on the screen: `true` on touch start and move, `false`
- * on touch end and cancel.
- */
+// External fact: a device sends the fields of the changed touch and the touch arrays
+// (`touchEventPayload()` in `TouchEventEmitter.cpp`). `touches` has the touch only while it is
+// active. On the New Architecture, `timestamp` uses the clock of `performance.now()`.
 export function buildTouchPayload(
   isActive: boolean,
   init: NativeEventPayload | undefined,

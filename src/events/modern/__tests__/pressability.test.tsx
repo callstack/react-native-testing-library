@@ -20,7 +20,6 @@ function createTouchEvent() {
   return createEvent('touchEnd', { nativeEvent: { pageX: 10 } });
 }
 
-/** Touches the element and calls one callback of the touch responder, as modern `fireEvent`. */
 async function touch(
   instance: TestInstance,
   eventType: PressabilityEventType,

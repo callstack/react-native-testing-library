@@ -3,8 +3,14 @@ import { Platform, StyleSheet } from 'react-native';
 import type { TestInstance } from 'test-renderer';
 
 import { getContainerInstance, getInstanceSiblings, isTestInstance } from './component-tree';
-import { findAll } from './find-all';
-import { isHostImage, isHostSwitch, isHostText, isHostTextInput } from './host-component-names';
+import {
+  isHostImage,
+  isHostSwitch,
+  isHostText,
+  isHostTextInput,
+  isHostView,
+} from './host-component-names';
+import { getHostProps, getSwitchHostProps, getTextInputHostProps } from './host-props';
 import { isDisabledHostText } from './text';
 import { getTextContent } from './text-content';
 import { isEditableTextInput } from './text-input';
@@ -219,9 +225,9 @@ export function computeAriaDisabled(instance: TestInstance): boolean {
     return isDisabledHostText(instance);
   }
 
-  const { props } = instance;
+  const props = getHostProps(instance);
 
-  // On iOS, `Switch` passes `disabled` to its host element instead of `accessibilityState`.
+  // External fact: on iOS, `Switch` passes `disabled` to its host element instead of `accessibilityState`.
   if (isHostSwitch(instance) && props.disabled === true) {
     return true;
   }

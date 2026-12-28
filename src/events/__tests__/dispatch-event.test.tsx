@@ -25,7 +25,6 @@ test('dispatches the event of the selected event system', async () => {
   expect(onTargetPointerDown).toHaveBeenCalledWith(event);
   const isModern = isModernEventSystem();
   expect(event instanceof SyntheticEvent).toBe(isModern);
-  // Modern goes through capture and bubble phases. Legacy calls only the target prop.
   expect(calls).toEqual(
     isModern
       ? ['parent.onPointerDownCapture', 'target.onPointerDown', 'parent.onPointerDown']

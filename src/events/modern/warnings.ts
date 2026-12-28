@@ -13,12 +13,6 @@ import type { DroppedEventReason } from './emitting-target';
 import type { EventTypeConfig, PressabilityEventType } from './event-types';
 import { getPressDiagnostics } from './pressability';
 
-/**
- * Warns when `getEmittingTarget()` dropped the event, as the element can't emit it: hidden by
- * `display: none`, blocked by `pointerEvents`, a non-editable `TextInput` or a disabled `Switch`.
- *
- * @param reportedEventType the event type the user fired, e.g. `changeText` for a `change` event.
- */
 export function warnAboutDroppedEvent(
   instance: TestInstance,
   eventType: string,
@@ -35,13 +29,6 @@ export function warnAboutDroppedEvent(
   }
 }
 
-/**
- * Warns when a dispatched event called no handler and didn't update native state.
- *
- * @param target the element that emitted the event.
- * @param handlerName the handler to name, e.g. `onChangeText` for `fireEvent.changeText()`.
- * Defaults to the event type's bubbling handler.
- */
 export function warnAboutUnhandledEvent(
   target: TestInstance,
   typeConfig: EventTypeConfig,
@@ -60,13 +47,6 @@ export function warnAboutUnhandledEvent(
   });
 }
 
-/**
- * Warns when a Pressability event (`press`, `pressIn`, `pressOut`, `longPress`) wasn't handled,
- * per `dispatchPressabilityEvent()`. Doesn't warn when a responder declines the touch on purpose.
- *
- * @param responder the touch responder from `findTouchResponder()`, or `null` when none claimed the
- * touch.
- */
 export function warnAboutUnhandledPressabilityEvent(
   instance: TestInstance,
   eventType: PressabilityEventType,
@@ -113,6 +93,8 @@ function getUnhandledPressabilityEventWarning(
       return getPointerEventsWarningMessage(blockedReason, eventType);
     case 'disabled':
       return getDisabledWarning(blockedReason.elements, eventType);
+    case undefined:
+      break;
   }
 
   const handlerName = getEventHandlerName(eventType);
@@ -123,7 +105,6 @@ function getUnhandledPressabilityEventWarning(
     };
   }
 
-  // A responder declining the touch is a deliberate way of blocking it, so it doesn't warn.
   if (skippedTargets.length > 0) {
     return null;
   }

@@ -8,6 +8,7 @@ import {
   isHostText,
   isHostTextInput,
 } from '../../helpers/host-component-names';
+import { isObject } from '../../helpers/object';
 import { getEventHandlerByEventType, normalizeEventType } from '../shared/handler';
 import type { EventHandler } from '../shared/types';
 import { isEventEnabled, isTouchResponder } from './is-enabled';
@@ -28,7 +29,9 @@ export function findEventHandler(
   options: FindEventHandlerOptions,
 ): FindEventHandlerResult {
   if (!options.bubbles) {
-    const handler = getEventHandlerByEventType(instance.props, eventType, { loose: true });
+    const handler = getEventHandlerByEventType(instance.props, eventType, {
+      matchUnprefixedName: true,
+    });
     return { handler: handler ?? null, skippedTargets: [] };
   }
 
@@ -63,7 +66,7 @@ function findBubblingHandlerOwner(
   const touchResponder = isTouchResponder(instance) ? instance : nearestTouchResponder;
 
   const handler =
-    getEventHandlerByEventType(instance.props, eventType, { loose: true }) ??
+    getEventHandlerByEventType(instance.props, eventType, { matchUnprefixedName: true }) ??
     findCompositeEventHandler(instance, eventType);
   if (handler) {
     if (isEventEnabled(instance, normalizeEventType(eventType), touchResponder)) {
@@ -138,12 +141,12 @@ function isDirectEvent(instance: TestInstance, eventType: string) {
   return false;
 }
 
-/** Checks the props of the composite components that render the element, nearest first. */
 function findCompositeEventHandler(instance: TestInstance, eventType: string): EventHandler | null {
   for (const fiber of getCompositeOwnerFibers(instance)) {
-    const handler = getEventHandlerByEventType(fiber.memoizedProps ?? {}, eventType, {
-      loose: true,
-    });
+    const props: unknown = fiber.memoizedProps;
+    const handler =
+      isObject(props) &&
+      getEventHandlerByEventType(props, eventType, { matchUnprefixedName: true });
     if (handler) {
       return handler;
     }

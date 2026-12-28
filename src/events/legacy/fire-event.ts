@@ -5,9 +5,13 @@ import { isInstanceMounted } from '../../helpers/component-tree';
 import { ensureInstanceForEvent } from '../shared/assertions';
 import { normalizeEventType } from '../shared/handler';
 import { mergeEventProps } from '../shared/merge';
-import { getNativeStateEventProps, updateNativeStateFromEvent } from '../shared/native-state';
 import { buildLayoutNativeEvent, buildScrollNativeEvent } from '../shared/payloads';
 import type { EventProps, EventType, LayoutRectangle } from '../shared/types';
+import {
+  getNativeStateEventProps,
+  updateNativeStateFromEvent,
+} from '../shared/update-native-state';
+import { warnAboutUnmountedElement } from '../shared/warnings';
 import { wrapNativeEvent } from './builders/base';
 import { buildTouchEvent } from './builders/common';
 import { findEventHandler } from './propagation';
@@ -37,15 +41,12 @@ fireEvent.scroll = async (instance: TestInstance, eventProps?: EventProps) => {
   await fireEvent(instance, 'scroll', mergeEventProps(wrapNativeEvent(nativeEvent), eventProps));
 };
 
-// Does not bubble and checks only the element's own props, as React Native delivers layout events
-// only to the measured element. This is the intended behavior: `fireEvent(instance, 'layout')`
-// still bubbles (with a deprecation warning) for compatibility, and will match this in the next
-// major version.
 fireEvent.layout = async (instance: TestInstance, layout?: Partial<LayoutRectangle>) => {
   ensureInstanceForEvent(instance, 'layout', fireEvent.layout);
   await fireEventInternal(instance, {
     type: 'layout',
     data: [wrapNativeEvent(buildLayoutNativeEvent(layout))],
+    // External fact: React Native sends layout events only to the measured element.
     bubbles: false,
   });
 };
@@ -59,6 +60,7 @@ type FireEventOptions = {
 async function fireEventInternal(instance: TestInstance, options: FireEventOptions) {
   const { type, data, bubbles } = options;
   if (!isInstanceMounted(instance)) {
+    warnAboutUnmountedElement(instance, type);
     return;
   }
 

@@ -5,35 +5,24 @@ import { getCustomEventTypeConfig, getEventTypeConfig } from './event-types';
 
 export type NativeEventPayload = Record<string, unknown>;
 
-/**
- * React Native's `DispatchConfig`, exposed as `event.dispatchConfig`. React's legacy event system
- * calls handler props "registration names".
- */
+// External fact: React calls handler props "registration names".
 export type DispatchConfig =
   | { phasedRegistrationNames: { bubbled: string; captured: string; skipBubbling?: boolean } }
   | { registrationName: string; dependencies?: readonly string[] };
 
 export type CreateEventInit = {
-  /** Passed to handlers as `event.nativeEvent`. Defaults to `{}`. */
   nativeEvent?: NativeEventPayload;
-  /**
-   * The event's `timeStamp`. Defaults to the native timestamp, as in React Native
-   * (`nativeEvent.timeStamp ?? nativeEvent.timestamp`), then to `performance.now()`.
-   */
+  // External fact: React Native uses `nativeEvent.timeStamp ?? nativeEvent.timestamp`.
   timeStamp?: number;
-  /**
-   * How to dispatch an event type React Native doesn't know, e.g. a third-party component's
-   * `pageSelected`. Overrides React Native's dispatch for event types it knows.
-   */
   dispatch?: CustomEventDispatch;
 };
 
-/** `bubbles` and `rnIsDirect` default to what the type config says. */
 type SyntheticEventInit = {
   bubbles?: boolean;
   cancelable?: boolean;
   rnIsDirect?: boolean;
   timeStamp?: number;
+  dispatchConfig?: DispatchConfig;
 };
 
 const NONE = 0;
@@ -47,10 +36,6 @@ export type EventPhase =
   | typeof AT_TARGET
   | typeof BUBBLING_PHASE;
 
-/**
- * Event fields that the dispatch reads or updates, as in React Native's `EventInternals`. Stored
- * under a non-enumerable symbol key, so printed and compared events don't include the element tree.
- */
 type EventInternals = {
   readonly typeConfig: EventTypeConfig;
   target: TestInstance | null;
@@ -61,16 +46,10 @@ type EventInternals = {
   isTrusted: boolean;
 };
 
-const EVENT_INTERNALS = Symbol('eventInternals');
+const eventInternals = new WeakMap<SyntheticEvent, EventInternals>();
 
-/**
- * Event object passed to handlers by the modern event system.
- *
- * Mirrors React Native's `LegacySyntheticEvent`, which extends the W3C `Event`
- * (`src/private/renderer/events/LegacySyntheticEvent.js`,
- * `src/private/webapis/dom/events/Event.js`).
- * `target` and `currentTarget` are host elements, the same objects that queries return.
- */
+// Ref: https://github.com/facebook/react-native/blob/v0.89.1/packages/react-native/src/private/renderer/events/LegacySyntheticEvent.js
+// Ref: https://github.com/facebook/react-native/blob/v0.89.1/packages/react-native/src/private/webapis/dom/events/Event.js
 export class SyntheticEvent {
   static readonly NONE = NONE;
   static readonly CAPTURING_PHASE = CAPTURING_PHASE;
@@ -91,7 +70,6 @@ export class SyntheticEvent {
     init: SyntheticEventInit,
     nativeEvent: NativeEventPayload,
     typeConfig: EventTypeConfig,
-    dispatchConfig: DispatchConfig = toDispatchConfig(typeConfig),
   ) {
     this._type = type;
     this._bubbles = init.bubbles ?? (typeConfig.kind === 'bubbling' && !typeConfig.skipBubbling);
@@ -99,21 +77,19 @@ export class SyntheticEvent {
     this._rnIsDirect = init.rnIsDirect ?? typeConfig.kind === 'direct';
     this._timeStamp = init.timeStamp ?? performance.now();
     this._nativeEvent = nativeEvent;
-    this._dispatchConfig = dispatchConfig;
-    Object.defineProperty(this, EVENT_INTERNALS, {
-      value: {
-        typeConfig,
-        target: null,
-        currentTarget: null,
-        eventPhase: NONE,
-        composedPath: [],
-        stopPropagation: false,
-        isTrusted: false,
-      } satisfies EventInternals,
+    this._dispatchConfig = init.dispatchConfig ?? toDispatchConfig(typeConfig);
+    eventInternals.set(this, {
+      typeConfig,
+      target: null,
+      currentTarget: null,
+      eventPhase: NONE,
+      composedPath: [],
+      stopPropagation: false,
+      isTrusted: false,
     });
   }
 
-  // Getters, so the constants live on the prototype as in React Native, not on each event.
+  // External fact: React Native keeps these constants on the prototype, not on each event.
   get NONE(): typeof NONE {
     return NONE;
   }
@@ -138,7 +114,7 @@ export class SyntheticEvent {
     return this._bubbles;
   }
 
-  /** React Native never creates composed events. */
+  // External fact: React Native never creates composed events.
   get composed(): boolean {
     return false;
   }
@@ -147,7 +123,6 @@ export class SyntheticEvent {
     return this._cancelable;
   }
 
-  /** Direct events are dispatched only to the target, without the capture phase. */
   get rnIsDirect(): boolean {
     return this._rnIsDirect;
   }
@@ -180,7 +155,7 @@ export class SyntheticEvent {
     return getEventInternals(this).eventPhase;
   }
 
-  /** Set by `dispatchEvent()`, as React Native's native event dispatch marks events as trusted. */
+  // External fact: React Native marks the events that it dispatches as trusted.
   get isTrusted(): boolean {
     return getEventInternals(this).isTrusted;
   }
@@ -209,12 +184,11 @@ export class SyntheticEvent {
     getEventInternals(this).stopPropagation = true;
   }
 
-  /** Same as `stopPropagation()`, as each element has a single prop handler per phase. */
   stopImmediatePropagation(): void {
     getEventInternals(this).stopPropagation = true;
   }
 
-  /** No-op: React Native no longer pools events. */
+  // External fact: React Native no longer pools events.
   persist(): void {}
 
   isDefaultPrevented(): boolean {
@@ -226,16 +200,6 @@ export class SyntheticEvent {
   }
 }
 
-/**
- * Creates the event React Native would create for a native event of this type, ready for
- * `dispatchEvent()`. Like Testing Library's DOM `createEvent()`.
- *
- * `init.dispatch` overrides React Native's config for the event type, as a native component can
- * declare its own event with a built-in name, e.g. a direct `press`.
- *
- * @param eventType e.g. `focus` or `pointerUp`
- * @throws for event types React Native doesn't know, without `init.dispatch`.
- */
 export function createEvent(eventType: string, init: CreateEventInit = {}): SyntheticEvent {
   const config =
     init.dispatch != null
@@ -252,7 +216,7 @@ export function createEvent(eventType: string, init: CreateEventInit = {}): Synt
   const timeStamp =
     init.timeStamp ?? (typeof nativeTimeStamp === 'number' ? nativeTimeStamp : undefined);
   return new SyntheticEvent(
-    // React Native's event type is the lowercased name, e.g. `pointerup`.
+    // External fact: the event type in React Native is the lowercase name, e.g. `pointerup`.
     eventType.toLowerCase(),
     { cancelable: true, timeStamp },
     nativeEvent,
@@ -260,9 +224,14 @@ export function createEvent(eventType: string, init: CreateEventInit = {}): Synt
   );
 }
 
-/** @internal */
 export function getEventInternals(event: SyntheticEvent): EventInternals {
-  return (event as unknown as { [EVENT_INTERNALS]: EventInternals })[EVENT_INTERNALS];
+  const internals = eventInternals.get(event);
+  /* istanbul ignore next -- the constructor always sets the internals */
+  if (internals == null) {
+    throw new Error('The event has no internals.');
+  }
+
+  return internals;
 }
 
 function toDispatchConfig(config: EventTypeConfig): DispatchConfig {

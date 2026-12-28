@@ -3,6 +3,7 @@ import { Pressable, Text } from 'react-native';
 
 import { userEvent } from '../..';
 import { render, screen } from '../../..';
+import { TouchableHighlight, TouchableOpacity } from '../../../test-utils/deprecated-components';
 import { isModernEventSystem } from '../../../test-utils/event-system';
 import { createEventLogger, getEventsNames } from '../../../test-utils/events';
 
@@ -119,7 +120,6 @@ describe('userEvent.longPress with real timers', () => {
     );
     await user.longPress(screen.getByText('press me'));
 
-    // Modern `longPress()` doesn't wait for Pressability's long press timer.
     expect(mockOnLongPress).toHaveBeenCalledTimes(isModernEventSystem() ? 1 : 0);
     expect(mockOnPress).toHaveBeenCalledTimes(isModernEventSystem() ? 0 : 1);
   });

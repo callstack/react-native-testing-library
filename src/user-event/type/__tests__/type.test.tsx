@@ -83,7 +83,13 @@ describe('type()', () => {
     });
   });
 
-  test('drives components that read the caret from change event (regression)', async () => {
+  // External fact: React Native reports the caret in `nativeEvent.selection` on all platforms since
+  // 0.85. Older React Native types do not declare it.
+  type EventWithSelection = {
+    selection: { start: number; end: number };
+  };
+
+  it('drives input-mask components that read the caret from change event (regression)', async () => {
     const onChange = jest.fn();
 
     function MaskedInput() {
@@ -333,13 +339,13 @@ describe('type()', () => {
   });
 
   const ViewWithTextInputHandlers = View as React.ComponentType<
-    TextInputProps & { onTextInput?: () => void }
+    TextInputProps & { onTextInput?: (event: unknown) => void }
   >;
 
   test('bubbles up only native bubbling events (legacy: bubbles none)', async () => {
     const { events, logEvent } = createEventLogger();
     await render(
-      <AnyView
+      <ViewWithTextInputHandlers
         onChangeText={logEvent('changeText')}
         onChange={logEvent('change')}
         onKeyPress={logEvent('keyPress')}
@@ -356,10 +362,15 @@ describe('type()', () => {
 
     const user = userEvent.setup();
     await user.type(screen.getByTestId('input'), 'abc');
-    // These bubble to the parent in React Native.
+    // External fact: React Native bubbles these events to the parent.
     const modernEvents = [
       'focus',
-      ...['keyPress', 'change', 'keyPress', 'change', 'keyPress', 'change'],
+      'keyPress',
+      'change',
+      'keyPress',
+      'change',
+      'keyPress',
+      'change',
       'endEditing',
       'blur',
     ];
@@ -388,8 +399,8 @@ describe('type()', () => {
     ]);
   });
 
-  // See: https://github.com/callstack/react-native-testing-library/issues/1588
-  test('can call "persist()" on "onKeyPress" event handler', async () => {
+  // Ref: https://github.com/callstack/react-native-testing-library/issues/1588
+  it('can call "persist()" on "onKeyPress" event handler', async () => {
     const handleKeyPress = jest.fn();
     await render(
       <TextInput

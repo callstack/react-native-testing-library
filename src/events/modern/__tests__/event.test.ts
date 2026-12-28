@@ -1,6 +1,8 @@
 import { format } from 'pretty-format';
-import type { TestInstance } from 'test-renderer';
+import * as React from 'react';
+import { View } from 'react-native';
 
+import { render, screen } from '../../..';
 import { createEvent, getEventInternals, SyntheticEvent } from '../event';
 import type { EventTypeConfig } from '../event-types';
 
@@ -27,7 +29,6 @@ test('exposes init values', () => {
   expect(event.nativeEvent).toBe(nativeEvent);
   expect(event.dispatchConfig).toEqual({ registrationName: 'onFocus' });
   expect(event.composed).toBe(false);
-  // Only `dispatchEvent()` marks events as trusted.
   expect(event.isTrusted).toBe(false);
 });
 
@@ -35,10 +36,9 @@ test('takes bubbles, rnIsDirect and dispatchConfig over the type config', () => 
   const dispatchConfig = { registrationName: 'onResponderGrant', dependencies: [] };
   const event = new SyntheticEvent(
     'responderGrant',
-    { bubbles: false, rnIsDirect: false },
+    { bubbles: false, rnIsDirect: false, dispatchConfig },
     {},
     typeConfig,
-    dispatchConfig,
   );
 
   expect(event.bubbles).toBe(false);
@@ -55,9 +55,10 @@ test('has no target and phase outside of dispatch', () => {
   expect(event.composedPath()).toEqual([]);
 });
 
-test('keeps dispatch fields out of printed and compared events', () => {
+test('keeps dispatch fields out of printed and compared events', async () => {
   const event = new SyntheticEvent('focus', { timeStamp: 1 }, {}, typeConfig);
-  const target = { type: 'View', props: { testID: 'target' } } as unknown as TestInstance;
+  await render(React.createElement(View, { testID: 'target' }));
+  const target = screen.getByTestId('target');
   getEventInternals(event).target = target;
 
   expect(event.target).toBe(target);

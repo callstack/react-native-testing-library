@@ -11,10 +11,6 @@ import {
   Switch,
   Text,
   TextInput,
-  TouchableHighlight,
-  TouchableNativeFeedback,
-  TouchableOpacity,
-  TouchableWithoutFeedback,
   View,
 } from 'react-native';
 import type { TestInstance } from 'test-renderer';
@@ -23,6 +19,12 @@ import { fireEvent, render, screen } from '../..';
 import { configure } from '../../config';
 import { _console, logger } from '../../helpers/logger';
 import {
+  TouchableHighlight,
+  TouchableNativeFeedback,
+  TouchableOpacity,
+  TouchableWithoutFeedback,
+} from '../../test-utils/deprecated-components';
+import {
   isModernEventSystem as isModern,
   runInLegacyEventSystem,
 } from '../../test-utils/event-system';
@@ -30,9 +32,6 @@ import { SyntheticEvent } from '../modern/event';
 import { getEventHandlerName } from '../shared/handler';
 import { nativeState } from '../shared/native-state';
 import { buildScrollNativeEvent } from '../shared/payloads';
-
-// Runs in both event systems, through the public `fireEvent`. Where they differ, tests branch on
-// `isModern()`, with a comment saying which one matches React Native.
 
 const emptyEvent = { nativeEvent: {} };
 const layoutEvent = { nativeEvent: { layout: { width: 100, height: 100 } } };
@@ -52,10 +51,6 @@ const defaultTouch = {
 };
 const defaultTouchPayload = { ...defaultTouch, changedTouches: [], touches: [] };
 
-/**
- * Modern touch payload, as on a device: `changedTouches` has the touch, and so does `touches` until
- * the touch ends.
- */
 function getTouchPayload(isTouchStart: boolean, touchProps?: object) {
   const touch = { ...defaultTouch, ...touchProps };
   return { ...touch, changedTouches: [touch], touches: isTouchStart ? [touch] : [] };
@@ -65,7 +60,6 @@ beforeEach(() => {
   jest.spyOn(Date, 'now').mockImplementation(() => 100100100100);
 });
 
-/** Error message `fireEvent` rejects with, or `undefined` when it resolves. */
 async function getErrorMessage(promise: Promise<unknown>) {
   try {
     await promise;
@@ -81,8 +75,7 @@ test('fireEvent sets event type (legacy: passes the event object as given)', asy
 
   await fireEvent(screen.getByTestId('input'), 'focus', emptyEvent);
 
-  // Modern matches React Native, where handlers receive an event with a type. Legacy passes the
-  // event object as given, without a type.
+  // External fact: in React Native, handlers receive an event with a type.
   expect(onFocus.mock.calls[0][0].type).toBe(isModern() ? 'focus' : undefined);
 });
 
@@ -91,8 +84,7 @@ test('fireEvent does not call handler props without the "on" prefix (legacy: cal
   // @ts-expect-error Intentionally passing such props
   await render(<View testID="view" press={press} />);
 
-  // Modern matches React Native, where only Pressability calls press callbacks. Legacy calls any
-  // `press` prop.
+  // External fact: in React Native, only Pressability calls press callbacks.
   await fireEvent(screen.getByTestId('view'), 'press', emptyEvent);
   expect(press).toHaveBeenCalledTimes(isModern() ? 0 : 1);
 });
@@ -132,7 +124,6 @@ describe('"on" prefixed event types', () => {
       await fireEvent(screen.getByTestId('target'), eventType, emptyEvent);
 
       expect(handler).toHaveBeenCalledTimes(1);
-      // Modern takes event types as React Native names them, and deprecates the "on" prefix.
       const message =
         `Passing event types with the "on" prefix ("${eventType}") to fireEvent is deprecated and ` +
         'will be removed in the next major release. ' +
@@ -149,8 +140,6 @@ describe('"on" prefixed event types', () => {
 
     await fireEvent(screen.getByTestId('pager'), 'onPageSelected', event);
 
-    // Modern calls `onPageSelected` for `pageSelected`, as codegen names handler props after event
-    // types. Legacy passes the event object as given.
     expect(onPageSelected.mock.calls).toEqual([[isModern() ? anySyntheticEvent : event]]);
     expect(onPageSelected.mock.calls[0][0].nativeEvent).toEqual({ position: 2 });
     expect(getDeprecationWarnings()).toHaveLength(isModern() ? 1 : 0);
@@ -249,7 +238,7 @@ test('fireEvent throws with more than one event argument (legacy: passes them al
   const error = await getErrorMessage(
     fireEvent(screen.getByTestId('btn'), 'press', 'param1', 'param2', 'param3'),
   );
-  // Modern matches React Native, where handlers receive a single event.
+  // External fact: in React Native, handlers receive a single event.
   expect(error).toBe(
     isModern()
       ? 'Unable to fire a "press" event. Expected a single event object, received 3 arguments. ' +
@@ -259,8 +248,8 @@ test('fireEvent throws with more than one event argument (legacy: passes them al
   expect(handlePress.mock.calls).toEqual(isModern() ? [] : [['param1', 'param2', 'param3']]);
 });
 
-// React Native has no default actions for `preventDefault()` to cancel, so modern has nothing to
-// resolve to.
+// External fact: React Native has no default actions for `preventDefault()` to cancel, so modern
+// has nothing to resolve to.
 test.each([
   {
     name: 'fireEvent.press()',
@@ -291,7 +280,6 @@ test.each([
 ])(
   '$name resolves to undefined when the handler calls preventDefault() and returns a value (legacy: to the handler result)',
   async ({ ui, fire, legacyResult }) => {
-    // Legacy passes event objects as given, which may have no `preventDefault()`.
     const handler = jest.fn((event: unknown) => {
       (event as Partial<SyntheticEvent> | undefined)?.preventDefault?.();
       return 'result';
@@ -327,9 +315,9 @@ test.each([
 test('fireEvent bubbles event to parent handler', async () => {
   const onPress = jest.fn();
   await render(
-    <TouchableOpacity onPress={onPress}>
+    <Pressable onPress={onPress}>
       <Text>Press me</Text>
-    </TouchableOpacity>,
+    </Pressable>,
   );
   await fireEvent.press(screen.getByText('Press me'));
   expect(onPress).toHaveBeenCalled();
@@ -349,8 +337,7 @@ test('fireEvent dispatches bubbling events through capture and bubble phases (le
 
   await fireEvent(screen.getByTestId('target'), 'pointerDown', { nativeEvent: { pointerId: 1 } });
 
-  // Modern matches React Native, which dispatches a `SyntheticEvent` through capture and bubble
-  // phases. Legacy calls only the target prop with the passed arguments.
+  // External fact: React Native dispatches a `SyntheticEvent` through capture and bubble phases.
   expect(calls).toEqual(
     isModern()
       ? ['parent.onPointerDownCapture', 'target.onPointerDown', 'parent.onPointerDown']
@@ -375,7 +362,7 @@ test('fireEvent does not call props of composite components (legacy: calls them)
 
   await fireEvent(screen.getByTestId('input'), 'focus', emptyEvent);
 
-  // Modern matches React Native, which dispatches events only to host elements.
+  // External fact: React Native dispatches events only to host elements.
   expect(onCompositeFocus).toHaveBeenCalledTimes(isModern() ? 0 : 1);
 });
 
@@ -389,7 +376,7 @@ describe('event object', () => {
 
     await fireEvent(screen.getByTestId('input'), 'focus', ...args);
 
-    // Modern matches React Native, where handlers always receive an event.
+    // External fact: in React Native, handlers always receive an event.
     expect(onFocus.mock.calls).toEqual(isModern() ? [[anySyntheticEvent]] : [args]);
     expect(onFocus.mock.calls[0][0]?.nativeEvent).toEqual(isModern() ? {} : undefined);
   });
@@ -409,7 +396,6 @@ describe('event object', () => {
 
     const error = await getErrorMessage(fireEvent(screen.getByTestId('pager'), 'pageSelected'));
 
-    // Modern needs `dispatch` in the event object to know how to dispatch the event.
     expect(error).toBe(
       isModern()
         ? `Unable to fire a "pageSelected" event. React Native doesn't know "pageSelected". ` +
@@ -542,7 +528,7 @@ describe('event object', () => {
     expect(onSubmitEditing).toHaveBeenCalledTimes(1);
     const event = onSubmitEditing.mock.calls[0][0];
     expect(event.nativeEvent).toBe(nativeEvent);
-    // Modern matches React Native, which passes a `SyntheticEvent`.
+    // External fact: React Native passes a `SyntheticEvent`.
     expect(event.type).toBe(isModern() ? 'submitediting' : undefined);
     expect(event.target).toBe(isModern() ? screen.getByTestId('input') : undefined);
   });
@@ -571,12 +557,11 @@ describe('fireEvent.press', () => {
     const onPress = jest.fn();
     await render(<Pressable testID="btn" onPress={onPress} />);
     await fireEvent.press(screen.getByTestId('btn'));
-    // Modern matches React Native, which fills the touch arrays. Legacy leaves them empty.
+    // External fact: React Native fills the touch arrays.
     expect(onPress.mock.calls[0][0].nativeEvent).toEqual(
       isModern() ? getTouchPayload(false) : { ...defaultTouchPayload, timestamp: 100100100100 },
     );
-    // Modern matches React Native, which passes a `SyntheticEvent`. Legacy passes a plain object
-    // with stubs of its methods.
+    // External fact: React Native passes a `SyntheticEvent`.
     expect(onPress.mock.calls[0][0] instanceof SyntheticEvent).toBe(isModern());
     if (isModern()) return;
     expect({ ...onPress.mock.calls[0][0], nativeEvent: undefined }).toMatchInlineSnapshot(`
@@ -597,6 +582,10 @@ describe('fireEvent.press', () => {
     `);
   });
 
+  function getSyntheticEvent(event: unknown): SyntheticEvent {
+    return event as SyntheticEvent;
+  }
+
   test('passes a press event from the pressed element to the responder (legacy: a plain event object)', async () => {
     let event: SyntheticEvent | undefined;
     let currentTarget: unknown;
@@ -605,7 +594,7 @@ describe('fireEvent.press', () => {
       <Pressable
         testID="pressable"
         onPress={(e) => {
-          event = e as unknown as SyntheticEvent;
+          event = getSyntheticEvent(e);
           currentTarget = event.currentTarget;
           eventPhase = event.eventPhase;
         }}
@@ -617,8 +606,8 @@ describe('fireEvent.press', () => {
     await fireEvent.press(screen.getByText('Press me'));
 
     expect(event?.nativeEvent).toEqual(isModern() ? getTouchPayload(false) : defaultTouchPayload);
-    // Modern matches React Native: the event targets the pressed element, and Pressability calls
-    // `onPress` of the responder. Legacy passes stubs as `target` and `currentTarget`.
+    // External fact: in React Native, the event targets the pressed element, and Pressability calls
+    // `onPress` of the responder.
     if (!isModern()) return;
     expect(event?.type).toBe('responderRelease');
     expect(event?.dispatchConfig).toEqual({
@@ -627,10 +616,9 @@ describe('fireEvent.press', () => {
     });
     expect(event?.target).toBe(screen.getByText('Press me'));
     expect(currentTarget).toBe(screen.getByTestId('pressable'));
-    // The responder system calls the handler directly, without an event dispatch.
+    // External fact: the responder system calls the handler directly, without an event dispatch.
     expect(eventPhase).toBe(event?.NONE);
     expect(event?.isTrusted).toBe(false);
-    // Reset after the dispatch.
     expect(event?.currentTarget).toBeNull();
   });
 
@@ -645,7 +633,6 @@ describe('fireEvent.press', () => {
         : { ...defaultTouchPayload, pageX: 20, pageY: 30, timestamp: 100100100100 },
     );
     expect(onPress.mock.calls[0][0].timeStamp).toBe(123);
-    // Legacy merges the passed props into a plain event object.
     if (isModern()) return;
     expect(onPress.mock.calls[0][0]).toMatchInlineSnapshot(`
       {
@@ -681,7 +668,7 @@ describe('fireEvent.press', () => {
     const pressable = screen.getByTestId('pressable');
 
     const error = await getErrorMessage(fireEvent.press(pressable, { persist: jest.fn() }));
-    // Modern matches React Native, where the event provides its own methods.
+    // External fact: in React Native, the event provides its own methods.
     expect(error).toBe(
       isModern()
         ? 'Unable to fire a "press" event. Unsupported event object keys: "persist". "persist" is provided by the event.'
@@ -702,7 +689,7 @@ describe('fireEvent.press', () => {
   ])('works on %s', async (_, Component) => {
     const onPress = jest.fn();
     await render(
-      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+      // oxlint-disable-next-line typescript/ban-ts-comment -- the error occurs only with some React Native versions
       // @ts-ignore - Component is a valid React component - but some RN versions have incorrect type definitions
       <Component testID="subject" onPress={onPress}>
         <Text>Press me</Text>
@@ -742,7 +729,6 @@ describe('fireEvent.press', () => {
 
     expect(onInnerPress).toHaveBeenCalledTimes(1);
     expect(onOuterPress).not.toHaveBeenCalled();
-    // Modern resets the event after the dispatch, as React Native does.
     if (!isModern()) return;
     expect(onInnerPress.mock.calls[0][0].currentTarget).toBeNull();
   });
@@ -786,7 +772,7 @@ describe('fireEvent.press', () => {
 
       await fireEvent.press(screen.getByTestId('input'));
 
-      // Modern matches React Native: TextInput's Pressability always claims the touch, so it
+      // External fact: in React Native, TextInput's Pressability always claims the touch, so it
       // never reaches the Pressable. The Jest mock of TextInput has no responder props, so legacy
       // goes on to the nearest ancestor with `onPress`.
       expect(onPress).toHaveBeenCalledTimes(isModern() ? 0 : 1);
@@ -855,7 +841,6 @@ describe('fireEvent.press', () => {
     await render(<Counter />);
 
     await expect(fireEvent.press(screen.getByText('Count: 0'))).rejects.toThrow('Press error');
-    // Modern rethrows after `act()`, so React renders the update first. Legacy throws inside it.
     expect(screen.getByText(isModern() ? 'Count: 1' : 'Count: 0')).toBeOnTheScreen();
   });
 });
@@ -877,7 +862,7 @@ describe('fireEvent.changeText', () => {
 
     await fireEvent.changeText(input, 'Hello');
 
-    // Modern matches React Native, where TextInput calls `onChangeText` from its `onChange`.
+    // External fact: in React Native, TextInput calls `onChangeText` from its `onChange`.
     expect(calls).toEqual(isModern() ? ['onChange', 'onChangeText'] : ['onChangeText']);
     expect(onChangeText).toHaveBeenCalledWith('Hello');
     expect(nativeState.valueForInstance.get(input)).toBe('Hello');
@@ -907,7 +892,7 @@ describe('fireEvent.changeText', () => {
 
     await fireEvent.changeText(screen.getByTestId('input'), 'Hello');
 
-    // Modern matches React Native, where `change` goes through capture and bubble phases, and
+    // External fact: in React Native, `change` goes through capture and bubble phases, and
     // TextInput calls `onChangeText` from its `onChange`.
     expect(calls).toEqual(
       isModern()
@@ -932,7 +917,7 @@ describe('fireEvent.changeText', () => {
 
     await fireEvent.changeText(screen.getByTestId('input'), 'Hello');
 
-    // Modern matches React Native, where only TextInput calls its own `onChangeText`.
+    // External fact: in React Native, only TextInput calls its own `onChangeText`.
     expect(onChangeText).toHaveBeenCalledTimes(isModern() ? 0 : 1);
   });
 
@@ -947,7 +932,7 @@ describe('fireEvent.changeText', () => {
 
     await fireEvent.changeText(screen.getByTestId('input'), 'Hello');
 
-    // Modern matches React Native. Legacy calls no capture handlers.
+    // External fact: React Native calls the capture handler first, and it can stop the event.
     expect(onChange).not.toHaveBeenCalled();
     expect(onChangeText).toHaveBeenCalledTimes(isModern() ? 0 : 1);
   });
@@ -1050,7 +1035,7 @@ describe('fireEvent.changeText', () => {
 
     const error = await getErrorMessage(fireEvent.changeText(screen.getByTestId('view'), 'Hello'));
 
-    // Modern matches React Native, where only TextInput calls `onChangeText`.
+    // External fact: in React Native, only TextInput calls `onChangeText`.
     expect(error).toBe(
       isModern()
         ? 'Unable to fire a "changeText" event. Expected a host "TextInput" element, received "View".'
@@ -1064,7 +1049,8 @@ describe('fireEvent.changeText', () => {
     await render(<TextInput testID="input" onChangeText={onChangeText} />);
 
     const error = await getErrorMessage(
-      fireEvent.changeText(screen.getByTestId('input'), 5 as unknown as string),
+      // @ts-expect-error: checks a value that the types do not permit
+      fireEvent.changeText(screen.getByTestId('input'), 5),
     );
 
     expect(error).toBe(
@@ -1080,8 +1066,8 @@ describe('fireEvent.changeText', () => {
     await render(<TextInput testID="input" onChangeText={onChangeText} />);
     const input = screen.getByTestId('input');
     const error = await getErrorMessage(fireEvent(input, 'onChangeText', 'new text'));
-    // Modern matches React Native: `changeText` isn't a native event, TextInput calls
-    // `onChangeText` from its `onChange`. Use `fireEvent.changeText()` in both.
+    // External fact: `changeText` is not a native event. `TextInput` calls `onChangeText` from its
+    // `onChange`.
     expect(error).toBe(
       isModern()
         ? `Unable to fire a "changeText" event. React Native doesn't dispatch "changeText" natively. Use fireEvent.changeText() or userEvent.type() instead.`
@@ -1099,7 +1085,6 @@ describe('fireEvent.changeText', () => {
       fireEvent(screen.getByTestId('input'), 'changeText', emptyEvent),
     );
 
-    // Modern checks the event type before the event object, to point to `fireEvent.changeText()`.
     expect(error).toBe(
       isModern()
         ? `Unable to fire a "changeText" event. React Native doesn't dispatch "changeText" natively. Use fireEvent.changeText() or userEvent.type() instead.`
@@ -1187,8 +1172,7 @@ describe('fireEvent.scroll', () => {
         },
       }
     `);
-    // Modern matches React Native, which passes a direct `SyntheticEvent`. Legacy passes a plain
-    // object with stubs of its methods.
+    // External fact: React Native passes a direct `SyntheticEvent`.
     expect(onScroll.mock.calls[0][0] instanceof SyntheticEvent).toBe(isModern());
     expect(onScroll.mock.calls[0][0].type).toBe(isModern() ? 'scroll' : undefined);
     expect(onScroll.mock.calls[0][0].rnIsDirect).toBe(isModern() ? true : undefined);
@@ -1262,7 +1246,7 @@ describe('fireEvent.scroll', () => {
       fireEvent.scroll(screen.getByTestId('scroll'), { persist: () => {} }),
     );
 
-    // Modern matches React Native, where the event provides its own methods.
+    // External fact: in React Native, the event provides its own methods.
     expect(error).toBe(
       isModern()
         ? 'Unable to fire a "scroll" event. Unsupported event object keys: "persist". "persist" is provided by the event.'
@@ -1298,8 +1282,7 @@ describe('fireEvent.scroll', () => {
     await render(<ScrollView testID="scroll" {...{ [propName]: handler }} />);
     const scrollView = screen.getByTestId('scroll');
     await fireEvent(scrollView, eventType, verticalScrollEvent);
-    // Modern matches React Native, which passes a `SyntheticEvent`. Legacy passes the event object
-    // as given.
+    // External fact: React Native passes a `SyntheticEvent`.
     expect(handler.mock.calls).toEqual([[isModern() ? anySyntheticEvent : verticalScrollEvent]]);
     expect(handler.mock.calls[0][0]).toMatchObject(verticalScrollEvent);
     expect(nativeState.contentOffsetForInstance.get(scrollView)).toEqual({
@@ -1382,8 +1365,7 @@ describe('fireEvent.scroll', () => {
     const scrollView = screen.getByTestId('scroll');
     await fireEvent(scrollView, 'scroll', { nativeEvent: {} });
     expect(onScroll).toHaveBeenCalled();
-    // Modern matches a device, which always sends `contentOffset`. Legacy passes the event object
-    // as given.
+    // External fact: a device always sends `contentOffset`.
     expect(nativeState.contentOffsetForInstance.get(scrollView)).toEqual(
       isModern() ? { x: 0, y: 0 } : undefined,
     );
@@ -1412,8 +1394,7 @@ describe('fireEvent.scroll', () => {
       await fireEvent.layout(scrollView, { width: 390, height: 750 });
       await fireEvent(scrollView, eventType, event);
 
-      // Modern matches a device, which sends the full scroll payload for every scroll event.
-      // Legacy passes the event object as given.
+      // External fact: a device sends the full scroll payload for every scroll event.
       expect(handler.mock.calls[0][0].nativeEvent).toEqual(
         isModern()
           ? {
@@ -1443,7 +1424,7 @@ describe('fireEvent.scroll', () => {
       await fireEvent.scroll(scrollView, { nativeEvent: { contentOffset: { x: 0, y: 200 } } });
       await fireEvent(scrollView, eventType, { nativeEvent: { velocity: { x: 0, y: 1 } } });
 
-      // Modern matches a device, which sends the current scroll position with every scroll event.
+      // External fact: a device sends the current scroll position with every scroll event.
       const lastEvent = handler.mock.calls[handler.mock.calls.length - 1][0];
       expect(lastEvent.nativeEvent.contentOffset).toEqual(
         isModern() ? { x: 0, y: 200 } : undefined,
@@ -1474,8 +1455,6 @@ describe('fireEvent.scroll', () => {
       dispatch: 'direct',
     });
 
-    // Modern: the native component that declares the event decides its payload. Legacy passes the
-    // event object as given.
     expect(onScroll.mock.calls[0][0].nativeEvent).toEqual({ contentOffset: { x: 0, y: 200 } });
   });
 
@@ -1491,8 +1470,6 @@ describe('fireEvent.scroll', () => {
       dispatch: 'direct',
     });
 
-    // Modern: the native component that declares the event decides its payload, so it gets no
-    // default payload or native state.
     const { nativeEvent } = onScroll.mock.calls[1][0];
     expect(nativeEvent).toMatchObject({ velocity: { x: 0, y: 1 } });
     expect(Object.keys(nativeEvent).length === 1).toBe(isModern());
@@ -1550,7 +1527,6 @@ describe('fireEvent.scroll', () => {
     const onScroll = jest.fn();
     await render(
       <ScrollView>
-        {/* Spread because `View` types don't include `onScroll`. */}
         <View testID="content" onLayout={() => {}} {...{ onScroll }} />
       </ScrollView>,
     );
@@ -1584,8 +1560,7 @@ describe('fireEvent.layout', () => {
         "target": 0,
       }
     `);
-    // Modern matches React Native, which passes a direct `SyntheticEvent`. Legacy passes a plain
-    // object with stubs of its methods.
+    // External fact: React Native passes a direct `SyntheticEvent`.
     expect(onLayout.mock.calls[0][0] instanceof SyntheticEvent).toBe(isModern());
     expect(onLayout.mock.calls[0][0].type).toBe(isModern() ? 'layout' : undefined);
     expect(onLayout.mock.calls[0][0].rnIsDirect).toBe(isModern() ? true : undefined);
@@ -1668,8 +1643,7 @@ describe('fireEvent.layout', () => {
 
     await fireEvent(screen.getByTestId('child'), 'layout', layoutEvent);
 
-    // Modern matches React Native: layout is a direct event, so it doesn't bubble. Legacy still
-    // bubbles it, with a warning.
+    // External fact: in React Native, layout is a direct event, so it doesn't bubble.
     expect(onLayout).toHaveBeenCalledTimes(isModern() ? 0 : 1);
     expect(warnSpy).toHaveBeenCalledTimes(isModern() ? 0 : 1);
     warnSpy.mockRestore();
@@ -1704,7 +1678,7 @@ describe('fireEvent.layout', () => {
     await fireEvent.layout(view, { x: 10, y: 20, width: 100, height: 80 });
     expect(nativeState.layoutSizeForInstance.get(view)).toEqual({ width: 100, height: 80 });
 
-    await fireEvent(view, 'layout', { nativeEvent: { layout: { width: 50, height: NaN } } });
+    await fireEvent(view, 'layout', { nativeEvent: { layout: { width: 50, height: Number.NaN } } });
     expect(nativeState.layoutSizeForInstance.get(view)).toEqual({ width: 50, height: 0 });
   });
 
@@ -1798,15 +1772,13 @@ describe('direct events', () => {
     ...buildDirectEventCases(
       'Image content',
       ['loadStart', 'progress', 'partialLoad', 'load', 'error', 'loadEnd'],
-      // Image does not accept children, clone it to fire the event on a nested element.
       (handlerProps) =>
-        React.cloneElement(
+        addUnsupportedChild(
           <Image
             testID="emitter"
             source={{ uri: 'https://example.com/image.png' }}
             {...handlerProps}
           />,
-          {},
           <Text testID="target">Nested</Text>,
         ),
     ),
@@ -1872,6 +1844,10 @@ describe('direct events', () => {
     ),
   ];
 
+  function addUnsupportedChild(element: React.ReactElement, child: React.ReactElement) {
+    return React.cloneElement(element, {}, child);
+  }
+
   function buildDirectEventCases(
     source: string,
     eventTypes: string[],
@@ -1892,7 +1868,7 @@ describe('direct events', () => {
 
       await fireEvent(screen.getByTestId('target'), eventType, emptyEvent);
 
-      // Modern matches React Native: direct events don't bubble.
+      // External fact: in React Native, direct events don't bubble.
       expect(handler).toHaveBeenCalledTimes(isModern() ? 0 : 1);
       expect(warnSpy).toHaveBeenCalledTimes(isModern() ? 0 : 1);
     },
@@ -1938,7 +1914,7 @@ describe('direct events', () => {
 
     await fireEvent.scroll(screen.getByTestId('child'));
 
-    // Modern matches React Native: direct events don't bubble.
+    // External fact: in React Native, direct events don't bubble.
     expect(onScroll).toHaveBeenCalledTimes(isModern() ? 0 : 1);
     expect(warnSpy).toHaveBeenCalledTimes(isModern() ? 0 : 1);
     if (isModern()) return;
@@ -1964,8 +1940,8 @@ describe('direct events', () => {
 
       await fireEvent.scroll(screen.getByTestId('child'));
 
-      // Modern matches React Native: direct events don't bubble, so with eventDiagnostics it warns
-      // that the child has no handler. Legacy still bubbles them, with a warning.
+      // External fact: in React Native, direct events don't bubble, so with eventDiagnostics it
+      // warns that the child has no handler.
       const expectedWarning = isModern()
         ? 'No "onScroll" handler found on the element.'
         : '"scroll" does not bubble in React Native';
@@ -1987,13 +1963,12 @@ describe('direct events', () => {
 
     await fireEvent.scroll(screen.getByTestId('child'));
 
-    // Modern matches React Native: scroll doesn't bubble, and composite props are never called.
+    // External fact: in React Native, scroll doesn't bubble, and composite props are never called.
     expect(onScroll).toHaveBeenCalledTimes(isModern() ? 0 : 1);
     expect(warnSpy).toHaveBeenCalledTimes(isModern() ? 0 : 1);
   });
 
-  // Known gap: only the type of the element with the handler is checked.
-  test('does not call handler on an element that does not emit the event (legacy: calls it without a warning)', async () => {
+  test('known gap: does not call handler on an element that does not emit the event (legacy: calls it without a warning)', async () => {
     const onScroll = jest.fn();
     const Screen = (_props: { onScroll: () => void }) => (
       <View>
@@ -2006,7 +1981,7 @@ describe('direct events', () => {
 
     await fireEvent.scroll(screen.getByTestId('child'));
 
-    // Modern matches React Native: scroll doesn't bubble, and composite props are never called.
+    // External fact: in React Native, scroll doesn't bubble, and composite props are never called.
     expect(onScroll).toHaveBeenCalledTimes(isModern() ? 0 : 1);
     expect(warnSpy).not.toHaveBeenCalled();
   });
@@ -2024,7 +1999,7 @@ describe('direct events', () => {
     await fireEvent(screen.getByText('Card'), 'load', emptyEvent);
     await fireEvent(screen.getByText('Card'), 'show', emptyEvent);
 
-    // Modern matches React Native: composite props are never called, and these events don't
+    // External fact: in React Native, composite props are never called, and these events don't
     // bubble.
     expect(onLoad).toHaveBeenCalledTimes(isModern() ? 0 : 1);
     expect(onShow).toHaveBeenCalledTimes(isModern() ? 0 : 1);
@@ -2042,7 +2017,7 @@ describe('direct events', () => {
 
     await fireEvent(screen.getByText('Content'), 'load', emptyEvent);
 
-    // Modern matches React Native: load is a direct event, so it doesn't bubble.
+    // External fact: in React Native, load is a direct event, so it doesn't bubble.
     expect(onLoad).toHaveBeenCalledTimes(isModern() ? 0 : 1);
     expect(warnSpy).not.toHaveBeenCalled();
   });
@@ -2050,6 +2025,7 @@ describe('direct events', () => {
   test('does not bubble load event to ImageBackground handler (legacy: bubbles without a warning)', async () => {
     const onLoad = jest.fn();
     await render(
+      // oxlint-disable-next-line typescript/no-deprecated -- `ImageBackground` still works, so its events must bubble correctly
       <ImageBackground source={{ uri: 'https://example.com/image.png' }} onLoad={onLoad}>
         <Text>Caption</Text>
       </ImageBackground>,
@@ -2057,16 +2033,33 @@ describe('direct events', () => {
 
     await fireEvent(screen.getByText('Caption'), 'load', emptyEvent);
 
-    // Modern matches React Native: load doesn't bubble, and ImageBackground passes `onLoad` to its
-    // Image, which isn't an ancestor of the caption.
+    // External fact: in React Native, load doesn't bubble, and ImageBackground passes `onLoad` to
+    // its Image, which isn't an ancestor of the caption.
     expect(onLoad).toHaveBeenCalledTimes(isModern() ? 0 : 1);
     expect(warnSpy).not.toHaveBeenCalled();
   });
 });
 
+test('fireEvent bubbles to a composite component through a keyed fragment with many children (legacy only)', async () => {
+  configure({ eventSystem: 'legacy' });
+  const onCustomEvent = jest.fn();
+  const Wrapper = (_props: { onCustomEvent: () => void }) => (
+    <React.Fragment key="fragment">
+      <View testID="first" />
+      <View testID="second" />
+    </React.Fragment>
+  );
+  await render(<Wrapper onCustomEvent={onCustomEvent} />);
+
+  await fireEvent(screen.getByTestId('second'), 'customEvent');
+
+  expect(onCustomEvent).toHaveBeenCalledTimes(1);
+});
+
 describe('custom event types', () => {
-  // Third-party native components render as host elements with all their props in Jest, as
-  // `@react-native/jest-preset` mocks `requireNativeComponent()` and `NativeComponentRegistry`.
+  // External fact: `@react-native/jest-preset` mocks `requireNativeComponent()` and
+  // `NativeComponentRegistry`, so third-party native components render as host elements with all
+  // their props.
   test('dispatches a direct custom event to the target only (legacy: passes the event object as given)', async () => {
     const onPageSelected = jest.fn();
     const onParentPageSelected = jest.fn();
@@ -2082,7 +2075,7 @@ describe('custom event types', () => {
     const event = { nativeEvent: { position: 1 }, dispatch: 'direct' };
     await fireEvent(pager, 'pageSelected', event);
 
-    // Modern matches React Native, which calls only the target's prop for direct events.
+    // External fact: React Native calls only the target's prop for direct events.
     expect(onParentPageSelected).not.toHaveBeenCalled();
     expect(onPageSelected).toHaveBeenCalledTimes(1);
     const received = (onPageSelected.mock.calls[0] as unknown[])[0] as SyntheticEvent;
@@ -2123,8 +2116,8 @@ describe('custom event types', () => {
   });
 
   test('reaches the user callback through a wrapper that adapts the host prop', async () => {
-    // Shaped like `react-native-pager-view`: the composite passes its own handler to the host,
-    // which then calls the user's prop.
+    // External fact: `react-native-pager-view` passes its own handler to the host element, which
+    // then calls the user's prop.
     type PageSelectedEvent = { nativeEvent: { position: number } };
     class PagerView extends React.Component<{
       testID?: string;
@@ -2156,8 +2149,8 @@ describe('custom event types', () => {
 
   test('throws for a custom event type without dispatch (legacy: calls the handler)', async () => {
     const onEndReached = jest.fn();
-    // The Jest mock of `ScrollView` puts `FlatList`'s JavaScript callbacks, like `onEndReached`,
-    // on the host element.
+    // External fact: the Jest mock of `ScrollView` puts `FlatList`'s JavaScript callbacks, such as
+    // `onEndReached`, on the host element.
     await render(
       <FlatList
         testID="list"
@@ -2182,7 +2175,7 @@ describe('custom event types', () => {
   });
 
   test('dispatch overrides a bubbling built-in event type, skipping Pressability (legacy: calls only the nearest handler)', async () => {
-    // Shaped like `react-native-maps`: the native map declares `onPress` as a
+    // External fact: the native map of `react-native-maps` declares `onPress` as a
     // `BubblingEventHandler`, so a tap reaches it as a native `press` event, not from Pressability.
     const calls: string[] = [];
     const getHandlers = (id: string) => ({
@@ -2280,7 +2273,6 @@ describe('custom event types', () => {
     });
 
     expect(onPress).toHaveBeenCalledTimes(1);
-    // Modern skips the default touch payload, as the event is the component's own.
     const { nativeEvent } = onPress.mock.calls[0][0];
     expect(nativeEvent).toMatchObject({ coordinate: { latitude: 1, longitude: 2 } });
     expect('pageX' in nativeEvent).toBe(!isModern());
@@ -2295,7 +2287,6 @@ describe('custom event types', () => {
       dispatch: 'bubbling',
     });
 
-    // Modern dispatches a native `press` event, which `Pressable`'s host has no prop for.
     expect(onPress).toHaveBeenCalledTimes(isModern() ? 0 : 1);
   });
 
@@ -2387,7 +2378,7 @@ describe('Pressability event types', () => {
     });
 
     const event = onPressIn.mock.calls[0][0];
-    // Modern matches React Native, which derives Pressability events from a touch.
+    // External fact: React Native derives Pressability events from a touch.
     expect(event.nativeEvent).toEqual(
       isModern() ? getTouchPayload(true, { pageX: 20 }) : { pageX: 20 },
     );
@@ -2398,7 +2389,7 @@ describe('Pressability event types', () => {
       registrationName: 'onResponderGrant',
       dependencies: [],
     });
-    // Not a direct event: the responder system calls the handler without an event dispatch.
+    // External fact: the responder system calls the handler without an event dispatch.
     expect(event.bubbles).toBe(false);
     expect(event.rnIsDirect).toBe(false);
     expect(event.target).toBe(screen.getByText('Press me'));
@@ -2418,7 +2409,7 @@ describe('Pressability event types', () => {
 
     await fireEvent(screen.getByText('Press me'), 'longPress', emptyEvent);
 
-    // Modern matches React Native, where Pressability calls `onLongPress` from a timer, after the
+    // External fact: in React Native, Pressability calls `onLongPress` from a timer, after the
     // dispatch of the responder grant event.
     expect(currentTarget).toBe(isModern() ? null : undefined);
   });
@@ -2426,17 +2417,16 @@ describe('Pressability event types', () => {
 
 test('fireEvent throws for custom event (onCustomEvent) on composite component (legacy: calls it)', async () => {
   const CustomComponent = ({ onCustomEvent }: { onCustomEvent: (data: string) => void }) => (
-    <TouchableOpacity onPress={() => onCustomEvent('event data')}>
+    <Pressable onPress={() => onCustomEvent('event data')}>
       <Text>Custom</Text>
-    </TouchableOpacity>
+    </Pressable>
   );
   const handler = jest.fn();
   await render(<CustomComponent onCustomEvent={handler} />);
   const error = await getErrorMessage(
     fireEvent(screen.getByText('Custom'), 'customEvent', 'event data'),
   );
-  // Modern matches React Native, which dispatches only native events, to host elements. Legacy
-  // calls any matching prop, also on composite components.
+  // External fact: React Native dispatches only native events, to host elements.
   expect(error).toBe(
     isModern()
       ? `Unable to fire a "customEvent" event. React Native doesn't know "customEvent". For a native event of a third-party component, pass dispatch: "direct" or "bubbling" in the event object, matching its DirectEventHandler or BubblingEventHandler prop type. To call a handler prop directly, use UNSAFE_invokeHandler().`
@@ -2447,15 +2437,14 @@ test('fireEvent throws for custom event (onCustomEvent) on composite component (
 
 test('fireEvent throws for custom prop name (handlePress) on composite component (legacy: calls it)', async () => {
   const MyButton = ({ handlePress }: { handlePress: () => void }) => (
-    <TouchableOpacity onPress={handlePress}>
+    <Pressable onPress={handlePress}>
       <Text>Button</Text>
-    </TouchableOpacity>
+    </Pressable>
   );
   const handler = jest.fn();
   await render(<MyButton handlePress={handler} />);
   const error = await getErrorMessage(fireEvent(screen.getByText('Button'), 'handlePress'));
-  // Modern matches React Native, which dispatches only native events, to host elements. Legacy
-  // calls any matching prop, also on composite components.
+  // External fact: React Native dispatches only native events, to host elements.
   expect(error).toBe(
     isModern()
       ? `Unable to fire a "handlePress" event. React Native doesn't know "handlePress". For a native event of a third-party component, pass dispatch: "direct" or "bubbling" in the event object, matching its DirectEventHandler or BubblingEventHandler prop type. To call a handler prop directly, use UNSAFE_invokeHandler().`
@@ -2468,11 +2457,11 @@ test('fireEvent calls handler on element when both element and parent have handl
   const childHandler = jest.fn();
   const parentHandler = jest.fn();
   await render(
-    <TouchableOpacity onPress={parentHandler}>
+    <Pressable onPress={parentHandler}>
       <Pressable testID="child" onPress={childHandler}>
         <Text>Press me</Text>
       </Pressable>
-    </TouchableOpacity>,
+    </Pressable>,
   );
   await fireEvent.press(screen.getByTestId('child'));
   expect(childHandler).toHaveBeenCalledTimes(1);
@@ -2506,6 +2495,31 @@ test('fireEvent does nothing when element is unmounted', async () => {
   expect(nativeState.contentOffsetForInstance.get(scrollView)).toBeUndefined();
 });
 
+test('fireEvent warns about an unmounted element with eventDiagnostics', async () => {
+  configure({ eventDiagnostics: true });
+  const warnSpy = jest.spyOn(logger, 'warn').mockImplementation(() => {});
+  await render(
+    <View>
+      <View testID="view" />
+    </View>,
+  );
+  const element = screen.getByTestId('view');
+
+  await screen.rerender(<View />);
+  await fireEvent.press(element);
+
+  expect(warnSpy).toHaveBeenCalledTimes(1);
+  expect(warnSpy.mock.calls[0][0]).toMatchInlineSnapshot(`
+    "Cannot fire the "press" event on an unmounted element. Query the element again after the update that removed it.
+    If this is intentional, you can disable this warning via \`configure({ eventDiagnostics: false })\`.
+
+      <View
+        testID="view"
+      />"
+  `);
+  warnSpy.mockRestore();
+});
+
 test.each([
   ['fireEvent()', (instance: TestInstance) => fireEvent(instance, 'focus', emptyEvent), 'focus'],
   ['fireEvent.press()', (instance: TestInstance) => fireEvent.press(instance), 'press'],
@@ -2517,19 +2531,20 @@ test.each([
   ['fireEvent.scroll()', (instance: TestInstance) => fireEvent.scroll(instance), 'scroll'],
   ['fireEvent.layout()', (instance: TestInstance) => fireEvent.layout(instance), 'layout'],
 ])('%s throws without an element', async (_, fire, eventType) => {
-  const error = await getErrorMessage(fire(null as unknown as TestInstance));
+  // @ts-expect-error: checks a value that the types do not permit
+  const error = await getErrorMessage(fire(null));
   expect(error).toBe(`Unable to fire a "${eventType}" event. Please provide a host element.`);
 });
 
 test('fireEvent throws with non-existent event name (legacy: does nothing)', async () => {
   await render(<Pressable testID="btn" />);
   const element = screen.getByTestId('btn');
-  const outcome = await fireEvent(element, 'nonExistentEvent' as any).then(
+  const outcome = await fireEvent(element, 'nonExistentEvent').then(
     (result) => ({ result }),
-    (error: Error) => ({ error: error.message }),
+    (error: unknown) => ({ error: error instanceof Error ? error.message : error }),
   );
-  // React Native never dispatches it, so no handler runs in either. Modern throws to point out
-  // the mistake.
+  // External fact: React Native never dispatches it, so no handler runs in either. Modern throws to
+  // point out the mistake.
   expect(outcome).toStrictEqual(
     isModern()
       ? {
@@ -2643,8 +2658,6 @@ describe('disabled elements', () => {
 
     await fireEvent.press(screen.getByText('Disabled'));
 
-    // Modern matches `userEvent.press()`, which skips disabled Text. Legacy checks only
-    // responders, and the mocked Text has none.
     expect(onTextPress).toHaveBeenCalledTimes(isModern() ? 0 : 1);
     expect(onPress).toHaveBeenCalledTimes(isModern() ? 1 : 0);
   });
@@ -2667,8 +2680,7 @@ describe('disabled elements', () => {
 
       await fireEvent.press(screen.getByText('Disabled'));
 
-      // Modern matches React Native's `Text`, which falls back to these props when `disabled` is
-      // not set. Legacy checks only responders, and the mocked Text has none.
+      // External fact: React Native's `Text` falls back to these props when `disabled` is not set.
       expect(onTextPress).toHaveBeenCalledTimes(isModern() ? 0 : 1);
       expect(onPress).toHaveBeenCalledTimes(isModern() ? 1 : 0);
     },
@@ -2684,7 +2696,7 @@ describe('disabled elements', () => {
 
     await fireEvent.press(screen.getByText('Enabled'));
 
-    // React Native's `Text` reads `disabled` first.
+    // External fact: React Native's `Text` reads `disabled` first.
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
@@ -2699,18 +2711,17 @@ describe('disabled elements', () => {
 
     await fireEvent.press(screen.getByTestId('input'));
 
-    // Modern matches iOS: TextInput's Pressability claims the touch even when not editable, and
-    // calls its `onPress`, as `editable={false}` only stops it from focusing. Legacy skips the
-    // non-editable TextInput and bubbles to the Pressable, as Android does.
+    // External fact: on iOS, TextInput's Pressability claims the touch even when not editable, and
+    // calls its `onPress`, as `editable={false}` only stops it from focusing.
     expect(onInputPress).toHaveBeenCalledTimes(isModern() ? 1 : 0);
     expect(onPress).toHaveBeenCalledTimes(isModern() ? 0 : 1);
   });
 
   test('ignores custom disabled prop on composite component (only respects native disabled)', async () => {
     const TestComponent = ({ onPress }: { onPress: () => void; disabled?: boolean }) => (
-      <TouchableOpacity onPress={onPress}>
+      <Pressable onPress={onPress}>
         <Text>Trigger Test</Text>
-      </TouchableOpacity>
+      </Pressable>
     );
     const handlePress = jest.fn();
     await render(<TestComponent onPress={handlePress} disabled={true} />);
@@ -2720,7 +2731,6 @@ describe('disabled elements', () => {
 });
 
 describe('unhandled event warning', () => {
-  // Modern `fireEvent` doesn't warn about unhandled events.
   runInLegacyEventSystem();
 
   let warnSpy: jest.SpyInstance;
@@ -2735,7 +2745,7 @@ describe('unhandled event warning', () => {
   });
 
   function getWarnings(): string[] {
-    return warnSpy.mock.calls.map(([message]) => message.split('\n')[0]);
+    return warnSpy.mock.calls.map(([message]) => String(message).split('\n')[0]);
   }
 
   test('warns when the handler is on a disabled element', async () => {
@@ -2875,7 +2885,8 @@ describe('unhandled event warning', () => {
     expect(getWarnings()).toEqual(['No "onFocus" handler found on the element or its ancestors.']);
   });
 
-  // Not `pressIn` or `pressOut`: `Pressable` always passes its own, which update the pressed state.
+  // External fact: `Pressable` always passes its own `onPressIn` and `onPressOut`, which update the
+  // pressed state.
   test('warns when no element has the longPress callback', async () => {
     await render(<Pressable testID="pressable" onPress={jest.fn()} />);
 
@@ -2888,7 +2899,7 @@ describe('unhandled event warning', () => {
 
   test('warns when an ancestor has only a capture handler, as no capture handlers are called', async () => {
     await render(
-      // Spread because `View` types include `onFocusCapture` only since RN 0.88.
+      // External fact: `View` types include `onFocusCapture` only since React Native 0.88.
       <View {...{ onFocusCapture: jest.fn() }}>
         <View testID="view" />
       </View>,
@@ -3158,9 +3169,10 @@ describe('unhandled event warning', () => {
 
   test('names the non-editable TextInput when the handler is on its parent', async () => {
     const onFocus = jest.fn();
+    // External fact: `View` types include `onFocus` only since React Native 0.88.
+    const focusProps = { onFocus };
     await render(
-      // Spread because `View` types include `onFocus` only since RN 0.88.
-      <View testID="parent" {...{ onFocus }}>
+      <View testID="parent" {...focusProps}>
         <TextInput testID="input" editable={false} />
       </View>,
     );
@@ -3227,7 +3239,7 @@ describe('unhandled event warning', () => {
     expect(warnSpy).not.toHaveBeenCalled();
   });
 
-  test('does not warn on an unmounted element', async () => {
+  test('warns only that the element is unmounted when it is also disabled', async () => {
     await render(
       <View>
         <Pressable testID="pressable" onPress={jest.fn()} disabled />
@@ -3244,7 +3256,13 @@ describe('unhandled event warning', () => {
     await fireEvent.changeText(input, 'Hello');
     await fireEvent(view, 'focus', emptyEvent);
 
-    expect(warnSpy).not.toHaveBeenCalled();
+    const messages = warnSpy.mock.calls.map(([message]) => String(message).split('\n')[0]);
+    expect(messages).toEqual(
+      ['press', 'changeText', 'focus'].map(
+        (eventType) =>
+          `Cannot fire the "${eventType}" event on an unmounted element. Query the element again after the update that removed it.`,
+      ),
+    );
   });
 
   test('does not warn when eventDiagnostics is turned off', async () => {
@@ -3375,7 +3393,7 @@ describe('pointerEvents prop', () => {
 
     expect(onTextPress).not.toHaveBeenCalled();
     expect(onPress).toHaveBeenCalledTimes(1);
-    // Modern matches React Native, where the touch targets the Pressable.
+    // External fact: in React Native, the touch targets the Pressable.
     expect(onPress.mock.calls[0][0].target).toEqual(
       isModern() ? screen.getByTestId('pressable') : {},
     );
@@ -3396,7 +3414,7 @@ describe('touch events', () => {
 
       await fireEvent(screen.getByTestId('view'), eventType);
 
-      // Modern matches React Native, where `touches` has the touch until it ends.
+      // External fact: in React Native, `touches` has the touch until it ends.
       expect(handler.mock.calls).toEqual(isModern() ? [[anySyntheticEvent]] : [[]]);
       expect(handler.mock.calls[0][0]?.nativeEvent).toEqual(
         isModern() ? getTouchPayload(isActive) : undefined,
@@ -3438,7 +3456,6 @@ describe('touch events', () => {
     await fireEvent(screen.getByTestId('view'), 'touchStart', {});
     nowSpy.mockRestore();
 
-    // Legacy passes the event object as given.
     expect(onTouchStart.mock.calls[0][0].nativeEvent?.timestamp).toBe(isModern() ? 456 : undefined);
     expect(onTouchStart.mock.calls[0][0].timeStamp).toBe(isModern() ? 456 : undefined);
   });
@@ -3455,8 +3472,8 @@ describe('touch events', () => {
     expect(onTouchStart.mock.calls[0][0].nativeEvent).toEqual({ pageX: 1 });
   });
 
-  // Drag detection from the touch handlers of a `Pressable`, as in Expensify's
-  // `ToggleDistanceUnitButton`. Its tests fire `touchEnd` without an event object.
+  // External fact: `ToggleDistanceUnitButton` in the Expensify app detects a drag like this, and
+  // its tests fire `touchEnd` without an event object.
   function DragAwareButton({ onPress }: { onPress: () => void }) {
     const start = React.useRef<{ x: number; y: number } | null>(null);
     return (
@@ -3520,8 +3537,7 @@ describe('touch event hit testing', () => {
 
     await fireEvent(screen.getByTestId('view'), 'touchStart', emptyEvent);
 
-    // Modern matches React Native, where hit testing skips the View, so the touch targets its
-    // parent. Legacy blocks only `press`.
+    // External fact: in React Native, hit testing skips the View, so the touch targets its parent.
     expect(onTouchStart).toHaveBeenCalledTimes(isModern() ? 0 : 1);
     expect(onParentTouchStart).toHaveBeenCalledTimes(isModern() ? 1 : 0);
     expect(onParentTouchStart.mock.calls[0]?.[0].target).toBe(
@@ -3544,7 +3560,7 @@ describe('touch event hit testing', () => {
 
     await fireEvent(screen.getByTestId('view'), 'touchStart', emptyEvent);
 
-    // Modern matches React Native: the View is never the touch target, and has no ancestor.
+    // External fact: in React Native, the View is never the touch target, and has no ancestor.
     expect(onTouchStart).toHaveBeenCalledTimes(isModern() ? 0 : 1);
   });
 
@@ -3559,7 +3575,7 @@ describe('touch event hit testing', () => {
 
     await fireEvent(screen.getByTestId('child'), 'touchStart', emptyEvent);
 
-    // Modern matches React Native: the child is the target, and the event bubbles to the parent.
+    // External fact: in React Native, the child is the target, and the event bubbles to the parent.
     expect(onTouchStart).toHaveBeenCalledTimes(1);
     expect(onParentTouchStart).toHaveBeenCalledTimes(isModern() ? 1 : 0);
     expect(onTouchStart.mock.calls[0]?.[0].target).toBe(
@@ -3604,7 +3620,7 @@ describe('touch event hit testing', () => {
     const onTouchStart = jest.fn();
     await render(<View testID="view" pointerEvents="none" onTouchStart={onTouchStart} />);
 
-    // A native component declaring its own event decides when to emit it.
+    // External fact: a native component that declares its own event decides when to emit it.
     await fireEvent(screen.getByTestId('view'), 'touchStart', {
       nativeEvent: {},
       dispatch: 'bubbling',
@@ -3623,7 +3639,8 @@ describe('touch event hit testing', () => {
 
     await fireEvent(screen.getByTestId('input'), 'focus', emptyEvent);
 
-    // `pointerEvents` only affects touches. The input can still be focused, e.g. from a keyboard.
+    // External fact: `pointerEvents` affects only touches. The input can still get focus, e.g. from
+    // a keyboard.
     expect(onFocus).toHaveBeenCalledTimes(1);
   });
 
@@ -3636,8 +3653,8 @@ describe('touch event hit testing', () => {
 
     await fireEvent(screen.getByTestId('pressable'), 'touchStart', emptyEvent);
 
-    // Matches iOS, where only Pressability checks `disabled`. Raw touch events reach the element
-    // even though its touch responder declines the touch.
+    // External fact: on iOS, only Pressability checks `disabled`. Raw touch events reach the
+    // element even though its touch responder declines the touch.
     expect(onTouchStart).toHaveBeenCalledTimes(1);
     expect(onPress).not.toHaveBeenCalled();
   });
@@ -3654,8 +3671,7 @@ describe('display: none', () => {
 
     await fireEvent.press(screen.getByTestId('pressable', { includeHiddenElements: true }));
 
-    // Modern matches React Native, where a hidden view has no frame, so nothing in it can be
-    // touched. Legacy doesn't check `display`.
+    // External fact: in React Native, a hidden view has no frame, so nothing in it can be touched.
     expect(onPress).toHaveBeenCalledTimes(isModern() ? 0 : 1);
   });
 
@@ -3674,7 +3690,8 @@ describe('display: none', () => {
       emptyEvent,
     );
 
-    // Unlike `pointerEvents="none"`, the hidden View covers no area of its parent to touch.
+    // External fact: a hidden view covers no area of its parent, unlike a view with
+    // `pointerEvents="none"`.
     expect(onTouchStart).toHaveBeenCalledTimes(isModern() ? 0 : 1);
     expect(onParentTouchStart).not.toHaveBeenCalled();
   });
@@ -3701,7 +3718,7 @@ describe('display: none', () => {
 
 describe('disabled Switch', () => {
   test('does not dispatch change (legacy: dispatches change)', async () => {
-    // Legacy calls `Switch`'s `onChange`, whose native value command logs an error in Jest.
+    // External fact: the native value command of `Switch` logs an error in Jest.
     const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
     const onChange = jest.fn();
     const onValueChange = jest.fn();
@@ -3711,7 +3728,7 @@ describe('disabled Switch', () => {
 
     await fireEvent(screen.getByTestId('switch'), 'change', { nativeEvent: { value: true } });
 
-    // Modern matches a device, where a disabled Switch can't be toggled.
+    // External fact: on a device, a disabled Switch can't be toggled.
     expect(onChange).toHaveBeenCalledTimes(isModern() ? 0 : 1);
     expect(onValueChange).toHaveBeenCalledTimes(isModern() ? 0 : 1);
     errorSpy.mockRestore();
@@ -3750,12 +3767,11 @@ describe('non-editable TextInput', () => {
     await fireEvent(input, 'submitEditing', { nativeEvent: { text: 'Text' } });
     await fireEvent(input, 'layout', layoutEvent);
 
-    // As on a device, where a non-editable TextInput can't be focused or submitted.
+    // External fact: on a device, a non-editable TextInput can't be focused or submitted.
     expect(onFocus).not.toHaveBeenCalled();
     expect(onChangeText).not.toHaveBeenCalled();
     expect(onSubmitEditing).not.toHaveBeenCalled();
-    // Modern matches React Native, which passes a `SyntheticEvent`. Legacy passes the event object
-    // as given.
+    // External fact: React Native passes a `SyntheticEvent`.
     expect(onLayout.mock.calls).toEqual([[isModern() ? anySyntheticEvent : layoutEvent]]);
     expect(onLayout.mock.calls[0][0]).toMatchObject(layoutEvent);
   });
@@ -3788,19 +3804,18 @@ describe('non-editable TextInput', () => {
     });
     await fireEvent(subject, 'layout', layoutEvent);
 
-    // As on a device, where a non-editable TextInput can't be focused or submitted. Modern emits
-    // them from the TextInput, as the nested Text isn't a native view.
+    // External fact: on a device, a non-editable TextInput can't be focused or submitted. Modern
+    // emits them from the TextInput, as the nested Text isn't a native view.
     expect(onFocus).not.toHaveBeenCalled();
     expect(onSubmitEditing).not.toHaveBeenCalled();
-    // Modern `changeText` accepts only a host TextInput. Legacy walks up to it, and skips it.
     expect(changeTextError).toBe(
       isModern()
         ? 'Unable to fire a "changeText" event. Expected a host "TextInput" element, received "Text".'
         : undefined,
     );
     expect(onChangeText).not.toHaveBeenCalled();
-    // Modern matches React Native: layout is a direct event, so it doesn't reach the parent
-    // TextInput. Legacy still bubbles it, with a warning.
+    // External fact: in React Native, layout is a direct event, so it doesn't reach the parent
+    // TextInput.
     expect(onLayout.mock.calls).toEqual(isModern() ? [] : [[layoutEvent]]);
     expect(warnSpy).toHaveBeenCalledTimes(isModern() ? 0 : 1);
     warnSpy.mockRestore();
@@ -3832,12 +3847,11 @@ describe('non-editable TextInput', () => {
     await fireEvent(input, 'submitEditing', { nativeEvent: { text: 'Text' } });
     await fireEvent(input, 'layout', layoutEvent);
 
-    // As on a device, where a non-editable TextInput can't be focused or submitted.
+    // External fact: on a device, a non-editable TextInput can't be focused or submitted.
     expect(onFocus).not.toHaveBeenCalled();
     expect(onChangeText).not.toHaveBeenCalled();
     expect(onSubmitEditing).not.toHaveBeenCalled();
-    // Modern matches React Native, which passes a `SyntheticEvent`. Legacy passes the event
-    // object as given.
+    // External fact: React Native passes a `SyntheticEvent`.
     expect(onLayout.mock.calls).toEqual([[isModern() ? anySyntheticEvent : layoutEvent]]);
     expect(onLayout.mock.calls[0][0]).toMatchObject(layoutEvent);
   });
@@ -3866,7 +3880,7 @@ describe('non-editable TextInput', () => {
       nativeEvent: { selection: { start: 0, end: 4 } },
     });
 
-    // Modern matches iOS, where a non-editable multiline TextInput emits selection changes.
+    // External fact: on iOS, a non-editable multiline TextInput emits selection changes.
     expect(onSelectionChange).toHaveBeenCalledTimes(isModern() ? 1 : 0);
   });
 });
@@ -3883,7 +3897,7 @@ describe('editable TextInput with nested Text', () => {
     await fireEvent(screen.getByText('Nested Text'), 'focus', emptyEvent);
 
     expect(onFocus).toHaveBeenCalledTimes(1);
-    // Modern matches React Native, where the nested Text isn't a native view.
+    // External fact: in React Native, the nested Text isn't a native view.
     expect(onFocus.mock.calls[0][0].target).toEqual(
       isModern() ? screen.getByTestId('input') : undefined,
     );
@@ -3901,9 +3915,9 @@ describe('responder system', () => {
     }) {
       return (
         <View>
-          <TouchableOpacity onPress={onPress} disabled={someProp}>
+          <Pressable onPress={onPress} disabled={someProp}>
             <Text>Trigger</Text>
-          </TouchableOpacity>
+          </Pressable>
         </View>
       );
     }
@@ -3953,7 +3967,7 @@ describe('responder system', () => {
 
     await fireEvent.press(screen.getByTestId('draggable'));
 
-    // Modern matches React Native, where the `PanResponder` keeps the touch from its ancestors.
+    // External fact: in React Native, the `PanResponder` keeps the touch from its ancestors.
     expect(onPress).toHaveBeenCalledTimes(isModern() ? 0 : 1);
     expect(onPanResponderGrant).not.toHaveBeenCalled();
   });
@@ -3970,7 +3984,7 @@ describe('responder system', () => {
 
       await fireEvent(screen.getByTestId('input'), eventType, emptyEvent);
 
-      // Modern matches React Native, where the TextInput claims the touch.
+      // External fact: in React Native, the TextInput claims the touch.
       expect(handler).toHaveBeenCalledTimes(isModern() ? 0 : 1);
     },
   );
@@ -3988,7 +4002,7 @@ describe('responder system', () => {
 
       await fireEvent(screen.getByText('Trigger'), eventType, emptyEvent);
 
-      // Modern matches React Native, where a Text with a press handler claims the touch.
+      // External fact: in React Native, a Text with a press handler claims the touch.
       expect(handler).toHaveBeenCalledTimes(isModern() ? 0 : 1);
     },
   );
@@ -4010,7 +4024,7 @@ describe('responder system', () => {
 
       await fireEvent(screen.getByText('Trigger'), eventType, emptyEvent);
 
-      // Modern matches React Native, where the inner Pressable claims the touch.
+      // External fact: in React Native, the inner Pressable claims the touch.
       expect(handler).toHaveBeenCalledTimes(isModern() ? 0 : 1);
     },
   );
@@ -4031,8 +4045,8 @@ describe('responder system', () => {
 
     await fireEvent.press(screen.getByTestId('child'));
 
-    // Modern matches React Native's responder negotiation. Legacy asks only the responder of the
-    // element with the handler, and neither has one.
+    // External fact: React Native asks each element from the target to the root to become the
+    // responder.
     expect(calls).toEqual(isModern() ? ['child (0 args)', 'parent (0 args)'] : []);
   });
 
@@ -4088,8 +4102,8 @@ describe('responder system', () => {
         touchHistory: { mostRecentTimeStamp: '2', touchBank: [] },
       }),
     );
-    // Legacy calls `onResponderMove` directly. On a device, it follows a granted touch with the
-    // responder system's touch history, which modern doesn't simulate, so modern throws.
+    // External fact: on a device, `onResponderMove` follows a granted touch and has the touch
+    // history of the responder system.
     expect(error).toBe(
       isModern()
         ? `Unable to fire a "responderMove" event. React Native doesn't know "responderMove". For a native event of a third-party component, pass dispatch: "direct" or "bubbling" in the event object, matching its DirectEventHandler or BubblingEventHandler prop type. To call a handler prop directly, use UNSAFE_invokeHandler().`

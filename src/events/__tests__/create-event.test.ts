@@ -42,7 +42,7 @@ test('builds a SyntheticEvent in the modern event system', () => {
 test.each(['legacy', 'modern'] as const)(
   'throws for event types that are not native in the %s event system',
   (eventSystem) => {
-    configure({ eventSystem: eventSystem });
+    configure({ eventSystem });
 
     expect(() => createEvent('changeText', {})).toThrow(
       '"changeText" is not a native event type. Use invokeEventHandler() instead.',
@@ -62,7 +62,6 @@ test.each([
   ['selectionchange', () => buildTextSelectionChangeEvent({ start: 0, end: 5 })],
   ['contentsizechange', () => buildContentSizeChangeEvent({ width: 100, height: 20 })],
 ])('builds %s event for the configured event system', (type, build) => {
-  // The touch payload has a `Date.now()` timestamp.
   jest.spyOn(Date, 'now').mockReturnValue(1);
   configure({ eventSystem: 'legacy' });
   const legacyEvent = build();

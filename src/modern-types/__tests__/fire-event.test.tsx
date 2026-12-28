@@ -7,9 +7,6 @@ import { fireEvent, render, screen } from '../..';
 import { configure } from '../../config';
 import { _console } from '../../helpers/logger';
 
-// Type-checked by `tsconfig.modern-types.json`, where `modern-types` switches `fireEvent` to the
-// modern signatures. Calls the types reject also throw at runtime.
-
 beforeEach(() => {
   configure({ eventSystem: 'modern' });
 });
@@ -25,7 +22,6 @@ test('accepts known event types, with or without the deprecated "on" prefix', as
 
   await fireEvent(input, 'focus', emptyEvent);
   await fireEvent(input, 'onLayout', { nativeEvent: { layout: { width: 100 } }, timeStamp: 1 });
-  // The event object is optional.
   await fireEvent(input, 'focus');
   await fireEvent(input, 'onLayout');
 
@@ -42,7 +38,6 @@ test('accepts custom event types with dispatch', async () => {
   const native = screen.getByTestId('native');
 
   await fireEvent(native, 'pageSelected', { nativeEvent: { position: 1 }, dispatch: 'direct' });
-  // A native component's own `changeText` event.
   await fireEvent(native, 'changeText', { nativeEvent: { text: 'Hello' }, dispatch: 'direct' });
 
   expect(onPageSelected).toHaveBeenCalledTimes(1);

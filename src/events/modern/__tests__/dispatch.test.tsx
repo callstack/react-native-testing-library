@@ -32,7 +32,6 @@ function logHandlers(calls: Call[], id: string, propNames: string[]): HandlerPro
   );
 }
 
-/** Lets handler props be spread on `View`, whose types don't include all of them. */
 function handlerProps(props: HandlerProps): HandlerProps {
   return props;
 }
@@ -349,7 +348,6 @@ test('does nothing when the target is unmounted', async () => {
   const onFocus = jest.fn();
   await render(<View testID="target" {...handlerProps({ onFocus })} />);
   const target = screen.getByTestId('target');
-  // A new key remounts the host element, so `target` is detached.
   await screen.rerender(<View key="new" />);
 
   const result = await dispatchEvent(target, createEvent('focus'));

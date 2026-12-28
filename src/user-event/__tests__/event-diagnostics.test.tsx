@@ -1,5 +1,13 @@
 import * as React from 'react';
-import { PanResponder, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import {
+  PanResponder,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 
 import { fireEvent, render, screen, userEvent } from '../..';
 import { configure } from '../../config';
@@ -68,9 +76,7 @@ test('warns when no element handles the press', async () => {
   `);
 });
 
-test('calls onPress on long press without onLongPress (legacy: warns that none of the dispatched events has a handler)', async () => {
-  // Legacy `longPress` dispatches `pressIn`, `longPress` and `pressOut`, but not `press`. As
-  // Pressability, modern `longPress` calls `onPress` when there is no `onLongPress`.
+test('calls onPress on long press without onLongPress (legacy: warns, as long press does not dispatch press)', async () => {
   const onPress = jest.fn();
   // @ts-expect-error Host View does not declare `onPress`.
   await render(<View testID="view" onPress={onPress} />);
@@ -289,7 +295,7 @@ test('does not warn when pressing a non-editable TextInput (legacy: warns it is 
 
   await user.press(screen.getByTestId('input'));
 
-  // Modern matches iOS, where `editable={false}` only stops TextInput from focusing.
+  // External fact: on iOS, `editable={false}` only stops TextInput from focusing.
   const isModern = isModernEventSystem();
   expect(onPressIn).toHaveBeenCalledTimes(isModern ? 1 : 0);
   expect(warnSpy).toHaveBeenCalledTimes(isModern ? 0 : 1);
@@ -310,7 +316,7 @@ test('warns when pressing a TextInput without handlers inside a Pressable (legac
 
   await user.press(screen.getByTestId('input'));
 
-  // Modern matches React Native: the TextInput claims the touch, so the warning names it.
+  // External fact: in React Native, the TextInput claims the touch, so the warning names it.
   const isModern = isModernEventSystem();
   expect(onPress).toHaveBeenCalledTimes(isModern ? 0 : 1);
   expect(warnSpy).toHaveBeenCalledTimes(isModern ? 1 : 0);
@@ -336,7 +342,7 @@ test('warns when pressing a non-editable TextInput without handlers inside a Pre
 
   await user.press(screen.getByTestId('input'));
 
-  // Modern matches iOS, where a non-editable TextInput claims the touch too.
+  // External fact: on iOS, a non-editable TextInput claims the touch too.
   const isModern = isModernEventSystem();
   expect(onPress).toHaveBeenCalledTimes(isModern ? 0 : 1);
   expect(warnSpy).toHaveBeenCalledTimes(isModern ? 1 : 0);
@@ -496,8 +502,6 @@ test('does not warn when eventDiagnostics is turned off', async () => {
 });
 
 describe('modern event system', () => {
-  // Legacy `userEvent` ignores `display: none`, doesn't report `pointerEvents` for elements without
-  // handlers and can't press a `PanResponder`.
   beforeEach(() => {
     configure({ eventSystem: 'modern' });
   });

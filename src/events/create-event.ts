@@ -21,17 +21,6 @@ import {
 
 export type LegacyEvent = ReturnType<typeof wrapNativeEvent<NativeEventPayload>>;
 
-/**
- * Creates the event object for a native event (`focus`, `change`, `scroll`, ...) in the event
- * system selected by `configure({ eventSystem })`: a legacy event object with stubs, or a
- * `SyntheticEvent`. Used by `userEvent`, with `dispatchEvent()`. Unlike modern `createEvent()`,
- * takes the `nativeEvent` itself, not an init object.
- *
- * Callbacks that components call from JavaScript (`changeText`, `pressIn`, `responderGrant`, ...)
- * aren't native events. Call them with `invokeEventHandler()`.
- *
- * @param eventType a native event type without the `on*` prefix, e.g. `focus`
- */
 export function createEvent(
   eventType: string,
   nativeEvent: NativeEventPayload,

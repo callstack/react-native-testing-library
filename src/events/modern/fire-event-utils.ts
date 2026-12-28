@@ -16,35 +16,23 @@ const EVENT_KEYS = new Set(
   Object.getOwnPropertyNames(SyntheticEvent.prototype).filter((key) => key !== 'constructor'),
 );
 
-/** What to use instead of event types that only the legacy system or `userEvent` can fire. */
 const UNKNOWN_EVENT_TYPE_ALTERNATIVES: Record<string, string> = {
   changeText: 'fireEvent.changeText() or userEvent.type()',
 };
 
-/**
- * Throws for event types React Native doesn't know, such as `changeText` or custom prop names,
- * except Pressability event types (`pressIn`, ...), and event types passed with `dispatch`.
- * React Native drops unknown events, so dropping them here would call no handler, and a test
- * asserting that a handler wasn't called would pass for the wrong reason.
- *
- * `dispatch` is required, not defaulted to `direct`: a legacy call such as
- * `fireEvent(list, 'endReached', ...)` would otherwise pass a `SyntheticEvent` to `onEndReached`,
- * which `FlatList` calls from JavaScript, but the Jest mock of `ScrollView` puts on the host.
- *
- * @param init the event object, checked by `validateEventInit()` afterwards
- * @param callsite the function to remove from the error stack, e.g. `fireEvent`
- */
+// External fact: React Native drops events that it does not know. The Jest mock of `ScrollView`
+// puts callbacks that `FlatList` calls from JavaScript, such as `onEndReached`, on the host
+// element.
 export function ensureEventType(
   eventType: string,
   init: unknown,
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type
+  // oxlint-disable-next-line typescript/no-unsafe-function-type -- `Error.captureStackTrace` accepts any function
   callsite: Function,
 ): void {
   if (isKnownEventType(eventType)) {
     return;
   }
 
-  // Custom event type: the caller declares how it dispatches.
   if (isPlainObject(init) && init.dispatch !== undefined) {
     return;
   }
@@ -67,13 +55,10 @@ export function ensureEventType(
   );
 }
 
-/**
- * @param callsite the function to remove from the error stack, e.g. `fireEvent`
- */
 export function validateEventInit(
   eventType: string,
   init: unknown,
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type
+  // oxlint-disable-next-line typescript/no-unsafe-function-type -- `Error.captureStackTrace` accepts any function
   callsite: Function,
 ): CreateEventInit {
   if (!isPlainObject(init)) {
@@ -123,19 +108,13 @@ export function validateEventInit(
     );
   }
 
-  return init as CreateEventInit;
+  return init;
 }
 
-/**
- * Validates the arguments of `fireEvent.changeText`: a host `TextInput`, as only `TextInput` calls
- * `onChangeText`, and a string.
- *
- * @param callsite the function to remove from the error stack, e.g. `fireEvent.changeText`
- */
 export function validateChangeTextArgs(
   instance: TestInstance,
   text: unknown,
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type
+  // oxlint-disable-next-line typescript/no-unsafe-function-type -- `Error.captureStackTrace` accepts any function
   callsite: Function,
 ): asserts text is string {
   if (!isHostTextInput(instance)) {
@@ -159,10 +138,6 @@ function isKnownEventType(eventType: string): boolean {
   return getEventTypeConfig(eventType) != null || isPressabilityEventType(eventType);
 }
 
-/**
- * Explains why each key can't be passed. Dropping keys silently, as DOM event constructors do,
- * would leave handlers reading `undefined` with no explanation.
- */
 function describeUnknownKeys(keys: string[]): string {
   const eventKeys = keys.filter((key) => EVENT_KEYS.has(key));
   const otherKeys = keys.filter((key) => !EVENT_KEYS.has(key));
@@ -192,7 +167,7 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
     return false;
   }
 
-  const prototype = Object.getPrototypeOf(value);
+  const prototype: unknown = Object.getPrototypeOf(value);
   return prototype === Object.prototype || prototype === null;
 }
 
@@ -213,5 +188,6 @@ function describeValue(value: unknown): string {
     return 'a function';
   }
 
+  // oxlint-disable-next-line typescript/no-base-to-string -- the checks above leave only primitives
   return typeof value === 'string' ? `string "${value}"` : `${typeof value} ${String(value)}`;
 }

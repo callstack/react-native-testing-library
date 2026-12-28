@@ -31,13 +31,12 @@ const viewConfigModules = [
   'react-native/Libraries/Modal/RCTModalHostViewNativeComponent',
 ];
 
-// Missing in older React Native versions.
 const optionalViewConfigModules = [
-  // Added in React Native 0.81.
+  // External fact: added in React Native 0.81.
   'react-native/src/private/components/virtualview/VirtualViewNativeComponent',
 ];
 
-// Not exported by React Native, so listed by hand in `event-types.ts`.
+// External fact: React Native does not export the view config that declares this event.
 const manualDirectEventTypes = ['textLayout'];
 
 function loadReactNativeEventTypes() {
@@ -48,7 +47,6 @@ function loadReactNativeEventTypes() {
   for (const viewConfig of loadViewConfigs()) {
     for (const [topLevelType, config] of Object.entries(viewConfig.bubblingEventTypes ?? {})) {
       const eventType = toEventType(topLevelType);
-      // Prop names derived from the event type match React Native's.
       expect(getDispatchConfig(eventType)).toEqual({
         phasedRegistrationNames: config.phasedRegistrationNames,
       });
@@ -59,7 +57,8 @@ function loadReactNativeEventTypes() {
     }
 
     for (const [topLevelType, config] of Object.entries(viewConfig.directEventTypes ?? {})) {
-      // Gesture handler events: registered without `top`, not dispatched by React Native.
+      // External fact: gesture handler events are registered without `top`, and React Native does
+      // not dispatch them.
       if (!topLevelType.startsWith('top')) {
         continue;
       }
@@ -96,8 +95,8 @@ function getDispatchConfig(eventType: string) {
   return createEvent(eventType).dispatchConfig;
 }
 
-// The lists are the union across supported React Native versions, so older versions declare only a
-// subset of them (e.g. `keyDown` and `keyUp` were added in React Native 0.84).
+// External fact: older React Native versions declare only some of these events, e.g. `keyDown` and
+// `keyUp` were added in 0.84.
 test('event types cover React Native view configs', () => {
   const reactNative = loadReactNativeEventTypes();
 

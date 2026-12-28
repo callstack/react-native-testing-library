@@ -1,4 +1,6 @@
-const baseConfig = require('./jest.config');
+const {
+  projects: [baseConfig],
+} = require('./jest.config');
 
 // Tests the built package in `dist/` through its public entries. Run `pnpm build` first.
 module.exports = {

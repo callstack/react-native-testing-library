@@ -1,6 +1,7 @@
 import type { TestInstance } from 'test-renderer';
 
 import { isHostTextInput } from '../../helpers/host-component-names';
+import { getHostProps } from '../../helpers/host-props';
 import { isEditableTextInput } from '../../helpers/text-input';
 import { isPointerEventEnabled } from '../shared/pointer-events';
 

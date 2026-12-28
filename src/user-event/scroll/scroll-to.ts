@@ -52,7 +52,7 @@ export async function scrollTo(
     layoutMeasurement: options.layoutMeasurement ?? nativeState.layoutSizeForInstance.get(instance),
   };
 
-  // Not dispatched: `ScrollView` calls `onContentSizeChange(width, height)` from JavaScript.
+  // External fact: `ScrollView` calls `onContentSizeChange(width, height)` from JavaScript.
   await interaction.invokeEventHandler(
     'contentSizeChange',
     options.contentSize?.width ?? 0,

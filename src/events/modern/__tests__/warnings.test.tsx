@@ -5,8 +5,6 @@ import { fireEvent, render, screen } from '../../..';
 import { configure } from '../../../config';
 import { logger } from '../../../helpers/logger';
 
-// Modern `fireEvent` diagnostics, so both Jest projects run these tests in the modern event system.
-
 let warnSpy: jest.SpyInstance;
 
 beforeEach(() => {
@@ -18,9 +16,8 @@ afterEach(() => {
   warnSpy.mockRestore();
 });
 
-/** First line of each warning. */
 function getWarnings(): string[] {
-  return warnSpy.mock.calls.map(([message]) => message.split('\n')[0]);
+  return warnSpy.mock.calls.map(([message]) => String(message).split('\n')[0]);
 }
 
 const emptyEvent = { nativeEvent: {} };
@@ -62,7 +59,8 @@ describe('dispatched events', () => {
 
   test('does not warn when only a capture handler is called', async () => {
     const onTouchStartCapture = jest.fn();
-    // `onTouchStartCapture` is missing from `ViewProps` in RN 0.86 and older
+    // External fact: `ViewProps` does not have `onTouchStartCapture` in React Native 0.86 and
+    // older.
     const captureProps: object = { onTouchStartCapture };
     await render(
       <View {...captureProps}>
@@ -193,7 +191,7 @@ describe('dispatched events', () => {
     expect(getWarnings()).toEqual(['No "onScroll" handler found on the element.']);
   });
 
-  test('does not warn on an unmounted element', async () => {
+  test('warns on an unmounted element', async () => {
     await render(
       <View>
         <View testID="view" />
@@ -205,7 +203,12 @@ describe('dispatched events', () => {
     await fireEvent(view, 'touchStart', emptyEvent);
     await fireEvent.press(view);
 
-    expect(warnSpy).not.toHaveBeenCalled();
+    expect(getWarnings()).toEqual(
+      ['touchStart', 'press'].map(
+        (eventType) =>
+          `Cannot fire the "${eventType}" event on an unmounted element. Query the element again after the update that removed it.`,
+      ),
+    );
   });
 });
 

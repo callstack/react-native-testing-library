@@ -184,13 +184,13 @@ describe('clear()', () => {
   });
 
   const ViewWithTextInputHandlers = View as React.ComponentType<
-    TextInputProps & { onTextInput?: () => void }
+    TextInputProps & { onTextInput?: (event: unknown) => void }
   >;
 
   test('bubbles up only native bubbling events (legacy: bubbles none)', async () => {
     const { events, logEvent } = createEventLogger();
     await render(
-      <AnyView
+      <ViewWithTextInputHandlers
         onChangeText={logEvent('changeText')}
         onChange={logEvent('change')}
         onKeyPress={logEvent('keyPress')}
@@ -207,7 +207,7 @@ describe('clear()', () => {
 
     const user = userEvent.setup();
     await user.clear(screen.getByTestId('input'));
-    // These bubble to the parent in React Native.
+    // External fact: React Native bubbles these events to the parent.
     const modernEvents = ['focus', 'keyPress', 'change', 'endEditing', 'blur'];
     expect(getEventsNames(events)).toEqual(isModernEventSystem() ? modernEvents : []);
   });

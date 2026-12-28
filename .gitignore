@@ -20,5 +20,5 @@ codemods/**/dist/
 .claude/skills/
 .cursor/skills/
 
-# Local PR description draft (see CLAUDE.md)
+# Local PR description draft
 PR.txt

@@ -17,32 +17,12 @@ import { wait } from '../utils';
 
 export type EmitPressOptions = {
   type: 'press' | 'longPress';
-  /** How long the touch lasts. Defaults to the `delay` option of `userEvent.setup()`. */
   duration?: number;
 };
 
-/**
- * Presses the element as a touch on a device does: finds the touch responder as modern
- * `fireEvent.press()` does, then calls its Pressability callbacks in the order Pressability calls
- * them, each with a `SyntheticEvent`:
- *
- * 1. `onPressIn` on touch start.
- * 2. `onLongPress`, for `longPress()`.
- * 3. `onPressOut` on touch end.
- * 4. `onPress`, unless `onLongPress` was called.
- *
- * As in React Native, `onPressIn` and `onLongPress` get the same event (`responderGrant`, created
- * when the touch starts), and `onPressOut` and `onPress` another one (`responderRelease`, created
- * when it ends).
- *
- * Calls the callbacks directly instead of the responder's `onResponderGrant` and
- * `onResponderRelease`, so Pressability's timers aren't run. The action, not the touch duration,
- * decides whether it is a long press: `longPress()` calls `onLongPress` whatever the responder's
- * `delayLongPress`, and `press()` never does. The touch lasts `duration`, only so timers in the
- * component can run. `onPressOut` comes right on touch end, even for touches shorter than
- * `minPressDuration` (130 ms), and `delayPressIn` and `delayPressOut` are ignored. Responders
- * without Pressability, like `PanResponder`, get nothing.
- */
+// External fact: on a device, Pressability calls `onPressIn`, `onLongPress`, `onPressOut` and
+// `onPress` in this order. `onPressIn` and `onLongPress` get the same event, and so do `onPressOut`
+// and `onPress`.
 export async function emitPressEvents(
   config: UserEventConfig,
   interaction: Interaction,
@@ -65,14 +45,13 @@ export async function emitPressEvents(
   }
 
   const responder = touchResponder.instance;
-  // `press()` moves the target to the element that handles the press.
   interaction.target = responder;
-  // A responder without Pressability, like `PanResponder`, handles the touch its own way.
-  if (touchResponder.kind === 'responderHandlers') {
+  // External fact: a responder without Pressability, such as `PanResponder`, handles the touch with
+  // its own responder handlers.
+  if (touchResponder.kind === 'responderHandlers' && interaction.wasTargetMountedAtStart) {
     interaction.hasCalledHandler = true;
   }
 
-  /** Calls the callbacks in one `act()`, as React Native calls them from one responder event. */
   const dispatch = async (eventTypes: PressabilityEventType[], event: SyntheticEvent) => {
     const { calledEventTypes } = await dispatchPressabilityEvent(
       responder,
@@ -95,7 +74,8 @@ export async function emitPressEvents(
     await dispatch(['longPress'], pressStartEvent);
   }
 
-  // Pressability skips `onPress` after a long press only when there is an `onLongPress`.
+  // External fact: Pressability does not call `onPress` after a long press if there is an
+  // `onLongPress`.
   const isPressCanceledByLongPress =
     isLongPress && getPressabilityCallback(responder, 'longPress') != null;
   const pressEndEvent = createPressabilityEvent('pressOut');

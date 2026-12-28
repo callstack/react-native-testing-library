@@ -19,7 +19,6 @@ type UnhandledEventInfo = {
   hasUpdatedNativeState: boolean;
 };
 
-/** Warns when no handler ran because the target is disabled or nothing handles the event. */
 export function warnAboutUnhandledEvent(
   instance: TestInstance,
   eventType: string,
@@ -34,19 +33,6 @@ export function warnAboutUnhandledEvent(
     logEventWarning(warning);
   }
 }
-
-export function warnAboutUnmountedElement(instance: TestInstance, eventType: string) {
-  if (!getConfig().eventDiagnostics) {
-    return;
-  }
-
-  logEventWarning({
-    message: `Cannot fire the "${eventType}" event on an unmounted element. ${UNMOUNTED_ELEMENT_HINT}`,
-    elements: [instance],
-  });
-}
-
-export const UNMOUNTED_ELEMENT_HINT = 'Query the element again after the update that removed it.';
 
 export function warnAboutBubblingDirectEvent(eventType: string, owner: TestInstance) {
   logger.warn(

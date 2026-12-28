@@ -1,20 +1,21 @@
 import * as React from 'react';
 import type { GestureResponderEvent } from 'react-native';
-import {
-  Button,
-  Pressable,
-  Text,
-  TextInput,
-  TouchableHighlight,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { Pressable, Text, TextInput, View } from 'react-native';
 
 import { userEvent } from '../..';
 import { render, screen } from '../../..';
 import { SyntheticEvent } from '../../../events/modern/event';
+import {
+  Button,
+  TouchableHighlight,
+  TouchableOpacity,
+} from '../../../test-utils/deprecated-components';
 import { isModernEventSystem } from '../../../test-utils/event-system';
-import { createEventLogger, getEventsNames } from '../../../test-utils/events';
+import {
+  createEventLogger,
+  getEventsNames,
+  getTouchEventPayloads,
+} from '../../../test-utils/events';
 
 describe('userEvent.press with fake timers', () => {
   beforeEach(() => {
@@ -47,15 +48,14 @@ describe('userEvent.press with fake timers', () => {
       target: 0,
       timestamp: 0,
     };
-    // Modern matches React Native, which passes the touch in the touch arrays.
-    expect(events[0].payload.nativeEvent).toEqual({
+    // External fact: React Native passes the touch in the touch arrays.
+    expect(getTouchEventPayloads(events)[0].nativeEvent).toEqual({
       ...touch,
       changedTouches: isModernEventSystem() ? [touch] : [],
       touches: isModernEventSystem() ? [touch] : [],
     });
-    // Legacy holds the touch for Pressability's `minPressDuration`.
     const releaseTime = isModernEventSystem() ? 0 : 130;
-    expect(events.map((event) => event.payload.nativeEvent.timestamp)).toEqual([
+    expect(getTouchEventPayloads(events).map((payload) => payload.nativeEvent.timestamp)).toEqual([
       0,
       releaseTime,
       releaseTime,
@@ -141,8 +141,8 @@ describe('userEvent.press with fake timers', () => {
     );
 
     await userEvent.press(screen.getByText('press me'));
-    const [pressInEvent, pressEvent] = events.map((event) => event.payload);
-    // The touch has ended by `onPress`, so it's no longer in `touches`.
+    const [pressInEvent, pressEvent] = getTouchEventPayloads(events);
+    // External fact: a device removes the touch from `touches` when it ends.
     expect(pressEvent.nativeEvent).toEqual({ ...pressInEvent.nativeEvent, touches: [] });
     expect(pressEvent instanceof SyntheticEvent).toBe(isModernEventSystem());
     if (isModernEventSystem()) return;
@@ -288,7 +288,7 @@ describe('userEvent.press with fake timers', () => {
     await render(<BusyPressable />);
     await user.press(screen.getByTestId('pressable'));
 
-    // React Native checks `disabled` only when the touch starts.
+    // External fact: React Native checks `disabled` only when the touch starts.
     expect(getEventsNames(events)).toEqual(['pressIn', 'pressOut', 'press']);
   });
 
@@ -366,7 +366,7 @@ describe('userEvent.press with fake timers', () => {
     );
     await user.press(screen.getByTestId('pressable', { includeHiddenElements: true }));
 
-    // Modern matches React Native, where nothing inside a hidden view can be touched.
+    // External fact: in React Native, nothing inside a hidden view can be touched.
     expect(getEventsNames(events)).toEqual(
       isModernEventSystem() ? [] : ['pressIn', 'pressOut', 'press'],
     );
@@ -407,8 +407,8 @@ describe('userEvent.press with fake timers', () => {
     );
     await user.press(screen.getByText('Trigger'));
 
-    // Modern matches React Native: `box-none` only stops hit testing on the `Pressable` itself, so
-    // its child is the hit target and the `Pressable` still claims the touch as the responder.
+    // External fact: in React Native, `box-none` only stops hit testing on the `Pressable` itself,
+    // so its child is the hit target and the `Pressable` still claims the touch as the responder.
     expect(getEventsNames(events)).toEqual(
       isModernEventSystem() ? ['pressIn', 'pressOut', 'press'] : [],
     );
@@ -496,8 +496,7 @@ describe('userEvent.press with fake timers', () => {
     );
     await userEvent.press(screen.getByText('press me'));
 
-    // Modern matches React Native's `Text`, which falls back to these props when `disabled` is
-    // not set. Legacy checks only `disabled`.
+    // External fact: React Native's `Text` falls back to these props when `disabled` is not set.
     expect(getEventsNames(events)).toEqual(
       isModernEventSystem() ? [] : ['pressIn', 'pressOut', 'press'],
     );
@@ -513,7 +512,7 @@ describe('userEvent.press with fake timers', () => {
     );
     await userEvent.press(screen.getByText('press me'));
 
-    // React Native's `Text` reads `disabled` first.
+    // External fact: React Native's `Text` reads `disabled` first.
     expect(getEventsNames(events)).toEqual(['press']);
   });
 
@@ -547,8 +546,8 @@ describe('userEvent.press with fake timers', () => {
       </Pressable>,
     );
 
-    // Modern matches React Native: TextInput's Pressability always claims the touch, even without
-    // `onPress*` props, so it never reaches the Pressable.
+    // External fact: in React Native, TextInput's Pressability always claims the touch, even
+    // without `onPress*` props, so it never reaches the Pressable.
     await userEvent.press(screen.getByPlaceholderText('plain'));
     await userEvent.press(screen.getByPlaceholderText('with pressIn'));
     expect(getEventsNames(events)).toEqual(
@@ -566,8 +565,7 @@ describe('userEvent.press with fake timers', () => {
     );
 
     await userEvent.press(screen.getByPlaceholderText('email'));
-    // Modern matches iOS, where `editable={false}` only stops TextInput from focusing. Legacy
-    // skips it, as Android does.
+    // External fact: on iOS, `editable={false}` only stops TextInput from focusing.
     expect(getEventsNames(events)).toEqual(isModernEventSystem() ? ['inputPressIn'] : ['press']);
   });
 
@@ -584,7 +582,7 @@ describe('userEvent.press with fake timers', () => {
     );
 
     await userEvent.press(screen.getByPlaceholderText('email'));
-    // Modern matches iOS, where `editable={false}` only stops TextInput from focusing.
+    // External fact: on iOS, `editable={false}` only stops TextInput from focusing.
     expect(getEventsNames(events)).toEqual(isModernEventSystem() ? ['pressIn', 'pressOut'] : []);
   });
 
