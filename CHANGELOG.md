@@ -3,7 +3,7 @@
 All notable changes to React Native Testing Library will be documented in this file, starting
 with v14.
 
-## Unreleased
+## 14.2.0
 
 ### Features
 
@@ -17,6 +17,29 @@ with v14.
 - `fireEvent` and `userEvent` threw an internal "Cannot access .container on unmounted test renderer"
   error when used after `screen.unmount()`. Now they skip the event, as for any other unmounted
   element.
+- `userEvent.paste()` cuts the pasted text at the `maxLength` of the `TextInput`, as a device does.
+- `aria-labelledby` on `View` accepts a comma-separated list of IDs, as React Native does, so
+  `*ByLabelText`, `*ByRole` with `name`, and `toHaveAccessibleName()` find the referenced labels.
+  On other components, such as `Text` and `TextInput`, it is still one ID, because React Native
+  does not split it there.
+- `userEvent.press()` and `userEvent.longPress()` call `onPressOut` with fake timers that don't mock
+  `Date`, e.g. legacy fake timers. For this, they advance the timers by up to 130 ms more.
+
+### Other changes
+
+- The package ships as a bundle, so imports of most internal files, such as
+  `@testing-library/react-native/dist/helpers/accessibility`, no longer work. Import from
+  `@testing-library/react-native`, `@testing-library/react-native/pure`, or
+  `@testing-library/react-native/matchers`.
+- `toBeVisible()` no longer checks the `visible` prop of a host `Modal` element. This affects only
+  custom `Modal` mocks, because React Native doesn't render a `Modal` with `visible={false}`.
+- `getBy*` queries used after `screen.unmount()` throw an error that explains that the screen is no
+  longer attached.
+
+## 14.1.1
+
+### Bug fixes
+
 - `toBeDisabled()` and `toBeEnabled()` incorrectly reported an element as disabled when one of
   its ancestors was disabled. This is not how React Native works: it doesn't pass the disabled
   state down to children, so a `Pressable` inside a disabled `View` or `Pressable` still responds
@@ -39,22 +62,11 @@ with v14.
 - `fireEvent` calls the handler of a composite component from the latest render. Before, when
   React skipped the host element on a re-render, for example because it was memoized, an event
   could call the handler from an earlier render.
-- `aria-labelledby` on `View` accepts a comma-separated list of IDs, as React Native does, so
-  `*ByLabelText`, `*ByRole` with `name`, and `toHaveAccessibleName()` find the referenced labels.
-  On other components, such as `Text` and `TextInput`, it is still one ID, because React Native
-  does not split it there.
 - Matcher type declarations no longer depend on the global `jest` namespace, fixing `TS2694` in
   TypeScript projects without `@types/jest` (e.g. when using `@jest/globals` or Vitest with
   `skipLibCheck: false`).
 - Matchers on `expect` from `@jest/globals` no longer fail type-checking with `TS2339` when
   another library also adds matchers to `expect` (e.g. `expo-router/testing-library`).
-
-### Other changes
-
-- The package ships as a bundle, so imports of internal files such as
-  `@testing-library/react-native/dist/helpers/...` no longer work. Import from
-  `@testing-library/react-native`, `@testing-library/react-native/pure`, or
-  `@testing-library/react-native/matchers`.
 
 ## 14.1.0
 
