@@ -17,7 +17,7 @@ User Event simulates a whole user interaction, like a press or typing text. Each
 
 User Event calls handlers as React Native does:
 
-- Native events, like `focus`, `change` or `scroll`, pass a `SyntheticEvent` to handlers. Bubbling events also reach the ancestors of the element, and direct events reach only the element. See [Dispatch](./fire-event-modern.md#dispatch).
+- Native events, like `focus`, `change` or `scroll`, pass a [`SyntheticEvent`](./event-systems.md#synthetic-event) to handlers. Bubbling events also reach the ancestors of the element, and direct events reach only the element. See [Dispatch](./event-systems.md#dispatch).
 - Press callbacks (`onPressIn`, `onPressOut`, `onPress`, `onLongPress`) are called on the touch responder, as React Native's Pressability calls them.
 - Callbacks that components call from JavaScript, like `onChangeText(text)`, are called on the target element only, with the arguments React Native passes.
 
