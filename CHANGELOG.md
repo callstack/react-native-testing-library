@@ -49,6 +49,13 @@ with v14.
 - Matchers on `expect` from `@jest/globals` no longer fail type-checking with `TS2339` when
   another library also adds matchers to `expect` (e.g. `expo-router/testing-library`).
 
+### Other changes
+
+- The package ships as a bundle, so imports of internal files such as
+  `@testing-library/react-native/dist/helpers/...` no longer work. Import from
+  `@testing-library/react-native`, `@testing-library/react-native/pure`, or
+  `@testing-library/react-native/matchers`.
+
 ## 14.1.0
 
 ### Features

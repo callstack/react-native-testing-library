@@ -8,6 +8,6 @@ export default defineConfig({
   hash: false,
   fixedExtension: false,
   tsconfig: 'tsconfig.release.json',
-  outputOptions: { strict: true },
+  outputOptions: { strict: true, esModule: true },
   checks: { legacyCjs: false },
 });

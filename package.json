@@ -26,6 +26,7 @@
     "test": "jest",
     "test:ci": "jest --maxWorkers=2",
     "test:ci:coverage": "jest --maxWorkers=2 --collectCoverage=true",
+    "test:package": "jest --config jest.package.config.js && tsc -p package-tests/tsconfig.json",
     "test:codemods": "node scripts/test-codemods.mjs",
     "docs:generate": "node scripts/generate-package-docs.mjs",
     "docs:check": "pnpm docs:generate && git diff --exit-code -- docs",
