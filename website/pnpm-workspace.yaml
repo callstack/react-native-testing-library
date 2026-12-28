@@ -1,3 +1,6 @@
 minimumReleaseAge: 1440
 
 autoInstallPeers: false
+
+overrides:
+  'unhead@2>parse5': ^8.1.1
