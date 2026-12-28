@@ -14,6 +14,7 @@ RNTL v14 drops support for React 18 and adopts React 19's async rendering model.
 - Switched from deprecated [React Test Renderer](https://reactjs.org/docs/test-renderer.html) to [Test Renderer](https://github.com/mdjastrzebski/test-renderer)
 - Removed deprecated APIs: `update`, `getQueriesForElement`, `UNSAFE_root`, `concurrentRoot` option, `createNodeMock` option
 - Reintroduced `container` API, which is now safe to use
+- Added an opt-in [modern event system](#modern-event-system), which we recommend enabling once your tests pass on v14
 
 > [!INFO] React 18 Users
 > If you need to support React 18, please continue using RNTL v13.x.
@@ -45,6 +46,10 @@ command={{
 />
 
 After running the codemods, review the changes and run your tests.
+
+**Step 3: Enable the modern event system (recommended)**
+
+Once your tests pass on v14, switch `fireEvent` and `userEvent` to the [modern event system](#modern-event-system). It is optional in v14, but we plan to make it the default in the next major release.
 
 If your project uses coding agents, add the RNTL package-docs instruction snippet from the [Quick Start](./quick-start.md#agent-docs-in-the-package) so agents read the docs that match your installed package version.
 
@@ -489,6 +494,30 @@ This affects `getByRole(..., { name })` and `toHaveAccessibleName()`. If a v13 r
 RNTL now logs a warning when unknown options are passed to `configure`, `render`, `renderHook`, or `userEvent.setup`. This helps catch stale v13 options and misspellings during migration.
 
 For example, after removing `concurrentRoot`, `createNodeMock`, or `unstable_validateStringsRenderedWithinText`, make sure those options are not still being passed through shared test helpers.
+
+## Modern event system
+
+_Added in v14.3.0_
+
+v14 has two event systems. The legacy one is the default, so upgrading doesn't require this step. We recommend switching to the modern one:
+
+- Events are dispatched as in React Native: bubbling events reach ancestors, direct events reach only the element, and handlers receive a `SyntheticEvent`.
+- `fireEvent` doesn't call handlers for events a device wouldn't emit, so tests are less likely to pass for behavior that can't happen in the app.
+- `userEvent.press()` and `longPress()` don't wait for the 130 ms and 500 ms press timers.
+- We plan to make it the default in the next major release, so switching now makes that upgrade easier.
+
+Finish the v14 upgrade first, so you can tell the failures of the two changes apart. Then add these lines to your Jest setup file:
+
+```ts title=jest-setup.ts
+// Type-checks `fireEvent` arguments for the modern event system.
+import '@testing-library/react-native/modern-types';
+
+import { configure } from '@testing-library/react-native';
+
+configure({ eventSystem: 'modern' });
+```
+
+Some `fireEvent` calls need changes, mostly those that call props of composite components or pass custom arguments. Follow the [migration checklist](../api/modern-event-system.md#migration-checklist). In a large test suite, you can [migrate one test file at a time](../api/modern-event-system.md#enable).
 
 ## Codemods
 

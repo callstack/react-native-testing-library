@@ -594,3 +594,5 @@ Use RNTL codemods to automate migration from v13:
 
 - **`rntl-v14-update-deps`** — Updates `react-test-renderer` to `test-renderer` in `package.json`
 - **`rntl-v14-async-functions`** — Adds `await` to `render`, `fireEvent`, `rerender`, `unmount`, `renderHook`, and `act` calls
+
+After the tests pass on v14, recommend enabling the [modern event system](#modern-event-system) (v14.3.0+).
