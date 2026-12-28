@@ -13,7 +13,7 @@ Run `pnpm install` once, then `pnpm validate` before you push. It runs the same 
 | `pnpm validate`                         | All of the above                                                   |
 | `pnpm validate:all`                     | Also validate the examples, website, and generated docs            |
 | `pnpm typecheck:pre-react-19_2`         | Type check on React before 19.2, without the React 19.2 tests (CI) |
-| `pnpm build`                            | Clean `dist/`, compile with Babel, then emit type declarations     |
+| `pnpm build`                            | Clean `dist/`, then bundle JavaScript and type files with tsdown   |
 | `pnpm docs:generate`                    | Regenerate package docs from the website                           |
 
 ## Documentation

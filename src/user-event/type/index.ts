@@ -1,1 +1,1 @@
-export { type, TypeOptions } from './type';
+export { type, type TypeOptions } from './type';

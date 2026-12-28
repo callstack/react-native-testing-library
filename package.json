@@ -23,7 +23,6 @@
     "integration"
   ],
   "scripts": {
-    "clean": "del dist",
     "test": "jest",
     "test:ci": "jest --maxWorkers=2",
     "test:ci:coverage": "jest --maxWorkers=2 --collectCoverage=true",
@@ -39,9 +38,7 @@
     "validate:examples": "pnpm --dir examples/basic validate && pnpm --dir examples/cookbook validate",
     "validate:all": "pnpm validate && pnpm validate:examples && pnpm docs:check && pnpm --dir website validate",
     "validate:fix": "pnpm format:fix && pnpm lint --fix && pnpm typecheck && pnpm test -u && pnpm docs:generate",
-    "build:js": "babel src --out-dir dist --extensions \".js,.ts,.jsx,.tsx\" --source-maps --ignore \"**/__tests__/**,src/test-utils/**\"",
-    "build:ts": "tsc --build tsconfig.release.json",
-    "build": "pnpm clean && pnpm build:js && pnpm build:ts",
+    "build": "tsdown",
     "release": "release-it",
     "release:next": "release-it --preRelease=rc --npm.tag=next",
     "release:codemods": "pnpm test:codemods && pnpm dlx codemod@latest publish codemods/v14-async-functions && pnpm dlx codemod@latest publish codemods/v14-update-deps"
@@ -73,12 +70,7 @@
     }
   },
   "devDependencies": {
-    "@babel/cli": "^7.29.20",
     "@babel/core": "^7.29.21",
-    "@babel/plugin-transform-strict-mode": "^7.29.17",
-    "@babel/preset-env": "^7.29.20",
-    "@babel/preset-react": "^7.29.17",
-    "@babel/preset-typescript": "^7.29.17",
     "@babel/runtime": "^7.29.7",
     "@callstack/oxlint-preset": "^0.2.0",
     "@jest/globals": "^30.5.2",
@@ -90,7 +82,6 @@
     "@types/node": "^24.19.5",
     "@types/react": "^19.3.4",
     "babel-jest": "^30.5.2",
-    "del-cli": "^8.0.1",
     "eslint-plugin-import": "^2.32.0",
     "expect": "^30.5.2",
     "jest": "^30.5.2",
@@ -100,6 +91,7 @@
     "react-native": "0.89.1",
     "release-it": "^21.3.0",
     "test-renderer": "1.3.4",
+    "tsdown": "^0.23.13",
     "tsrs": "^7.1.0",
     "tsx": "^4.23.16",
     "typescript": "^7.1.2"

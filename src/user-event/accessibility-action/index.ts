@@ -1,1 +1,1 @@
-export { accessibilityAction, AccessibilityActionName } from './accessibility-action';
+export { accessibilityAction, type AccessibilityActionName } from './accessibility-action';
