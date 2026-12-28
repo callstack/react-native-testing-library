@@ -612,11 +612,9 @@ describe('supports accessibility states', () => {
     });
 
     test('does not return busy elements when querying for non busy', async () => {
-      await render(
-        <Pressable accessibilityRole="button" accessibilityState={{ selected: true }} />,
-      );
+      await render(<Pressable accessibilityRole="button" accessibilityState={{ busy: true }} />);
 
-      expect(screen.queryByRole('button', { selected: false })).toBe(null);
+      expect(screen.queryByRole('button', { busy: false })).toBe(null);
     });
 
     test('supports aria-busy={true} prop', async () => {
