@@ -150,10 +150,10 @@ test('toBeVisible() on not visible Modal', async () => {
     </Modal>,
   );
 
-  expect(screen.queryByTestId('modal')).toBeNull();
+  expect(screen.queryByTestId('modal', { includeHiddenElements: true })).toBeNull();
   expect(screen.queryByTestId('modal')).not.toBeVisible();
 
-  expect(screen.queryByTestId('view-within-modal')).toBeNull();
+  expect(screen.queryByTestId('view-within-modal', { includeHiddenElements: true })).toBeNull();
   expect(screen.queryByTestId('view-within-modal')).not.toBeVisible();
   expect(() => expect(screen.queryByTestId('view-within-modal')).toBeVisible())
     .toThrowErrorMatchingInlineSnapshot(`
