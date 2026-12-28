@@ -3,7 +3,13 @@ import { Platform, StyleSheet } from 'react-native';
 import type { TestInstance } from 'test-renderer';
 
 import { getContainerInstance, getInstanceSiblings, isTestInstance } from './component-tree';
-import { isHostImage, isHostSwitch, isHostText, isHostTextInput } from './host-component-names';
+import {
+  isHostImage,
+  isHostSwitch,
+  isHostText,
+  isHostTextInput,
+  isHostView,
+} from './host-component-names';
 import { getHostProps, getSwitchHostProps, getTextInputHostProps } from './host-props';
 import { getTextContent } from './text-content';
 import { isEditableTextInput } from './text-input';
@@ -170,7 +176,9 @@ function getAriaLabelledByIds(instance: TestInstance): string[] {
   const props = getHostProps(instance);
   const ariaLabelledBy = props['aria-labelledby'];
   if (typeof ariaLabelledBy === 'string') {
-    return [ariaLabelledBy];
+    // External fact: in React Native, only `View` splits `aria-labelledby` on commas. If we split it on
+    // other components, tests find a label that devices do not.
+    return isHostView(instance) ? ariaLabelledBy.split(/\s*,\s*/g) : [ariaLabelledBy];
   }
 
   const accessibilityLabelledBy = props.accessibilityLabelledBy;
