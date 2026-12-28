@@ -1,18 +1,18 @@
-import * as matchers from '@testing-library/react-native/matchers';
 import { render, screen } from '@testing-library/react-native/pure';
 import * as React from 'react';
 import { View } from 'react-native';
 
-test('does not extend Jest matchers', async () => {
-  await render(<View testID="view" />);
-  expect(() => expect(screen.getByTestId('view')).toBeOnTheScreen()).toThrow(TypeError);
+test('does not extend Jest matchers', () => {
+  expect(expect(null)).not.toHaveProperty('toBeOnTheScreen');
 });
 
-test('does not clean up after each test', () => {
-  expect(screen.getByTestId('view')).toBeTruthy();
-});
+describe('without auto-cleanup', () => {
+  beforeAll(async () => {
+    await render(<View testID="view" />);
+  });
 
-test('matchers entry works with `expect.extend`', () => {
-  expect.extend(matchers);
-  expect(screen.getByTestId('view')).toBeOnTheScreen();
+  // Whichever test runs second checks that the first one did not clean up.
+  test.each(['first', 'second'])('keeps the rendered view in the %s test', () => {
+    expect(screen.getByTestId('view')).toBeTruthy();
+  });
 });

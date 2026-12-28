@@ -29,8 +29,10 @@ test('renders, handles events and extends Jest matchers', async () => {
   expect(button).toHaveTextContent('Save');
 });
 
-test('cleans up after each test', () => {
+// Whichever test runs second checks that the first one was cleaned up.
+test.each(['first', 'second'])('starts the %s test without a rendered view', async () => {
   expect(() => screen.root).toThrow('`render` function has not been called');
+  await render(<View />);
 });
 
 test('shares state with the pure entry', async () => {
