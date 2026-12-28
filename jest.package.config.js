@@ -6,6 +6,12 @@ module.exports = {
   roots: ['<rootDir>/package-tests'],
   testPathIgnorePatterns: [],
   setupFilesAfterEnv: [],
+  // Run the package code as published. Babel would hide syntax that breaks for users.
+  transformIgnorePatterns: [
+    ...baseConfig.transformIgnorePatterns,
+    '<rootDir>/dist/',
+    '<rootDir>/(matchers|pure)\\.js$',
+  ],
   moduleNameMapper: {
     '^@testing-library/react-native$': '<rootDir>',
     '^@testing-library/react-native/(.*)$': '<rootDir>/$1',
