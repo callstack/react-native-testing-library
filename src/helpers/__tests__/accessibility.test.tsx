@@ -558,18 +558,33 @@ describe('computeAriaLabel', () => {
     expect(computeAriaLabel(screen.getByTestId('subject'))).toBe('First Second');
   });
 
-  test('treats aria-labelledby on TextInput and Image as one ID', async () => {
+  test.each([
+    ['Text', Text],
+    ['TextInput', TextInput],
+    ['Image', Image],
+    ['Switch', Switch],
+  ])('treats aria-labelledby on %s as one ID', async (_name, Component) => {
     await render(
       <View>
-        <TextInput testID="input" aria-labelledby="first-label, second-label" />
-        <Image testID="image" aria-labelledby="first-label, second-label" />
+        <Component testID="subject" aria-labelledby="first-label, second-label" />
         <Text nativeID="first-label">First</Text>
         <Text nativeID="second-label">Second</Text>
       </View>,
     );
 
-    expect(computeAriaLabel(screen.getByTestId('input'))).toBeUndefined();
-    expect(computeAriaLabel(screen.getByTestId('image'))).toBeUndefined();
+    expect(computeAriaLabel(screen.getByTestId('subject'))).toBeUndefined();
+  });
+
+  test('splits aria-labelledby on components that render a host View', async () => {
+    await render(
+      <View>
+        <Pressable testID="subject" aria-labelledby="first-label, second-label" />
+        <Text nativeID="first-label">First</Text>
+        <Text nativeID="second-label">Second</Text>
+      </View>,
+    );
+
+    expect(computeAriaLabel(screen.getByTestId('subject'))).toBe('First Second');
   });
 
   test('returns undefined when aria-labelledby references non-existent element', async () => {
