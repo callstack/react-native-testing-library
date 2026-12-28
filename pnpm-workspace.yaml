@@ -10,6 +10,8 @@ minimumReleaseAgeExclude:
   - 'oxlint-plugin-no-excuses@0.2.0'
 
 overrides:
+  'glob@>=10': ^14.0.9
+  'minimatch@>=9': ^11.0.28
   jest-environment-node: 30.5.2
 
 autoInstallPeers: false
