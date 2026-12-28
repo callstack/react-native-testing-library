@@ -209,7 +209,7 @@ await fireEvent.layout(screen.getByTestId('box'), { width: 320, height: 80 });
 
 ## `UNSAFE_invokeHandler`
 
-_Added in v14.2.0_
+_Added in v14.3.0_
 
 ```ts
 function UNSAFE_invokeHandler(
