@@ -1,1 +1,1 @@
-export { longPress, press, PressOptions } from './press';
+export { longPress, press, type PressOptions } from './press';

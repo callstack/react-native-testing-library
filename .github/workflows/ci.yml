@@ -311,6 +311,22 @@ jobs:
         env:
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
+  test-package:
+    runs-on: ubuntu-latest
+    name: Test Package
+    steps:
+      - name: Checkout
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+
+      - name: Setup Node.js and deps
+        uses: ./.github/actions/setup-deps
+
+      - name: Build
+        run: pnpm build
+
+      - name: Test
+        run: pnpm test:package
+
   test-codemods:
     runs-on: ubuntu-latest
     name: Test Codemods

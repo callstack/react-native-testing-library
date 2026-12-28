@@ -13,7 +13,8 @@ Run `pnpm install` once, then `pnpm validate` before you push. It runs the same 
 | `pnpm validate`                         | All of the above                                                   |
 | `pnpm validate:all`                     | Also validate the examples, website, and generated docs            |
 | `pnpm typecheck:pre-react-19_2`         | Type check on React before 19.2, without the React 19.2 tests (CI) |
-| `pnpm build`                            | Clean `dist/`, compile with Babel, then emit type declarations     |
+| `pnpm build`                            | Clean `dist/`, then bundle JavaScript and type files with tsdown   |
+| `pnpm test:package`                     | Test the built package in `dist/`. Run `pnpm build` first (CI)     |
 | `pnpm docs:generate`                    | Regenerate package docs from the website                           |
 
 ## Documentation
@@ -25,6 +26,7 @@ After changing docs, run `pnpm docs:generate` and commit the result together wit
 ## Repo layout
 
 - `src/`: library source and tests
+- `package-tests/`: tests of the built package through its public entries
 - `docs/`: generated package docs (do not edit)
 - `website/`: documentation site
 - `examples/`: example Expo apps
