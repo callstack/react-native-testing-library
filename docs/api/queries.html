@@ -5,12 +5,12 @@
 <title>Queries - React Native Testing Library</title>
 <script>{;const saved = localStorage.getItem('rspress-theme-appearance');const preferDark = window.matchMedia('(prefers-color-scheme: dark)').matches;const defaultTheme = 'auto';const theme = saved === 'light' || saved === 'dark' || saved === 'auto' ? saved : defaultTheme;const isDark = theme === 'auto' ? preferDark : theme === 'dark';document.documentElement.classList.toggle('dark', isDark);document.documentElement.classList.toggle('rp-dark', isDark);document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';}</script>
 <link href="/react-native-testing-library/static/css/styles.a8d780f286.css" rel="stylesheet">
-<link rel="preload" href="/react-native-testing-library/static/js/async/route-d8dca54ae16a.951818377f.js" as="script">
+<link rel="preload" href="/react-native-testing-library/static/js/async/route-d8dca54ae16a.8185579aca.js" as="script">
 <script defer src="/react-native-testing-library/static/js/styles.82e39b3ee9.js"></script>
 <script defer src="/react-native-testing-library/static/js/lib-react.0ceb13a37f.js"></script>
 <script defer src="/react-native-testing-library/static/js/lib-router.7e9963b62b.js"></script>
 <script defer src="/react-native-testing-library/static/js/xq.3f98c53c70.js"></script>
-<script defer src="/react-native-testing-library/static/js/index.63d776833d.js"></script>
+<script defer src="/react-native-testing-library/static/js/index.37db4ac152.js"></script>
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="generator" content="Rspress v2.2.1">
 <meta property="og:url" content="https://oss.callstack.com/react-native-testing-library/">
@@ -203,7 +203,7 @@ In order for <code>*ByRole</code> queries to match an element it needs to be con
 <li>or by matching text content of view referenced by <a href="https://reactnative.dev/docs/accessibility#aria-labelledby-android" target="_blank" rel="noopener noreferrer" class="rp-link"><code>aria-labelledby</code></a>/<a href="https://reactnative.dev/docs/accessibility#accessibilitylabelledby-android" target="_blank" rel="noopener noreferrer" class="rp-link"><code>accessibilityLabelledBy</code></a> prop</li>
 <li>or by matching the <a href="https://reactnative.dev/docs/image#alt" target="_blank" rel="noopener noreferrer" class="rp-link"><code>alt</code></a> prop on <code>Image</code> elements</li>
 </ul>
-<p>When <code>accessibilityLabelledBy</code> references multiple elements with an array, their text content is joined with spaces in the referenced order and matched as a single label. <code>aria-labelledby</code> follows React Native&#x27;s single <code>nativeID</code> value behavior.</p>
+<p>When <code>accessibilityLabelledBy</code> references multiple elements with an array, or <code>aria-labelledby</code> with a comma-separated list, their text content is joined with spaces in the referenced order and matched as a single label. As in React Native, only <code>View</code>, and components that render it such as <code>Pressable</code>, accept a comma-separated list in <code>aria-labelledby</code>.</p>
 <div class="rp-codeblock language-jsx"><div class="rp-codeblock__content"><div class="rp-codeblock__content__scroll-container rp-scrollbar rp-scrollbar--always"><pre class="shiki css-variables" style="background-color:var(--shiki-background);color:var(--shiki-foreground)" tabindex="0" data-lang="jsx"><code><span class="line"><span style="color:var(--shiki-token-keyword)">import</span><span style="color:var(--shiki-foreground)"> { render</span><span style="color:var(--shiki-token-punctuation)">,</span><span style="color:var(--shiki-foreground)"> screen } </span><span style="color:var(--shiki-token-keyword)">from</span><span style="color:var(--shiki-token-string-expression)"> &#x27;@testing-library/react-native&#x27;</span><span style="color:var(--shiki-foreground)">;</span></span>
 <span class="line"></span>
 <span class="line"><span style="color:var(--shiki-token-keyword)">await</span><span style="color:var(--shiki-token-function)"> render</span><span style="color:var(--shiki-foreground)">(&lt;</span><span style="color:var(--shiki-token-constant)">MyComponent</span><span style="color:var(--shiki-foreground)"> /&gt;);</span></span>

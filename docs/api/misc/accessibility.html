@@ -5,12 +5,12 @@
 <title>Accessibility - React Native Testing Library</title>
 <script>{;const saved = localStorage.getItem('rspress-theme-appearance');const preferDark = window.matchMedia('(prefers-color-scheme: dark)').matches;const defaultTheme = 'auto';const theme = saved === 'light' || saved === 'dark' || saved === 'auto' ? saved : defaultTheme;const isDark = theme === 'auto' ? preferDark : theme === 'dark';document.documentElement.classList.toggle('dark', isDark);document.documentElement.classList.toggle('rp-dark', isDark);document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';}</script>
 <link href="/react-native-testing-library/static/css/styles.a8d780f286.css" rel="stylesheet">
-<link rel="preload" href="/react-native-testing-library/static/js/async/route-649c499a33ba.fd248e58bb.js" as="script">
+<link rel="preload" href="/react-native-testing-library/static/js/async/route-649c499a33ba.411ee4b629.js" as="script">
 <script defer src="/react-native-testing-library/static/js/styles.82e39b3ee9.js"></script>
 <script defer src="/react-native-testing-library/static/js/lib-react.0ceb13a37f.js"></script>
 <script defer src="/react-native-testing-library/static/js/lib-router.7e9963b62b.js"></script>
 <script defer src="/react-native-testing-library/static/js/xq.3f98c53c70.js"></script>
-<script defer src="/react-native-testing-library/static/js/index.63d776833d.js"></script>
+<script defer src="/react-native-testing-library/static/js/index.37db4ac152.js"></script>
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="generator" content="Rspress v2.2.1">
 <meta property="og:url" content="https://oss.callstack.com/react-native-testing-library/">
@@ -31,7 +31,7 @@
 <h3 class="rp-toc-include" id="how-it-is-computed"><a href="#how-it-is-computed" class="rp-header-anchor rp-link" aria-hidden="true" tabindex="-1">#</a>How the accessible name is computed</h3>
 <p>The accessible name is the <strong>first</strong> of these sources to produce a non-empty value. The sources are ordered from highest to lowest importance. An explicit accessibility label that the developer assigned always takes precedence, and the element&#x27;s own text content is only used when no such label is present.</p>
 <ol>
-<li><strong><code>aria-labelledby</code> / <code>accessibilityLabelledBy</code></strong>: the <a href="https://reactnative.dev/docs/view#nativeid" target="_blank" rel="noopener noreferrer" class="rp-link"><code>nativeID</code></a> (or array of IDs) of other elements, whose text content is joined with spaces in the referenced order.</li>
+<li><strong><code>aria-labelledby</code> / <code>accessibilityLabelledBy</code></strong>: the <a href="https://reactnative.dev/docs/view#nativeid" target="_blank" rel="noopener noreferrer" class="rp-link"><code>nativeID</code></a> of one or more other elements, whose text content is joined with spaces in the referenced order. <code>accessibilityLabelledBy</code> accepts one ID or an array of IDs. <code>aria-labelledby</code> accepts one ID. On <code>View</code>, and on components that render it such as <code>Pressable</code>, it also accepts a comma-separated list of IDs, as in React Native.</li>
 <li><strong><code>aria-label</code> / <code>accessibilityLabel</code></strong>: an explicit label string on the element.</li>
 <li><strong><code>alt</code></strong> (<code>Image</code> only): the image&#x27;s alternative text.</li>
 <li><strong><code>placeholder</code></strong> (<code>TextInput</code> only).</li>
