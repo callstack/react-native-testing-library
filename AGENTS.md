@@ -2,9 +2,6 @@
 
 `@testing-library/react-native` is a TypeScript/Jest library for testing React Native components with user-focused testing patterns.
 
-> [!IMPORTANT]
-> Never run git commands that create commits, push, or modify the index/history. The human stages and commits. See [Agent rules](#agent-rules).
-
 - Package manager: `pnpm` (`pnpm@12.30.1`)
 - Common commands:
   - `pnpm test`
@@ -43,17 +40,10 @@ Notes:
 - `refs/` is read-only. Never edit it or import from it in `src/`.
 - Submodules are pinned to fixed commits and can differ from `node_modules/`. For behavior this library runs against, check `node_modules/`.
 - Refresh with `git submodule update --remote --depth 1`. Moved refs show as modified pointers in `git status`. Bump them in their own PR, never in unrelated work.
-- If `refs/` is empty, ask the human to run `git submodule update --init --depth 1`.
+- If `refs/` is empty, run `git submodule update --init --depth 1`.
 - Tooling ignores `refs/` (Jest, Oxlint, oxfmt, `tsc`). Keep it that way when changing configs.
 
 ## Agent rules
-
-### Git restrictions
-
-- Never run git commands that create commits, push, or modify the index/history. The human owns these actions.
-- Forbidden commands include (non-exhaustive): `git commit`, `git push`, `git add`, `git rm`, `git mv`, `git restore --staged`, `git reset`, `git rebase`, `git merge`, `git cherry-pick`, `git stash`, `git commit --amend`, and `git tag`.
-- Read-only inspection is fine: `git status`, `git log`, `git diff`, `git show`, `git blame`.
-- When conflicts or staging are involved, resolve file contents in the working tree only, then hand off to the human to stage and commit. Describe the exact commands you would run instead of running them.
 
 ### Comments
 
