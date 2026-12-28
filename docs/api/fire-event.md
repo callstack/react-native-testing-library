@@ -31,8 +31,8 @@ Unlike User Event, `fireEvent(instance, eventType, ...data)` doesn't create an e
 This function uses async `act` internally to execute all pending React updates during event handling. It resolves to the handler's return value.
 
 ```jsx
-import { TextInput } from 'react-native';
 import { render, screen, fireEvent } from '@testing-library/react-native';
+import { TextInput } from 'react-native';
 
 test('fire changeText event', async () => {
   const onChangeText = jest.fn();
@@ -101,7 +101,7 @@ await render(
 );
 
 await fireEvent.press(screen.getByText('Press me'), eventData);
-expect(onPressMock).toHaveBeenCalledWith(expect.objectContaining(eventData));
+expect(onPressMock.mock.calls[0][0]).toMatchObject(eventData);
 ```
 
 ### `fireEvent.changeText`

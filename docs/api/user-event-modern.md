@@ -2,6 +2,8 @@
 
 > **Recommended**, but not yet the default. [Enable it](./modern-event-system.md#enable) in your Jest setup. See the [legacy version](./user-event.md).
 
+_Added in v14.3.0_
+
 > [!NOTE] Coming from legacy?
 > See the [migration checklist](./modern-event-system.md#migration-checklist).
 
@@ -47,8 +49,8 @@ press(instance: TestInstance): Promise<void>;
 ```
 
 ```tsx
-import { Pressable, Text } from 'react-native';
 import { render, screen, userEvent } from '@testing-library/react-native';
+import { Pressable, Text } from 'react-native';
 
 test('presses the button', async () => {
   const onPress = jest.fn();
@@ -122,8 +124,8 @@ type(
 ```
 
 ```tsx
-import { TextInput } from 'react-native';
 import { render, screen, userEvent } from '@testing-library/react-native';
+import { TextInput } from 'react-native';
 
 test('types the name', async () => {
   const onChangeText = jest.fn();

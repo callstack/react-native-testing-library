@@ -2,6 +2,8 @@
 
 > **Recommended**, but not yet the default. [Enable it](./modern-event-system.md#enable) in your Jest setup. See the [legacy version](./fire-event.md).
 
+_Added in v14.3.0_
+
 > [!NOTE] Coming from legacy?
 > See the [migration checklist](./modern-event-system.md#migration-checklist).
 
@@ -30,8 +32,8 @@ Fires one native event on a host element, as a device would emit it. It creates 
 - `event`: optional. See [Event object](#event-object).
 
 ```tsx
-import { TextInput } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { TextInput } from 'react-native';
 
 test('fires focus', async () => {
   const onFocus = jest.fn();
@@ -91,15 +93,15 @@ The event object throws when:
 
 The `SyntheticEvent` has:
 
-- `type`: the event type in lowercase, e.g. `'pointerdown'`.
+- `type`: the event type in lowercase, e.g. `'pointerdown'`. [Press events](#press-events) have `'responderGrant'` or `'responderRelease'`.
 - `nativeEvent`, `timeStamp`, `bubbles`, `cancelable`, `defaultPrevented` and `isTrusted`.
 - `target`: the host element the event was dispatched to, the same object queries return.
 - `currentTarget` and `eventPhase`: the element whose handler runs and the dispatch phase. They are reset after the dispatch.
 - `stopPropagation()`, `stopImmediatePropagation()`, `preventDefault()`, `composedPath()`, `isPropagationStopped()`, `isDefaultPrevented()` and `persist()` (a no-op).
 
 ```tsx
-import { View } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { View } from 'react-native';
 
 test('fires layout with a payload', async () => {
   const onLayout = jest.fn();
@@ -123,8 +125,8 @@ These event types get the payload a device would send, with the `nativeEvent` yo
 Other event types, and any event fired with `dispatch`, get `nativeEvent` exactly as you pass it.
 
 ```tsx
-import { Pressable } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { Pressable } from 'react-native';
 
 test('fires a tap from touch events', async () => {
   const onTouchStart = jest.fn();
@@ -150,8 +152,8 @@ test('fires a tap from touch events', async () => {
 The path holds only host elements, so props of composite components, like your own `onInputChange`, are never called. Use [`UNSAFE_invokeHandler`](#unsafe-invoke-handler) for those. All handlers of one dispatch run in a single `act` call.
 
 ```tsx
-import { View } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { View } from 'react-native';
 
 test('runs capture and bubble phases', async () => {
   const calls: string[] = [];
@@ -174,7 +176,7 @@ test('runs capture and bubble phases', async () => {
 
 Bubbling event types: `blur`, `change`, `click`, `endEditing`, `focus`, `gotPointerCapture`, `keyDown`, `keyPress`, `keyUp`, `lostPointerCapture`, `pointerCancel`, `pointerDown`, `pointerEnter`, `pointerLeave`, `pointerMove`, `pointerOut`, `pointerOver`, `pointerUp`, `select`, `submitEditing`, `touchCancel`, `touchEnd`, `touchMove` and `touchStart`. `pointerEnter` and `pointerLeave` run the full capture phase, but call only the target in the bubble phase.
 
-Direct event types: `accessibilityAction`, `accessibilityEscape`, `accessibilityTap`, `changeSync`, `contentSizeChange`, `dismiss`, `drawerClose`, `drawerOpen`, `drawerSlide`, `drawerStateChanged`, `error`, `keyPressSync`, `layout`, `load`, `loadEnd`, `loadStart`, `loadingError`, `loadingFinish`, `loadingStart`, `magicTap`, `message`, `modeChange`, `momentumScrollBegin`, `momentumScrollEnd`, `orientationChange`, `partialLoad`, `progress`, `refresh`, `requestClose`, `safeAreaInsetsChange` (handler `experimental_onSafeAreaInsetsChange`), `scroll`, `scrollBeginDrag`, `scrollEndDrag`, `scrollToTop`, `selectionChange`, `show` and `textLayout`.
+Direct event types: `accessibilityAction`, `accessibilityEscape`, `accessibilityTap`, `changeSync`, `contentSizeChange`, `dismiss`, `drawerClose`, `drawerOpen`, `drawerSlide`, `drawerStateChanged`, `error`, `insertInputSuggestion` (React Native 0.90+), `keyPressSync`, `layout`, `load`, `loadEnd`, `loadStart`, `loadingError`, `loadingFinish`, `loadingStart`, `magicTap`, `message`, `modeChange`, `momentumScrollBegin`, `momentumScrollEnd`, `orientationChange`, `partialLoad`, `progress`, `refresh`, `requestClose`, `safeAreaInsetsChange` (handler `experimental_onSafeAreaInsetsChange`), `scroll`, `scrollBeginDrag`, `scrollEndDrag`, `scrollToTop`, `selectionChange`, `show` and `textLayout`.
 
 `press` is also a native bubbling event, but `fireEvent` sends it to Pressability unless you pass `dispatch`. See [Press events](#press-events).
 
@@ -205,7 +207,7 @@ await fireEvent(screen.getByTestId('pager'), 'pageSelected', {
 
 - **Touch and pointer events** (`touchStart`, `touchMove`, `touchEnd`, `touchCancel`, `click` and `pointer*` except pointer capture events) go to the element a touch would hit. When `pointerEvents` blocks the element, they go to its nearest ancestor that `pointerEvents` doesn't block, which becomes `event.target`. They are dropped when `pointerEvents` blocks every element. `disabled` doesn't block them.
 - **`display: 'none'`**: touch and pointer events, and [press events](#press-events), are dropped on an element hidden by `display: 'none'` on itself or an ancestor. This also applies to an element that became hidden after you queried it.
-- **Text editing events** (`focus`, `blur`, `change`, `changeSync`, `endEditing`, `keyPress`, `keyPressSync`, `submitEditing`) fired on a `TextInput`, or on a `Text` nested in one, go to the `TextInput`. They are dropped when the `TextInput` is not editable (`editable={false}` or `readOnly`). On other elements they go to the element itself.
+- **Text editing events** (`focus`, `blur`, `change`, `changeSync`, `endEditing`, `insertInputSuggestion`, `keyPress`, `keyPressSync`, `submitEditing`) fired on a `TextInput`, or on a `Text` nested in one, go to the `TextInput`. They are dropped when the `TextInput` is not editable (`editable={false}` or `readOnly`). On other elements they go to the element itself.
 - **Disabled `Switch`**: `change` is dropped.
 
 Other events, like `layout`, `scroll`, `selectionChange` and `contentSizeChange`, reach the element whatever its `pointerEvents`, `disabled` or `editable` props. Events fired with `dispatch` skip these checks.
@@ -227,8 +229,8 @@ With [`eventDiagnostics`](./configuration.md#eventdiagnostics-option) turned on,
 The callback receives a responder event with a [default touch payload](#default-payloads) and the `nativeEvent` you pass deep merged onto it. It is a `responderGrant` event for `pressIn` and `longPress`, and a `responderRelease` event for `pressOut` and `press`. `event.target` is the element the touch landed on and `event.currentTarget` is the responder, except in `onLongPress`, where it is `null`.
 
 ```tsx
-import { Pressable, Text } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { Pressable, Text } from 'react-native';
 
 test('fires pressIn', async () => {
   const onPressIn = jest.fn();
@@ -266,8 +268,8 @@ Calls `onPress` of the touch responder, found as described in [Press events](#pr
 With `dispatch`, it fires a native `press` event with `nativeEvent` as you pass it, for native components that declare their own `onPress`. `Pressable` callbacks aren't called then.
 
 ```tsx
-import { Pressable, Text } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { Pressable, Text } from 'react-native';
 
 test('presses the button', async () => {
   const onPress = jest.fn();
@@ -305,8 +307,8 @@ Changes the text of a host `TextInput` as a device does:
 Throws when `instance` isn't a host `TextInput` or `text` isn't a string.
 
 ```tsx
-import { TextInput } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { TextInput } from 'react-native';
 
 test('changes the text', async () => {
   const onChangeText = jest.fn();
@@ -339,8 +341,8 @@ The `nativeEvent` you pass is deep merged onto a default scroll payload:
 With `dispatch`, `nativeEvent` is passed as you pass it, with no default payload.
 
 ```tsx
-import { ScrollView, Text } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { ScrollView, Text } from 'react-native';
 
 test('scrolls the list', async () => {
   const onScroll = jest.fn();
@@ -374,8 +376,8 @@ The event's `nativeEvent` is `{ layout: { x, y, width, height }, target: 0 }`. F
 The layout size is saved, so later [scroll events](#scroll) and [`userEvent.scrollTo()`](./user-event-modern.md#scroll-to) on the same `ScrollView` use it as `layoutMeasurement`.
 
 ```tsx
-import { View } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { View } from 'react-native';
 
 test('measures the box', async () => {
   const onLayout = jest.fn();
@@ -394,7 +396,7 @@ test('measures the box', async () => {
 
 ## `UNSAFE_invokeHandler`
 
-_Added in v14.2.0_
+_Added in v14.3.0_
 
 ```ts
 function UNSAFE_invokeHandler(
@@ -419,8 +421,8 @@ Calls the handler prop named `handlerName` with the given arguments, inside asyn
 - Throws when no function prop with that name is found, or when the element is unmounted.
 
 ```tsx
-import { FlatList, Text } from 'react-native';
 import { render, screen, UNSAFE_invokeHandler } from '@testing-library/react-native';
+import { FlatList, Text } from 'react-native';
 
 test('handles content size changes', async () => {
   const onContentSizeChange = jest.fn();

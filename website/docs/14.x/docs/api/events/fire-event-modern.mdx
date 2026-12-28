@@ -4,6 +4,8 @@ import { EventSystemSwitch } from '@theme';
 
 <EventSystemSwitch api="fire-event" current="modern" />
 
+_Added in v14.3.0_
+
 :::note Coming from legacy?
 See the [migration checklist](/docs/api/events/modern-event-system#migration-checklist).
 :::
@@ -98,7 +100,7 @@ The event object throws when:
 
 The `SyntheticEvent` has:
 
-- `type`: the event type in lowercase, e.g. `'pointerdown'`.
+- `type`: the event type in lowercase, e.g. `'pointerdown'`. [Press events](#press-events) have `'responderGrant'` or `'responderRelease'`.
 - `nativeEvent`, `timeStamp`, `bubbles`, `cancelable`, `defaultPrevented` and `isTrusted`.
 - `target`: the host element the event was dispatched to, the same object queries return.
 - `currentTarget` and `eventPhase`: the element whose handler runs and the dispatch phase. They are reset after the dispatch.
@@ -181,7 +183,7 @@ test('runs capture and bubble phases', async () => {
 
 Bubbling event types: `blur`, `change`, `click`, `endEditing`, `focus`, `gotPointerCapture`, `keyDown`, `keyPress`, `keyUp`, `lostPointerCapture`, `pointerCancel`, `pointerDown`, `pointerEnter`, `pointerLeave`, `pointerMove`, `pointerOut`, `pointerOver`, `pointerUp`, `select`, `submitEditing`, `touchCancel`, `touchEnd`, `touchMove` and `touchStart`. `pointerEnter` and `pointerLeave` run the full capture phase, but call only the target in the bubble phase.
 
-Direct event types: `accessibilityAction`, `accessibilityEscape`, `accessibilityTap`, `changeSync`, `contentSizeChange`, `dismiss`, `drawerClose`, `drawerOpen`, `drawerSlide`, `drawerStateChanged`, `error`, `keyPressSync`, `layout`, `load`, `loadEnd`, `loadStart`, `loadingError`, `loadingFinish`, `loadingStart`, `magicTap`, `message`, `modeChange`, `momentumScrollBegin`, `momentumScrollEnd`, `orientationChange`, `partialLoad`, `progress`, `refresh`, `requestClose`, `safeAreaInsetsChange` (handler `experimental_onSafeAreaInsetsChange`), `scroll`, `scrollBeginDrag`, `scrollEndDrag`, `scrollToTop`, `selectionChange`, `show` and `textLayout`.
+Direct event types: `accessibilityAction`, `accessibilityEscape`, `accessibilityTap`, `changeSync`, `contentSizeChange`, `dismiss`, `drawerClose`, `drawerOpen`, `drawerSlide`, `drawerStateChanged`, `error`, `insertInputSuggestion` (React Native 0.90+), `keyPressSync`, `layout`, `load`, `loadEnd`, `loadStart`, `loadingError`, `loadingFinish`, `loadingStart`, `magicTap`, `message`, `modeChange`, `momentumScrollBegin`, `momentumScrollEnd`, `orientationChange`, `partialLoad`, `progress`, `refresh`, `requestClose`, `safeAreaInsetsChange` (handler `experimental_onSafeAreaInsetsChange`), `scroll`, `scrollBeginDrag`, `scrollEndDrag`, `scrollToTop`, `selectionChange`, `show` and `textLayout`.
 
 `press` is also a native bubbling event, but `fireEvent` sends it to Pressability unless you pass `dispatch`. See [Press events](#press-events).
 
@@ -212,7 +214,7 @@ await fireEvent(screen.getByTestId('pager'), 'pageSelected', {
 
 - **Touch and pointer events** (`touchStart`, `touchMove`, `touchEnd`, `touchCancel`, `click` and `pointer*` except pointer capture events) go to the element a touch would hit. When `pointerEvents` blocks the element, they go to its nearest ancestor that `pointerEvents` doesn't block, which becomes `event.target`. They are dropped when `pointerEvents` blocks every element. `disabled` doesn't block them.
 - **`display: 'none'`**: touch and pointer events, and [press events](#press-events), are dropped on an element hidden by `display: 'none'` on itself or an ancestor. This also applies to an element that became hidden after you queried it.
-- **Text editing events** (`focus`, `blur`, `change`, `changeSync`, `endEditing`, `keyPress`, `keyPressSync`, `submitEditing`) fired on a `TextInput`, or on a `Text` nested in one, go to the `TextInput`. They are dropped when the `TextInput` is not editable (`editable={false}` or `readOnly`). On other elements they go to the element itself.
+- **Text editing events** (`focus`, `blur`, `change`, `changeSync`, `endEditing`, `insertInputSuggestion`, `keyPress`, `keyPressSync`, `submitEditing`) fired on a `TextInput`, or on a `Text` nested in one, go to the `TextInput`. They are dropped when the `TextInput` is not editable (`editable={false}` or `readOnly`). On other elements they go to the element itself.
 - **Disabled `Switch`**: `change` is dropped.
 
 Other events, like `layout`, `scroll`, `selectionChange` and `contentSizeChange`, reach the element whatever its `pointerEvents`, `disabled` or `editable` props. Events fired with `dispatch` skip these checks.
@@ -404,7 +406,7 @@ test('measures the box', async () => {
 
 ## `UNSAFE_invokeHandler` {#unsafe-invoke-handler}
 
-_Added in v14.2.0_
+_Added in v14.3.0_
 
 ```ts
 function UNSAFE_invokeHandler(

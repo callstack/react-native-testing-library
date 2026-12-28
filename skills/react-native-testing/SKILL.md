@@ -60,6 +60,8 @@ fireEvent.changeText(textInput, 'new text');
 fireEvent(element, 'blur');
 ```
 
+**Event system (v14.3.0+):** look for `configure({ eventSystem: 'modern' })` in the project's Jest setup files. If it is there, follow [Modern event system](references/api-reference-v14.md#modern-event-system): `fireEvent` takes different arguments and `press()` doesn't wait. Otherwise the project uses the legacy event system, the default.
+
 ## Assertions (Jest Matchers)
 
 Available automatically with any `@testing-library/react-native` import.
@@ -125,7 +127,7 @@ Options: `waitFor(cb, { timeout: 1000, interval: 50 })`. Works with Jest fake ti
 
 ## Fake Timers
 
-Recommended with `userEvent` (press/longPress involve real durations):
+Recommended with `userEvent` (press/longPress involve real durations, except in the modern event system):
 
 ```tsx
 jest.useFakeTimers();

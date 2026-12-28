@@ -49,7 +49,7 @@ await user.press(element);
 
 Simulates a press on any pressable element, e.g. `Pressable`, `TouchableOpacity`, `Text`, `TextInput`, etc. Unlike `fireEvent.press()`, which only calls the `onPress` prop, this function simulates the entire press interaction by reproducing the event sequence emitted by React Native runtime. It triggers additional events like `pressIn` and `pressOut`.
 
-This event will take a minimum of 130 ms to run due to the internal React Native logic. Consider using fake timers to speed up test execution for tests involving `press` and `longPress` interactions.
+In the legacy event system, this event will take a minimum of 130 ms to run due to the internal React Native logic. The [modern event system](./user-event-modern.md#press) has no such wait. Consider using fake timers to speed up test execution for tests involving `press` and `longPress` interactions.
 
 ## `longPress()`
 
@@ -69,7 +69,7 @@ await user.longPress(element);
 
 Simulates a long press user interaction. In React Native, the `longPress` event is emitted when the press duration exceeds the long press threshold (by default, 500 ms). In other aspects, this action behaves similarly to regular `press` action, e.g., by emitting `pressIn` and `pressOut` events. The press duration is customizable through the options, which is useful when using the `delayLongPress` prop.
 
-This event will, by default, take 500 ms to run. Due to internal React Native logic, it will take at least 130 ms regardless of the duration option passed. Consider using fake timers to speed up test execution for tests involving `press` and `longPress` interactions.
+In the legacy event system, this event will, by default, take 500 ms to run. The [modern event system](./user-event-modern.md#longpress) has no such wait. Due to internal React Native logic, it will take at least 130 ms regardless of the duration option passed. Consider using fake timers to speed up test execution for tests involving `press` and `longPress` interactions.
 
 ### Options
 

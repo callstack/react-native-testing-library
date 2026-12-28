@@ -65,6 +65,8 @@ configure({ eventDiagnostics: true });
 
 ### `eventSystem` option
 
+_Added in v14.3.0_
+
 Event system used by `fireEvent` and `userEvent`. Defaults to `'legacy'`. [`UNSAFE_invokeHandler`](./fire-event.md#unsafe-invoke-handler) works the same in both.
 
 - `'legacy'`: the simplified event system RNTL has used from the beginning. See [Fire Event](./fire-event.md) and [User Event](./user-event.md).

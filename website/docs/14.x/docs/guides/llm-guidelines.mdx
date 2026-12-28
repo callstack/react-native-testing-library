@@ -90,7 +90,7 @@ const { result, rerender, unmount } = await renderHook(() => useMyHook(), option
 
 ## Event System
 
-RNTL v14 has two event systems. Check which one the project uses before writing `fireEvent` or `userEvent` code:
+Since v14.3.0, RNTL has two event systems. Check which one the project uses before writing `fireEvent` or `userEvent` code:
 
 - Look in the Jest setup files (`setupFilesAfterEnv` in the Jest config) for `configure({ eventSystem: 'modern' })`. A test file can also call it.
 - **Modern**: follow [Fire Event (modern)](/docs/api/events/fire-event-modern) and [User Event (modern)](/docs/api/events/user-event-modern).

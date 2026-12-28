@@ -344,6 +344,26 @@ await fireEvent.scroll(element, ...data): Promise<void>;
 
 There is no `fireEventAsync` in v14. The standard `fireEvent` is already async.
 
+### `UNSAFE_invokeHandler`
+
+_Added in v14.3.0._ Calls a handler prop directly, with any arguments, in both event systems. Use it only for callbacks that no event reaches, such as props of composite components.
+
+```ts
+await UNSAFE_invokeHandler(element, 'onContentSizeChange', 320, 1200);
+```
+
+### Modern event system
+
+_Added in v14.3.0._ Opt-in with `configure({ eventSystem: 'modern' })` in the Jest setup file. The signatures above describe the legacy event system, the default. In the modern one:
+
+- **One event object**: `fireEvent(element, eventType, { nativeEvent?, timeStamp?, dispatch? })`. Other keys and extra arguments throw. Handlers get a `SyntheticEvent`.
+- **No `on` prefix**: `'focus'`, not `'onFocus'`.
+- **React Native dispatch**: bubbling events reach ancestors, direct events (`layout`, `scroll`) reach only the element.
+- **Host props only**: use `UNSAFE_invokeHandler` for props of composite components, and `fireEvent.changeText()` for `onChangeText`.
+- **Third-party native events** need `dispatch: 'direct'` or `'bubbling'`: `fireEvent(pager, 'pageSelected', { nativeEvent: { position: 1 }, dispatch: 'direct' })`.
+- **No press timers**: `user.press()` doesn't wait 130 ms and `user.longPress()` doesn't wait 500 ms. `longPress()` always calls `onLongPress` when there is one.
+- `fireEvent` resolves to `undefined`.
+
 ---
 
 ## Jest Matchers
@@ -511,6 +531,7 @@ function configure(
     asyncUtilTimeout: number; // default timeout for waitFor/findBy* (default: 1000ms)
     defaultIncludeHiddenElements: boolean; // default for includeHiddenElements option (default: false)
     eventDiagnostics: boolean; // warn when fireEvent/userEvent calls no handler (default: false)
+    eventSystem: 'legacy' | 'modern'; // event system for fireEvent/userEvent, v14.3.0+ (default: 'legacy')
     defaultDebugOptions: Partial<DebugOptions>;
   }>,
 ): void;

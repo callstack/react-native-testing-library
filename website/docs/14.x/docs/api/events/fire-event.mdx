@@ -106,7 +106,7 @@ await render(
 );
 
 await fireEvent.press(screen.getByText('Press me'), eventData);
-expect(onPressMock).toHaveBeenCalledWith(expect.objectContaining(eventData));
+expect(onPressMock.mock.calls[0][0]).toMatchObject(eventData);
 ```
 
 ### `fireEvent.changeText` {#change-text}

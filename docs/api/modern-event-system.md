@@ -1,5 +1,7 @@
 # Modern Event System
 
+_Added in v14.3.0_
+
 RNTL has two event systems, selected with the [`eventSystem`](./configuration.md#eventsystem-option) option:
 
 - **Legacy** (`'legacy'`, default in v14): the simplified system RNTL has used from the beginning. `fireEvent` calls the first matching handler prop it finds, with the arguments you pass.
@@ -18,9 +20,10 @@ The event system controls how `fireEvent` and `userEvent` deliver events. Each h
 Add these two lines to your Jest setup file:
 
 ```ts title=jest-setup.ts
-import { configure } from '@testing-library/react-native';
 // Type-checks `fireEvent` arguments for the modern event system.
 import '@testing-library/react-native/modern-types';
+
+import { configure } from '@testing-library/react-native';
 
 // Switches `fireEvent` and `userEvent` to the modern event system.
 configure({ eventSystem: 'modern' });
