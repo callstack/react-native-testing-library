@@ -7,15 +7,17 @@ _Added in v14.3.0_
 > [!NOTE] Coming from legacy?
 > See the [migration checklist](./event-systems.md#migration-checklist).
 
+User Event simulates a whole user interaction, like a press or typing text. Each interaction emits the **sequence of events** a device emits.
+
 ## Comparison with Fire Event API
 
-User Event simulates a whole user interaction, like a press or typing text. Each interaction emits the **sequence of events** a device emits, with event objects shaped like React Native's:
+[Fire Event](./fire-event-modern.md) fires a single event. Prefer User Event for the interactions it supports, and use Fire Event for other events.
 
-- Native events, like `focus`, `change` or `scroll`, receive a `SyntheticEvent` and are dispatched as in React Native: bubbling events run the capture and bubble phases through the host elements around the target, and direct events reach only the target. See [Dispatch](./fire-event-modern.md#dispatch).
+User Event calls handlers as React Native does:
+
+- Native events, like `focus`, `change` or `scroll`, pass a `SyntheticEvent` to handlers. Bubbling events also reach the ancestors of the element, and direct events reach only the element. See [Dispatch](./fire-event-modern.md#dispatch).
 - Press callbacks (`onPressIn`, `onPressOut`, `onPress`, `onLongPress`) are called on the touch responder, as React Native's Pressability calls them.
 - Callbacks that components call from JavaScript, like `onChangeText(text)`, are called on the target element only, with the arguments React Native passes.
-
-[Fire Event](./fire-event-modern.md) fires a single event. Prefer User Event for the interactions it supports, and use Fire Event for other events.
 
 All interactions return a promise that runs inside async `act`. Always `await` them.
 
@@ -67,11 +69,9 @@ test('presses the button', async () => {
 });
 ```
 
-Simulates a tap on the element. It finds the touch responder as [`fireEvent.press()`](./fire-event-modern.md#press-events) does, then calls its `onPressIn`, `onPressOut` and `onPress` callbacks in order:
+Simulates a tap on the element. The touch goes to the touch responder, the element that handles it on a device. That may be the element you pass or one of its ancestors. See [Press events](./fire-event-modern.md#press-events) for how the responder is found, and for touches that call nothing.
 
-- The touch lands on the element, or on its nearest ancestor when `pointerEvents` blocks it. Nothing is called when `display: 'none'` hides the element.
-- The responder is the first element from there up to the root that claims the touch: an enabled `Pressable` or `Touchable*`, an enabled `Text` with a press callback, any `TextInput` (even when not editable), or an element whose own `onStartShouldSetResponder` returns `true`, like a `PanResponder`, which gets no press callbacks.
-- `Pressable` and `Touchable*` callbacks are read from Pressability's `testOnly_pressabilityConfig()`, which exists when `NODE_ENV` is `test`, as Jest sets it.
+The responder's `onPressIn`, `onPressOut` and `onPress` callbacks are called in order.
 
 The callbacks are called directly, without running Pressability's timers. The touch lasts the `delay` option of `setup()`, so `press()` doesn't need fake timers. Pressability timing props, like `delayPressIn`, `delayPressOut` and `minPressDuration`, are ignored.
 
@@ -370,3 +370,8 @@ As with a real assistive technology, the action must be reachable. It throws whe
 ### Sequence of events
 
 - `accessibilityAction` (direct): reaches only the element. `nativeEvent` is `{ actionName }`.
+
+## Next
+
+- [Fire Event (modern)](./fire-event-modern.md)
+- [Migration checklist](./event-systems.md#migration-checklist)

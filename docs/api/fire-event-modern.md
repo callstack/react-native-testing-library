@@ -7,6 +7,8 @@ _Added in v14.3.0_
 > [!NOTE] Coming from legacy?
 > See the [migration checklist](./event-systems.md#migration-checklist).
 
+`fireEvent` fires one React Native event on a host element and calls the handlers a device would call.
+
 ## When to use `fireEvent`
 
 Prefer [User Event](./user-event-modern.md) for interactions it supports: `press()`, `longPress()`, `type()`, `clear()`, `paste()`, `scrollTo()`, `pullToRefresh()` and `accessibilityAction()`. Each runs the full sequence of events the interaction produces on a device.
@@ -115,7 +117,7 @@ test('fires layout with a payload', async () => {
 });
 ```
 
-#### Default payloads
+### Default payloads
 
 These event types get the payload a device would send, with the `nativeEvent` you pass deep merged onto it. Nested objects are merged; arrays and other values are replaced.
 
@@ -172,15 +174,21 @@ test('runs capture and bubble phases', async () => {
 });
 ```
 
-#### Bubbling and direct events
+### Bubbling and direct events
 
-Bubbling event types: `blur`, `change`, `click`, `endEditing`, `focus`, `gotPointerCapture`, `keyDown`, `keyPress`, `keyUp`, `lostPointerCapture`, `pointerCancel`, `pointerDown`, `pointerEnter`, `pointerLeave`, `pointerMove`, `pointerOut`, `pointerOver`, `pointerUp`, `select`, `submitEditing`, `touchCancel`, `touchEnd`, `touchMove` and `touchStart`. `pointerEnter` and `pointerLeave` run the full capture phase, but call only the target in the bubble phase.
+Each native event type is either bubbling, like `focus`, `change` and `touchStart`, or direct, like `layout` and `scroll`. `pointerEnter` and `pointerLeave` run the full capture phase, but call only the target in the bubble phase.
 
-Direct event types: `accessibilityAction`, `accessibilityEscape`, `accessibilityTap`, `changeSync`, `contentSizeChange`, `dismiss`, `drawerClose`, `drawerOpen`, `drawerSlide`, `drawerStateChanged`, `error`, `insertInputSuggestion` (React Native 0.90+), `keyPressSync`, `layout`, `load`, `loadEnd`, `loadStart`, `loadingError`, `loadingFinish`, `loadingStart`, `magicTap`, `message`, `modeChange`, `momentumScrollBegin`, `momentumScrollEnd`, `orientationChange`, `partialLoad`, `progress`, `refresh`, `requestClose`, `safeAreaInsetsChange` (handler `experimental_onSafeAreaInsetsChange`), `scroll`, `scrollBeginDrag`, `scrollEndDrag`, `scrollToTop`, `selectionChange`, `show` and `textLayout`.
+**All bubbling event types**
+
+`blur`, `change`, `click`, `endEditing`, `focus`, `gotPointerCapture`, `keyDown`, `keyPress`, `keyUp`, `lostPointerCapture`, `pointerCancel`, `pointerDown`, `pointerEnter`, `pointerLeave`, `pointerMove`, `pointerOut`, `pointerOver`, `pointerUp`, `select`, `submitEditing`, `touchCancel`, `touchEnd`, `touchMove` and `touchStart`.
+
+**All direct event types**
+
+`accessibilityAction`, `accessibilityEscape`, `accessibilityTap`, `changeSync`, `contentSizeChange`, `dismiss`, `drawerClose`, `drawerOpen`, `drawerSlide`, `drawerStateChanged`, `error`, `insertInputSuggestion` (React Native 0.90+), `keyPressSync`, `layout`, `load`, `loadEnd`, `loadStart`, `loadingError`, `loadingFinish`, `loadingStart`, `magicTap`, `message`, `modeChange`, `momentumScrollBegin`, `momentumScrollEnd`, `orientationChange`, `partialLoad`, `progress`, `refresh`, `requestClose`, `safeAreaInsetsChange` (handler `experimental_onSafeAreaInsetsChange`), `scroll`, `scrollBeginDrag`, `scrollEndDrag`, `scrollToTop`, `selectionChange`, `show` and `textLayout`.
 
 `press` is also a native bubbling event, but `fireEvent` sends it to Pressability unless you pass `dispatch`. See [Press events](#press-events).
 
-#### Custom events
+### Custom events
 
 Third-party native components render as host elements with all their props in Jest. To fire their native events, pass `dispatch`, matching the type of the component's handler prop:
 
@@ -199,7 +207,15 @@ await fireEvent(screen.getByTestId('pager'), 'pageSelected', {
 });
 ```
 
-`dispatch` also overrides the dispatch of event types React Native knows, for components that declare their own event under a built-in name. For example, a native map that declares `onPress` as a `BubblingEventHandler` needs `fireEvent(map, 'press', { nativeEvent, dispatch: 'bubbling' })`. Pressability event types fired with `dispatch` skip [Press events](#press-events) handling and are dispatched as native events. Events with `dispatch` skip the [device checks](#device-checks) and get no [default payload](#default-payloads).
+Events with `dispatch` skip the [device checks](#device-checks) and get no [default payload](#default-payloads).
+
+Some components declare their own event under a name React Native already uses. Pass `dispatch` for those too. For example, a native map may declare `onPress` as a `BubblingEventHandler`:
+
+```ts
+await fireEvent(map, 'press', { nativeEvent, dispatch: 'bubbling' });
+```
+
+Fired this way, `press` is a native event and skips the [Press events](#press-events) handling.
 
 ### Device checks
 
@@ -406,19 +422,7 @@ function UNSAFE_invokeHandler(
 ): Promise<unknown>;
 ```
 
-Calls the handler prop named `handlerName` with the given arguments, inside async `act`, and resolves to the handler's return value. It works the same in both event systems. Use it as an escape hatch for callbacks that no event reaches:
-
-- Callbacks that components call from JavaScript with custom arguments, like `onContentSizeChange(width, height)` of `ScrollView` and `FlatList`.
-- Props of your own composite components, like `onInputChange(value)` of a date picker.
-- `onHoverIn` and `onHoverOut` of `Pressable`, which React Native doesn't call on iOS and Android by default, but which you might want to test for React Native Web.
-
-> [!WARNING]
-> This API doesn't simulate anything a device does. It doesn't check whether the element is disabled, blocked by `pointerEvents` or non-editable, so a test can pass for behavior that can't happen on a device. Use [User Event](./user-event-modern.md) or [`fireEvent`](#fire-event) when they support your case.
-
-- `handlerName` is the exact prop name, e.g. `onContentSizeChange`, not `contentSizeChange`. Any function prop can be called, not only `on*` handlers.
-- The prop is looked up on the given element first, then on the composite components that render it, nearest first, up to the next host element. Handlers of parent host elements are never called.
-- `args` are passed to the handler as they are.
-- Throws when no function prop with that name is found, or when the element is unmounted.
+Calls a handler prop directly, with any arguments, for callbacks that no event reaches. It works the same in both event systems. See [`UNSAFE_invokeHandler`](./fire-event.md#unsafe-invoke-handler) for when to use it, how it finds the prop and when it throws.
 
 ```tsx
 import { render, screen, UNSAFE_invokeHandler } from '@testing-library/react-native';
@@ -441,3 +445,8 @@ test('handles content size changes', async () => {
   expect(onContentSizeChange).toHaveBeenCalledWith(320, 1200);
 });
 ```
+
+## Next
+
+- [User Event (modern)](./user-event-modern.md)
+- [Migration checklist](./event-systems.md#migration-checklist)

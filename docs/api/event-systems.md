@@ -1,17 +1,17 @@
 # Event Systems
 
-RNTL has two event systems, selected with the [`eventSystem`](./configuration.md#eventsystem-option) option:
+The event system decides which handlers `fireEvent` and `userEvent` call, and what those handlers receive. RNTL has two event systems, selected with the [`eventSystem`](./configuration.md#eventsystem-option) option:
 
 - **Legacy** (`'legacy'`, default in v14): the simplified system RNTL has used from the beginning. `fireEvent` calls the first matching handler prop it finds, with the arguments you pass.
 - **Modern** (`'modern'`, recommended, added in v14.3.0): simulates React Native's event dispatch, with bubbling and direct events and `SyntheticEvent` objects. We plan to make it the default in the next major release.
 
-The event system controls how `fireEvent` and `userEvent` deliver events. Each has a reference page per event system:
+Each API has a reference page per event system:
 
-| API                    | Legacy                                                | Modern                                                       |
-| ---------------------- | ----------------------------------------------------- | ------------------------------------------------------------ |
-| `fireEvent`            | [Fire Event](./fire-event.md)                         | [Fire Event (modern)](./fire-event-modern.md)                |
-| `userEvent`            | [User Event](./user-event.md)                         | [User Event (modern)](./user-event-modern.md)                |
-| `UNSAFE_invokeHandler` | [Same in both](./fire-event.md#unsafe-invoke-handler) | [Same in both](./fire-event-modern.md#unsafe-invoke-handler) |
+| API                    | Legacy                                                | Modern                                                |
+| ---------------------- | ----------------------------------------------------- | ----------------------------------------------------- |
+| `fireEvent`            | [Fire Event](./fire-event.md)                         | [Fire Event (modern)](./fire-event-modern.md)         |
+| `userEvent`            | [User Event](./user-event.md)                         | [User Event (modern)](./user-event-modern.md)         |
+| `UNSAFE_invokeHandler` | [Same in both](./fire-event.md#unsafe-invoke-handler) | [Same in both](./fire-event.md#unsafe-invoke-handler) |
 
 ## How to enable the modern event system
 
@@ -29,7 +29,7 @@ configure({ eventSystem: 'modern' });
 
 Make sure your `tsconfig.json` includes the setup file. If it doesn't, TypeScript won't see the import, and you won't get the stricter checks.
 
-To migrate one test file at a time, call `configure({ eventSystem: 'modern' })` at the top of each migrated file instead, and add the `modern-types` import once all files are migrated. The option is read on each `fireEvent` and `userEvent` call.
+To migrate one test file at a time, call `configure({ eventSystem: 'modern' })` at the top of each migrated file instead. Add the `modern-types` import once all files are migrated, because it changes the types for the whole project.
 
 ## Key differences
 
@@ -73,7 +73,7 @@ await fireEvent.press(button); // The event sets `target` and `currentTarget`.
 
 ### 3. Use `UNSAFE_invokeHandler` for composite props and JavaScript callbacks
 
-Modern `fireEvent` calls only props of host elements. It throws for event types React Native doesn't dispatch natively, like `changeText` or your own prop names. Call those props with [`UNSAFE_invokeHandler`](./fire-event-modern.md#unsafe-invoke-handler), or use [`fireEvent.changeText()`](./fire-event-modern.md#change-text) for a host `TextInput`.
+Modern `fireEvent` calls only props of host elements. It throws for event types React Native doesn't dispatch natively, like `changeText` or your own prop names. Call those props with [`UNSAFE_invokeHandler`](./fire-event.md#unsafe-invoke-handler), or use [`fireEvent.changeText()`](./fire-event-modern.md#change-text) for a host `TextInput`.
 
 ```ts
 // Before
@@ -114,6 +114,12 @@ await user.longPress(button);
 
 ### 7. Fix events a device wouldn't emit
 
-Modern `fireEvent` and `userEvent` drop events a device wouldn't emit from the element, e.g. a press inside a `display: 'none'` view, or `focus` on a non-editable `TextInput`. A test that relied on such an event now calls no handler, and `eventDiagnostics` names the reason. See [Device checks](./fire-event-modern.md#device-checks).
+Modern `fireEvent` and `userEvent` drop events a device wouldn't emit from the element. Examples are a press inside a `display: 'none'` view, or `focus` on a non-editable `TextInput`. A test that relied on such an event now calls no handler, and `eventDiagnostics` names the reason. See [Device checks](./fire-event-modern.md#device-checks).
 
-Bubbling events also reach ancestors now, and a press goes to the touch responder, e.g. a `TextInput` inside a `Pressable` keeps the press. Check tests that assert a handler is not called.
+Bubbling events also reach ancestors now, so check tests that assert a handler is not called. A press goes to the touch responder: a `TextInput` inside a `Pressable` keeps the press, and the `Pressable` doesn't get it.
+
+## Next
+
+- [Fire Event (modern)](./fire-event-modern.md)
+- [User Event (modern)](./user-event-modern.md)
+- [`eventDiagnostics` option](./configuration.md#eventdiagnostics-option)
