@@ -249,12 +249,14 @@ const sidebar14x = {
           items: [
             { text: 'Fire Event', link: '/14.x/docs/api/events/fire-event' },
             {
-              text: 'Fire Event (modern)',
+              text: 'Fire Event',
+              tag: 'Modern',
               link: '/14.x/docs/api/events/fire-event-modern',
             },
             { text: 'User Event', link: '/14.x/docs/api/events/user-event' },
             {
-              text: 'User Event (modern)',
+              text: 'User Event',
+              tag: 'Modern',
               link: '/14.x/docs/api/events/user-event-modern',
             },
             {
@@ -358,12 +360,14 @@ const sidebarDefault = {
           items: [
             { text: 'Fire Event', link: '/docs/api/events/fire-event' },
             {
-              text: 'Fire Event (modern)',
+              text: 'Fire Event',
+              tag: 'Modern',
               link: '/docs/api/events/fire-event-modern',
             },
             { text: 'User Event', link: '/docs/api/events/user-event' },
             {
-              text: 'User Event (modern)',
+              text: 'User Event',
+              tag: 'Modern',
               link: '/docs/api/events/user-event-modern',
             },
             {

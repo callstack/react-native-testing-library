@@ -51,6 +51,27 @@
   padding-left: 52px !important;
 }
 
+/* "Modern" badge in the sidebar: small, next to the label */
+.rp-sidebar-item:has([class*='badge']) {
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+.rp-sidebar-item [class*='badge'] {
+  display: inline-flex !important;
+  align-items: center;
+  height: 18px !important;
+  padding: 0 8px !important;
+  border-radius: 999px !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+}
+
+.dark .rp-sidebar-item [class*='badge'] {
+  color: #c4a5ff !important;
+}
+
 /* Event system switch (Fire Event and User Event pages) */
 .event-system-switch {
   display: flex;
