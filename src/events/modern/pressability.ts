@@ -3,6 +3,7 @@ import type { TestInstance } from 'test-renderer';
 
 import { act } from '../../act';
 import { isInstanceMounted } from '../../helpers/component-tree';
+import { ErrorWithStack } from '../../helpers/errors';
 import { isHostTextInput } from '../../helpers/host-component-names';
 import { getHostProps } from '../../helpers/host-props';
 import { isDisabledHostText } from '../../helpers/text';
@@ -13,6 +14,7 @@ import { getAncestorPath } from './dispatch';
 import type { SyntheticEvent } from './event';
 import { getEventInternals } from './event';
 import type { PressabilityEventType } from './event-types';
+import type { ResponderEvent } from './responder-event';
 
 type PressabilityCallbackName = `on${Capitalize<PressabilityEventType>}`;
 
@@ -23,7 +25,7 @@ type PressabilityConfig = {
   delayPressIn?: number | null;
 };
 
-const DEFAULT_LONG_PRESS_DELAY_MS = 500;
+export const DEFAULT_LONG_PRESS_DELAY_MS = 500;
 const MIN_LONG_PRESS_DELAY_MS = 10;
 
 type TestableResponderProps = {
@@ -66,13 +68,53 @@ export async function dispatchPressabilityEvent(
     return { calledEventTypes: [] };
   }
 
+  await callResponder(
+    responder,
+    calls.map(({ eventType, callback }) => ({
+      callback,
+      currentTarget: eventType === 'longPress' ? null : responder,
+    })),
+    event,
+    hitTarget,
+  );
+  return { calledEventTypes: calls.map(({ eventType }) => eventType) };
+}
+
+export async function dispatchResponderEvent(
+  responder: TestInstance,
+  event: ResponderEvent,
+  hitTarget: TestInstance,
+): Promise<boolean> {
+  if (!isInstanceMounted(responder)) {
+    return false;
+  }
+
+  const { handlerName } = getEventInternals(event).typeConfig;
+  const callback = getEventHandlerByName(responder.props, handlerName);
+  if (callback == null) {
+    return false;
+  }
+
+  await callResponder(responder, [{ callback, currentTarget: responder }], event, hitTarget);
+  return true;
+}
+
+type ResponderCall = {
+  callback: EventHandler;
+  currentTarget: TestInstance | null;
+};
+
+async function callResponder(
+  responder: TestInstance,
+  calls: ResponderCall[],
+  event: SyntheticEvent,
+  hitTarget: TestInstance,
+): Promise<void> {
   const state: DispatchState = { firstError: null };
-  const calledEventTypes: PressabilityEventType[] = [];
   await act(() => {
     getEventInternals(event).target = hitTarget;
-    for (const { eventType, callback } of calls) {
-      getEventInternals(event).currentTarget = eventType === 'longPress' ? null : responder;
-      calledEventTypes.push(eventType);
+    for (const { callback, currentTarget } of calls) {
+      getEventInternals(event).currentTarget = currentTarget;
       try {
         callback.call(responder, event);
       } catch (error) {
@@ -88,8 +130,6 @@ export async function dispatchPressabilityEvent(
   if (state.firstError != null) {
     throw state.firstError.error;
   }
-
-  return { calledEventTypes };
 }
 
 export function getTouchPath(target: TestInstance): TestInstance[] {
@@ -138,12 +178,39 @@ export function findTouchResponder(path: TestInstance[]): TouchResponder | null 
     } else if (handler.call(node)) {
       return {
         instance: node,
-        kind: getPressabilityConfig(node) != null ? 'pressabilityConfig' : 'responderHandlers',
+        kind: getTouchResponderKind(node),
       };
     }
   }
 
   return null;
+}
+
+// External fact: the root `Svg` of `react-native-svg` has both responder handlers and `onPress` on its
+// host element, and its responder handlers call `onPress`.
+function getTouchResponderKind(responder: TestInstance): TouchResponderKind {
+  if (getPressabilityConfig(responder) != null) {
+    return 'pressabilityConfig';
+  }
+
+  const hasResponderHandler =
+    getEventHandlerByName(responder.props, 'onResponderGrant') != null ||
+    getEventHandlerByName(responder.props, 'onResponderRelease') != null;
+  return !hasResponderHandler && hasPressEventHandler(responder.props)
+    ? 'pressHandlers'
+    : 'responderHandlers';
+}
+
+export function ensurePressabilityConfigIsAvailable(): void {
+  const nodeEnv = process.env.NODE_ENV;
+  if (nodeEnv !== 'test') {
+    throw new ErrorWithStack(
+      `Unable to press the element. The modern event system needs NODE_ENV to be "test", but it is ` +
+        `"${String(nodeEnv)}". With another value, React Native doesn't expose the press callbacks of ` +
+        `"Pressable" and "Touchable*" components.`,
+      ensurePressabilityConfigIsAvailable,
+    );
+  }
 }
 
 export type PressDiagnostics = {

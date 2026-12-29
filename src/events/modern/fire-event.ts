@@ -25,11 +25,17 @@ import { createEvent, getEventInternals } from './event';
 import type { PressabilityEventType } from './event-types';
 import { isPressabilityEventType } from './event-types';
 import { ensureEventType, validateChangeTextArgs, validateEventInit } from './fire-event-utils';
-import { dispatchPressabilityEvent, findTouchResponder, getTouchPath } from './pressability';
+import {
+  dispatchPressabilityEvent,
+  ensurePressabilityConfigIsAvailable,
+  findTouchResponder,
+  getTouchPath,
+} from './pressability';
 import { createPressabilityEvent } from './responder-event';
 import { buildTouchPayload } from './touch-payload';
 import {
   warnAboutDroppedEvent,
+  warnAboutResponderWithoutPressability,
   warnAboutUnhandledEvent,
   warnAboutUnhandledPressabilityEvent,
 } from './warnings';
@@ -175,9 +181,14 @@ async function firePressabilityEvent(
     responder != null
       ? await dispatchPressabilityEvent(responder.instance, [eventType], event, path[0])
       : { calledEventTypes: [] };
-  // External fact: a responder without Pressability, such as `PanResponder`, handles the touch with
-  // its own responder handlers.
-  if (responder?.kind !== 'responderHandlers' && calledEventTypes.length === 0) {
+  if (calledEventTypes.length > 0) {
+    return;
+  }
+
+  if (responder?.kind === 'responderHandlers') {
+    ensurePressabilityConfigIsAvailable();
+    warnAboutResponderWithoutPressability(responder.instance, eventType);
+  } else {
     warnAboutUnhandledPressabilityEvent(instance, eventType, responder?.instance ?? null);
   }
 }

@@ -4,14 +4,18 @@ import { getConfig } from '../../config';
 import type { SyntheticEvent } from '../../events/modern/event';
 import type { PressabilityEventType } from '../../events/modern/event-types';
 import {
+  DEFAULT_LONG_PRESS_DELAY_MS,
   dispatchPressabilityEvent,
+  dispatchResponderEvent,
+  ensurePressabilityConfigIsAvailable,
   findTouchResponder,
   getLongPressThreshold,
   getPressabilityCallback,
   getPressDiagnostics,
   getTouchPath,
 } from '../../events/modern/pressability';
-import { createPressabilityEvent } from '../../events/modern/responder-event';
+import type { ResponderEventType } from '../../events/modern/responder-event';
+import { createPressabilityEvent, createResponderEvent } from '../../events/modern/responder-event';
 import type { UserEventConfig } from '../setup';
 import type { Interaction } from '../utils';
 import { wait } from '../utils';
@@ -47,10 +51,9 @@ export async function emitPressEvents(
 
   const responder = touchResponder.instance;
   interaction.target = responder;
-  // External fact: a responder without Pressability, such as `PanResponder`, handles the touch with
-  // its own responder handlers.
-  if (touchResponder.kind === 'responderHandlers' && interaction.wasTargetMountedAtStart) {
-    interaction.hasCalledHandler = true;
+  if (touchResponder.kind === 'responderHandlers') {
+    await emitResponderEvents(config, interaction, path[0], options);
+    return;
   }
 
   const dispatch = async (eventTypes: PressabilityEventType[], event: SyntheticEvent) => {
@@ -83,4 +86,30 @@ export async function emitPressEvents(
     isLongPress && getPressabilityCallback(responder, 'longPress') != null;
   const pressEndEvent = createPressabilityEvent('pressOut');
   await dispatch(isPressCanceledByLongPress ? ['pressOut'] : ['pressOut', 'press'], pressEndEvent);
+}
+
+// External fact: a responder without Pressability, such as `PanResponder` or a shape of
+// `react-native-svg`, handles the touch with its own responder handlers, and can use its own timer
+// for a long press.
+async function emitResponderEvents(
+  config: UserEventConfig,
+  interaction: Interaction,
+  hitTarget: TestInstance,
+  options: EmitPressOptions,
+) {
+  ensurePressabilityConfigIsAvailable();
+
+  const responder = interaction.target;
+  const dispatch = async (eventType: ResponderEventType) => {
+    const event = createResponderEvent(eventType);
+    const hasCalledHandler = await dispatchResponderEvent(responder, event, hitTarget);
+    interaction.recordEvent(eventType, hasCalledHandler);
+  };
+
+  await wait(config);
+  await dispatch('responderGrant');
+
+  const defaultDuration = options.type === 'longPress' ? DEFAULT_LONG_PRESS_DELAY_MS : undefined;
+  await wait(config, options.duration ?? defaultDuration);
+  await dispatch('responderRelease');
 }

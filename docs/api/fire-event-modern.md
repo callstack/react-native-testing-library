@@ -268,7 +268,7 @@ test('fires a tap from touch events', async () => {
    - `Pressable` and `Touchable*`, unless disabled. A disabled one declines, so the touch goes on to its ancestors.
    - Any other host element with a press callback prop, e.g. `Text` or a third-party native component. A disabled `Text` declines.
    - Any `TextInput`, even without press callbacks and even when not editable.
-   - Any element whose own `onStartShouldSetResponder` returns `true`, e.g. a `PanResponder`. It gets no press callback.
+   - Any element whose own `onStartShouldSetResponder` returns `true`, e.g. a `PanResponder` or a shape of `react-native-svg`. It has no press callback that `fireEvent` can call, so use [`userEvent.press()`](./user-event-modern.md#press), which calls its responder handlers.
 3. **Callback**: the responder's callback for the event type is called, e.g. `onPressIn` for `pressIn`. `Pressable` and `Touchable*` callbacks are read from Pressability's `testOnly_pressabilityConfig()`, which exists when `NODE_ENV` is `test`, as Jest sets it. If the responder has no such callback, nothing is called: ancestors don't get it.
 
 The callback receives a responder event with a [default touch payload](#default-payloads) and the `nativeEvent` you pass deep merged onto it. It is a `responderGrant` event for `pressIn` and `longPress`, and a `responderRelease` event for `pressOut` and `press`. `event.target` is the element the touch landed on and `event.currentTarget` is the responder, except in `onLongPress`, where it is `null`.

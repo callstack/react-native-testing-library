@@ -174,6 +174,21 @@ Bubbling events now also reach ancestors, so check tests that assert a handler i
 
 Press callbacks don't bubble: only one element handles a press, as on a device. For example, if you press a `TextInput` inside a `Pressable`, the `TextInput` handles the press, and the `Pressable`'s `onPress` isn't called. See [Press events](../api/fire-event-modern.md#press-events).
 
+Elements that handle touches with their own responder handlers, like a `PanResponder` or a shape of `react-native-svg`, need `userEvent.press()`. Modern `fireEvent.press()` calls nothing on them:
+
+```tsx
+await render(
+  <Svg>
+    <Circle testID="circle" r={5} onPress={onPress} />
+  </Svg>,
+);
+
+// Before
+await fireEvent.press(screen.getByTestId('circle'));
+// After
+await userEvent.press(screen.getByTestId('circle'));
+```
+
 ## Next
 
 - [User Event (modern)](../api/user-event-modern.md)

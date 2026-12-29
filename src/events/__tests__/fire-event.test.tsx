@@ -3101,24 +3101,20 @@ describe('unhandled event warning', () => {
     expect(warnSpy).not.toHaveBeenCalled();
   });
 
-  test('does not warn when a responder without Pressability claims the touch', async () => {
-    function Draggable() {
-      const { panHandlers } = PanResponder.create({ onStartShouldSetPanResponder: () => true });
-      return (
-        <View {...panHandlers}>
+  test('warns when a responder without Pressability claims the touch (legacy: calls onPress of the ancestor)', async () => {
+    const onPress = jest.fn();
+    await render(
+      <Pressable onPress={onPress}>
+        <View onStartShouldSetResponder={() => true}>
           <Text>Trigger</Text>
         </View>
-      );
-    }
-    await render(
-      <Pressable onPress={jest.fn()}>
-        <Draggable />
       </Pressable>,
     );
 
     await fireEvent.press(screen.getByText('Trigger'));
 
-    expect(warnSpy).not.toHaveBeenCalled();
+    expect(onPress).toHaveBeenCalledTimes(isModern() ? 0 : 1);
+    expect(warnSpy).toHaveBeenCalledTimes(isModern() ? 1 : 0);
   });
 
   test('warns when the handler is blocked by non-editable TextInput', async () => {

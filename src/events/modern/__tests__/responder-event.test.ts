@@ -1,5 +1,5 @@
 import { SyntheticEvent } from '../event';
-import { createPressabilityEvent, ResponderEvent } from '../responder-event';
+import { createPressabilityEvent, createResponderEvent, ResponderEvent } from '../responder-event';
 
 afterEach(() => {
   jest.restoreAllMocks();
@@ -81,4 +81,26 @@ test('keeps the touch arrays of the passed nativeEvent', () => {
 
   expect(event.nativeEvent.changedTouches).toBe(touches);
   expect(event.nativeEvent.touches).toBe(touches);
+});
+
+test('touchHistory has the active touch in the responder grant event', () => {
+  const event = createResponderEvent('responderGrant', {
+    nativeEvent: { pageX: 20, pageY: 30, timestamp: 1 },
+  });
+
+  expect(event.touchHistory).toMatchObject({
+    numberActiveTouches: 1,
+    indexOfSingleActiveTouch: 0,
+    mostRecentTimeStamp: 1,
+  });
+  expect(event.touchHistory.touchBank).toEqual([
+    expect.objectContaining({ touchActive: true, currentPageX: 20, currentPageY: 30 }),
+  ]);
+});
+
+test('touchHistory has no active touch in the responder release event', () => {
+  const event = createResponderEvent('responderRelease');
+
+  expect(event.touchHistory.numberActiveTouches).toBe(0);
+  expect(event.touchHistory.touchBank).toEqual([expect.objectContaining({ touchActive: false })]);
 });

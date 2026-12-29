@@ -1,13 +1,5 @@
 import * as React from 'react';
-import {
-  PanResponder,
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { Pressable, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
 
 import { fireEvent, render, screen, userEvent } from '../..';
 import { configure } from '../../config';
@@ -593,13 +585,32 @@ describe('modern event system', () => {
     `);
   });
 
-  test('does not warn when a responder without Pressability claims the touch', async () => {
-    const panResponder = PanResponder.create({ onStartShouldSetPanResponder: () => true });
-    await render(<View testID="view" {...panResponder.panHandlers} />);
+  test('does not warn when a responder without Pressability has a responder handler', async () => {
+    const onResponderRelease = jest.fn();
+    await render(
+      <View
+        testID="view"
+        onStartShouldSetResponder={() => true}
+        onResponderRelease={onResponderRelease}
+      />,
+    );
     const user = userEvent.setup();
 
     await user.press(screen.getByTestId('view'));
 
+    expect(onResponderRelease).toHaveBeenCalledTimes(1);
     expect(warnSpy).not.toHaveBeenCalled();
+  });
+
+  test('warns when a responder without Pressability has no responder handlers', async () => {
+    await render(<View testID="view" onStartShouldSetResponder={() => true} />);
+    const user = userEvent.setup();
+
+    await user.press(screen.getByTestId('view'));
+
+    expect(warnSpy).toHaveBeenCalledTimes(1);
+    expect(warnSpy.mock.calls[0][0]).toContain(
+      'press() interaction did not call any event handlers. The element has no handler for the "responderGrant" or "responderRelease" events.',
+    );
   });
 });

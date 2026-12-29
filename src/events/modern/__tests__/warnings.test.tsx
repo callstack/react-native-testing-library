@@ -654,16 +654,43 @@ describe('press', () => {
     expect(warnSpy).not.toHaveBeenCalled();
   });
 
-  test('does not warn when a responder without Pressability claims the touch', async () => {
-    const panResponder = PanResponder.create({ onStartShouldSetPanResponder: () => true });
+  test.each([
+    ['press', 'userEvent.press()'],
+    ['pressIn', 'userEvent.press()'],
+    ['longPress', 'userEvent.longPress()'],
+  ])(
+    'warns when a responder without Pressability claims "%s", and suggests %s',
+    async (eventType, alternative) => {
+      const panResponder = PanResponder.create({ onStartShouldSetPanResponder: () => true });
+      await render(
+        <View {...panResponder.panHandlers}>
+          <Text>Trigger</Text>
+        </View>,
+      );
+
+      await fireEvent(screen.getByText('Trigger'), eventType);
+
+      expect(getWarnings()).toEqual([
+        `Cannot fire the "${eventType}" event on an element that handles touches with its own responder handlers. Use ${alternative} instead.`,
+      ]);
+    },
+  );
+
+  test('does not warn when a responder without Pressability has onPress on its host element', async () => {
+    const onPress = jest.fn();
+    const pressProps = { onPress };
     await render(
-      <View {...panResponder.panHandlers}>
-        <Text>Trigger</Text>
-      </View>,
+      <View
+        testID="responder"
+        onStartShouldSetResponder={() => true}
+        onResponderRelease={jest.fn()}
+        {...pressProps}
+      />,
     );
 
-    await fireEvent.press(screen.getByText('Trigger'));
+    await fireEvent.press(screen.getByTestId('responder'));
 
+    expect(onPress).toHaveBeenCalledTimes(1);
     expect(warnSpy).not.toHaveBeenCalled();
   });
 

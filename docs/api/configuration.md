@@ -53,7 +53,8 @@ A warning is logged in these cases:
 - Neither the element nor any of its ancestors has a handler for the event. For direct events like `layout`, which don't bubble, only the element itself is checked.
 - The element was unmounted after the test queried it, e.g. by a re-render, so the event is skipped. Query the element again after the update. This takes precedence over the native state exception below.
 - The element is a disabled `Switch` and the event is `change` (modern event system only).
-- The element that handles the press has no callback for it, e.g. `fireEvent.press` on a `Pressable` with only `onLongPress` (modern event system only). No warning is logged when that element handles touches without Pressability, like a `PanResponder`, or when an element declines the touch.
+- The element that handles the press has no callback for it, e.g. `fireEvent.press` on a `Pressable` with only `onLongPress` (modern event system only). No warning is logged when an element declines the touch.
+- `fireEvent.press` is used on an element that handles touches with its own responder handlers, like a `PanResponder` (modern event system only). Use `userEvent.press()` instead.
 
 A `userEvent` interaction, like `press()` or `type()`, dispatches several events. It warns only when none of them called a handler. For example, `longPress()` on an element that has only `onPress` warns, because `longPress()` doesn't dispatch a `press` event.
 

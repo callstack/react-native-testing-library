@@ -62,6 +62,23 @@ export function warnAboutUnhandledPressabilityEvent(
   }
 }
 
+export function warnAboutResponderWithoutPressability(
+  responder: TestInstance,
+  eventType: PressabilityEventType,
+) {
+  if (!getConfig().eventDiagnostics) {
+    return;
+  }
+
+  const alternative = eventType === 'longPress' ? 'userEvent.longPress()' : 'userEvent.press()';
+  logEventWarning({
+    message:
+      `Cannot fire the "${eventType}" event on an element that handles touches with its own ` +
+      `responder handlers. Use ${alternative} instead.`,
+    elements: [responder],
+  });
+}
+
 function getDroppedEventWarning(
   instance: TestInstance,
   reason: DroppedEventReason,
