@@ -124,7 +124,7 @@ await user.longPress(element);
 
 Simulates a long press on the element. The same element handles it as for [`press()`](#press), and gets `onPressIn`, `onLongPress` and `onPressOut`, in this order.
 
-Without `duration`, the touch is always long enough for `onLongPress`, whatever the element's `delayLongPress`, and the test doesn't wait for it.
+Without `duration`, the touch is always long enough for `onLongPress`, whatever the element's `delayLongPress`, and the test doesn't wait for it. An element with its own responder handlers is the exception: the touch lasts 500 ms, see [Sequence of events](#longpress-sequence).
 
 `onPress` is called after `onPressOut`, instead of `onLongPress`, when the element has no `onLongPress`, or when `duration` is too short for a long press.
 

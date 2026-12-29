@@ -22,7 +22,9 @@ configure({ eventSystem: 'modern', eventDiagnostics: true });
 Then run your tests and fix the failures with the steps below. Most broken calls throw an error that names the fix, or log an `eventDiagnostics` warning because they call no handler. Some do neither, so check them even when you see no errors or warnings:
 
 - **Handlers that get a different event**: see steps [3](#3-update-assertions-on-the-event) and [9](#9-check-scroll-positions-and-payloads).
+- **The result of `fireEvent`**, which is now `undefined`: see step [6](#6-dont-rely-on-the-fireevent-result).
 - **`layout` and scroll events fired on a nested `ScrollView`**, when the handler is on an ancestor: see step [8](#8-fire-direct-events-on-the-element-that-has-the-handler).
+- **Bubbling events that now also call handlers of ancestors**: see step [11](#11-check-handlers-of-ancestors).
 
 ## 1. Drop the `on` prefix
 
@@ -117,7 +119,9 @@ Modern `fireEvent` resolves to `undefined`. Assert on rendered output or mocks i
 
 ## 7. Review press timing
 
-Modern `userEvent.press()` and `longPress()` don't wait 130 ms and 500 ms for Pressability's timers. Without `duration`, `longPress()` is long enough for any `delayLongPress`. Remove `duration` values that only matched `delayLongPress`, and fake-timer steps that only waited for a press.
+Modern `userEvent.press()` and `longPress()` don't wait 130 ms and 500 ms for Pressability's timers. Without `duration`, `longPress()` on a `Pressable`, `Touchable*`, `Text` or `TextInput` is long enough for any `delayLongPress`. For these elements, remove `duration` values that only matched `delayLongPress`, and fake-timer steps that only waited for a press.
+
+Elements with their own responder handlers, like a `PanResponder` or a shape of `react-native-svg`, use their own timers. `longPress()` holds them for 500 ms by default, so keep a longer `duration` for them.
 
 With `duration`, a touch shorter than `delayLongPress` (500 ms by default) still calls `onPress` instead of `onLongPress`, as in the legacy system. Keep `duration` in tests that check this.
 
