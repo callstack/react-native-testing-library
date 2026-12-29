@@ -1,0 +1,124 @@
+# Migrate to Modern Events
+
+This guide moves existing tests from the legacy to the modern [event system](../api/event-systems.md). You need RNTL v14.3.0 or later. If you come from v13, finish the [v14 migration](./migration-v14.md) first, so you can tell the failures of the two changes apart.
+
+Most tests that use `userEvent` keep working. The changes are mostly in `fireEvent` calls.
+
+## Before you start
+
+Choose how to switch:
+
+- **All tests at once**: [enable the modern event system](../api/event-systems.md#enable) in your Jest setup file.
+- **One test file at a time**, for a large test suite: call `configure({ eventSystem: 'modern' })` at the top of each file you migrate. Once all files are migrated, move the call to your Jest setup file and add the `modern-types` import there. The import changes the types for the whole project, so don't add it earlier.
+
+Also turn on [`eventDiagnostics`](../api/configuration.md#eventdiagnostics-option) while you migrate:
+
+```ts
+configure({ eventSystem: 'modern', eventDiagnostics: true });
+```
+
+Then run your tests and fix the failures with the steps below. Most broken calls throw an error that names the fix. `eventDiagnostics` finds the others, which call no handler and don't throw.
+
+## 1. Drop the `on` prefix
+
+The prefix still works, with a deprecation warning.
+
+```ts
+// Before
+await fireEvent(input, 'onFocus');
+// After
+await fireEvent(input, 'focus');
+```
+
+## 2. Pass payloads in `nativeEvent`
+
+Modern `fireEvent` takes at most one event object, with only `nativeEvent`, `timeStamp` and `dispatch` keys. Other keys and extra arguments throw.
+
+```ts
+// Before
+await fireEvent.press(button, { pageX: 20 });
+await fireEvent.press(button, { nativeEvent: {}, target: button, currentTarget: button });
+// After
+await fireEvent.press(button, { nativeEvent: { pageX: 20 } });
+await fireEvent.press(button); // The event sets `target` and `currentTarget`.
+```
+
+## 3. Use `UNSAFE_invokeHandler` for composite props and JavaScript callbacks
+
+Modern `fireEvent` calls only props of host elements. It throws for event types React Native doesn't dispatch natively, like `changeText` or your own prop names. Call those props with [`UNSAFE_invokeHandler`](../api/fire-event.md#unsafe-invoke-handler), or use [`fireEvent.changeText()`](../api/fire-event-modern.md#change-text) for a host `TextInput`.
+
+```ts
+// Before
+await fireEvent(list, 'contentSizeChange', 320, 1200);
+await fireEvent(datePicker, 'onInputChange', '2024-01-01');
+await fireEvent(input, 'changeText', 'Hello');
+// After: import `UNSAFE_invokeHandler` from '@testing-library/react-native'
+await UNSAFE_invokeHandler(list, 'onContentSizeChange', 320, 1200);
+await UNSAFE_invokeHandler(datePicker, 'onInputChange', '2024-01-01');
+await fireEvent.changeText(input, 'Hello');
+```
+
+## 4. Pass `dispatch` for third-party native events
+
+Event types React Native doesn't know throw without `dispatch`. Match the component's handler prop type: `'direct'` for `DirectEventHandler`, `'bubbling'` for `BubblingEventHandler`. See [Custom events](../api/fire-event-modern.md#custom-events).
+
+```ts
+// Before
+await fireEvent(pager, 'pageSelected', { nativeEvent: { position: 1 } });
+// After
+await fireEvent(pager, 'pageSelected', { nativeEvent: { position: 1 }, dispatch: 'direct' });
+```
+
+## 5. Don't rely on the `fireEvent` result
+
+Modern `fireEvent` resolves to `undefined`. Assert on rendered output or mocks instead. `UNSAFE_invokeHandler` still resolves to the handler's return value.
+
+## 6. Review press timing
+
+Modern `userEvent.press()` and `longPress()` don't wait 130 ms and 500 ms for Pressability's timers. `longPress()` always calls `onLongPress`, `delayLongPress` is ignored, and `duration` only sets how long the touch lasts. Remove `duration` values that only matched `delayLongPress`, and fake-timer steps that only waited for a press.
+
+```ts
+// Before
+await user.longPress(button, { duration: 1000 }); // `delayLongPress={1000}`
+// After
+await user.longPress(button);
+```
+
+## 7. Fire direct events on the element that has the handler
+
+Direct events, such as `scroll`, `layout` and `selectionChange`, no longer reach handlers of ancestors.
+
+```ts
+// Before: `onScroll` is on the `ScrollView` around the text
+await fireEvent.scroll(screen.getByText('Item 1'), { nativeEvent });
+// After
+await fireEvent.scroll(screen.getByTestId('scroll-view'), { nativeEvent });
+```
+
+## 8. Fix events a device wouldn't emit
+
+Modern `fireEvent` drops more events that a device wouldn't emit from the element, e.g. `change` on a disabled `Switch`. Both `fireEvent` and `userEvent` drop a press inside a `display: 'none'` view. A test that relied on such an event now calls no handler, and `eventDiagnostics` names the reason. See [Device checks](../api/fire-event-modern.md#device-checks).
+
+If the test checks that the element ignores the event, assert that. Otherwise, render the element in a state that can receive the event.
+
+```tsx
+await render(<Switch testID="switch" disabled onChange={onChange} />);
+await fireEvent(screen.getByTestId('switch'), 'change', { nativeEvent: { value: true } });
+
+// Before
+expect(onChange).toHaveBeenCalled();
+// After
+expect(onChange).not.toHaveBeenCalled();
+```
+
+## 9. Check handlers of ancestors
+
+Bubbling events now also reach ancestors, so check tests that assert a handler is not called.
+
+Press callbacks don't bubble: only one element handles a press, as on a device. For example, if you press a `TextInput` inside a `Pressable`, the `TextInput` handles the press, and the `Pressable`'s `onPress` isn't called. See [Press events](../api/fire-event-modern.md#press-events).
+
+## Next
+
+- [User Event (modern)](../api/user-event-modern.md)
+- [Fire Event (modern)](../api/fire-event-modern.md)
+- [How modern events work](../api/event-systems.md#how-modern-events-work)

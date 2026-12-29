@@ -68,6 +68,12 @@ const pages = [
     description: 'Breaking changes and upgrade steps for RNTL v14.',
   },
   {
+    title: 'Migrate to Modern Events',
+    source: 'docs/start/modern-events-migration.mdx',
+    output: 'guides/modern-events-migration.md',
+    description: 'Steps to move existing tests to the modern event system.',
+  },
+  {
     title: 'API Overview',
     source: 'docs/api.md',
     output: 'api/overview.md',
@@ -101,7 +107,7 @@ const pages = [
     title: 'Event Systems',
     source: 'docs/api/events/event-systems.mdx',
     output: 'api/event-systems.md',
-    description: 'Legacy and modern event systems, how to enable modern, and migration steps.',
+    description: 'Which event API and event system to use, and how to enable the modern one.',
   },
   {
     title: 'User Event',
@@ -334,6 +340,7 @@ function rewriteInternalLinks(markdown, output) {
     ['docs/guides/llm-guidelines', 'guides/llm-guidelines.md'],
     ['docs/start/quick-start', 'guides/quick-start.md'],
     ['docs/start/migration-v14', 'guides/migration-v14.md'],
+    ['docs/start/modern-events-migration', 'guides/modern-events-migration.md'],
     ['docs/advanced/testing-env', 'guides/testing-environment.md'],
     ['docs/advanced/understanding-act', 'guides/understanding-act.md'],
     ['cookbook/basics/custom-render', 'cookbook/custom-render.md'],

@@ -235,6 +235,7 @@ const sidebar14x = {
         { text: 'Introduction', link: '/14.x/docs/start/intro' },
         { text: 'Quick Start', link: '/14.x/docs/start/quick-start' },
         { text: 'v14 Migration', link: '/14.x/docs/start/migration-v14' },
+        { text: 'Modern Events Migration', link: '/14.x/docs/start/modern-events-migration' },
       ],
     },
     {
@@ -247,11 +248,9 @@ const sidebar14x = {
         {
           text: 'Triggering events',
           items: [
-            { text: 'Fire Event', link: '/14.x/docs/api/events/fire-event' },
             {
-              text: 'Fire Event',
-              tag: 'Modern',
-              link: '/14.x/docs/api/events/fire-event-modern',
+              text: 'Event Systems',
+              link: '/14.x/docs/api/events/event-systems',
             },
             { text: 'User Event', link: '/14.x/docs/api/events/user-event' },
             {
@@ -259,9 +258,11 @@ const sidebar14x = {
               tag: 'Modern',
               link: '/14.x/docs/api/events/user-event-modern',
             },
+            { text: 'Fire Event', link: '/14.x/docs/api/events/fire-event' },
             {
-              text: 'Event Systems',
-              link: '/14.x/docs/api/events/event-systems',
+              text: 'Fire Event',
+              tag: 'Modern',
+              link: '/14.x/docs/api/events/fire-event-modern',
             },
           ],
         },
@@ -346,6 +347,7 @@ const sidebarDefault = {
         { text: 'Introduction', link: '/docs/start/intro' },
         { text: 'Quick Start', link: '/docs/start/quick-start' },
         { text: 'v14 Migration', link: '/docs/start/migration-v14' },
+        { text: 'Modern Events Migration', link: '/docs/start/modern-events-migration' },
       ],
     },
     {
@@ -358,11 +360,9 @@ const sidebarDefault = {
         {
           text: 'Triggering events',
           items: [
-            { text: 'Fire Event', link: '/docs/api/events/fire-event' },
             {
-              text: 'Fire Event',
-              tag: 'Modern',
-              link: '/docs/api/events/fire-event-modern',
+              text: 'Event Systems',
+              link: '/docs/api/events/event-systems',
             },
             { text: 'User Event', link: '/docs/api/events/user-event' },
             {
@@ -370,9 +370,11 @@ const sidebarDefault = {
               tag: 'Modern',
               link: '/docs/api/events/user-event-modern',
             },
+            { text: 'Fire Event', link: '/docs/api/events/fire-event' },
             {
-              text: 'Event Systems',
-              link: '/docs/api/events/event-systems',
+              text: 'Fire Event',
+              tag: 'Modern',
+              link: '/docs/api/events/fire-event-modern',
             },
           ],
         },

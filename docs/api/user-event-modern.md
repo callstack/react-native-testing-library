@@ -5,23 +5,37 @@
 _Added in v14.3.0_
 
 > [!NOTE] Coming from legacy?
-> See the [migration checklist](./event-systems.md#migration-checklist).
+> See [Migrate to Modern Events](../guides/modern-events-migration.md).
 
 User Event simulates a whole user interaction, like a press or typing text. Each interaction emits the **sequence of events** a device emits.
 
-## Comparison with Fire Event API
+Prefer User Event for the interactions it supports. For other events, use [Fire Event](./fire-event-modern.md), which fires a single event.
 
-[Fire Event](./fire-event-modern.md) fires a single event. Prefer User Event for the interactions it supports, and use Fire Event for other events.
+```tsx
+import { render, screen, userEvent } from '@testing-library/react-native';
+import { Pressable, Text, TextInput } from 'react-native';
 
-## How handlers are called
+test('types a name and submits it', async () => {
+  const onSubmit = jest.fn();
+  const user = userEvent.setup();
+  await render(
+    <>
+      <TextInput placeholder="Name" />
+      <Pressable onPress={onSubmit}>
+        <Text>Submit</Text>
+      </Pressable>
+    </>,
+  );
 
-User Event calls handlers as React Native does:
+  await user.type(screen.getByPlaceholderText('Name'), 'Alice');
+  await user.press(screen.getByText('Submit'));
 
-- Native events, like `focus`, `change` or `scroll`, pass a [`SyntheticEvent`](./event-systems.md#synthetic-event) to handlers. Bubbling events also reach the ancestors of the element, and direct events reach only the element. See [Dispatch](./event-systems.md#dispatch).
-- Press callbacks (`onPressIn`, `onPressOut`, `onPress`, `onLongPress`) are called on the touch responder, as React Native's Pressability calls them.
-- Callbacks that components call from JavaScript, like `onChangeText(text)`, are called on the target element only, with the arguments React Native passes.
+  expect(screen.getByPlaceholderText('Name')).toHaveDisplayValue('Alice');
+  expect(onSubmit).toHaveBeenCalledTimes(1);
+});
+```
 
-All interactions return a promise, so always `await` them. The handlers of each event run inside async `act`, so their state updates are rendered before the next event.
+All interactions return a promise, so always `await` them.
 
 If an interaction calls no handler, turn on [`eventDiagnostics`](./configuration.md#eventdiagnostics-option). It logs a warning with the reason, such as a non-editable `TextInput`.
 
@@ -73,9 +87,9 @@ test('presses the button', async () => {
 });
 ```
 
-Simulates a tap on the element. The touch goes to the touch responder, the element that handles it on a device. That may be the element you pass or one of its ancestors. See [Press events](./fire-event-modern.md#press-events) for how the responder is found, and for touches that call nothing.
+Simulates a tap on the element. If you press text inside a `Pressable`, the `Pressable` handles the press, as on a device. See [Press events](./fire-event-modern.md#press-events) for the exact rules, and for presses that call nothing.
 
-The responder's `onPressIn`, `onPressOut` and `onPress` callbacks are called in order.
+The element that handles the press gets `onPressIn`, `onPressOut` and `onPress`, in this order.
 
 The callbacks are called directly, without running Pressability's timers. The touch lasts the `delay` option of `setup()`, so `press()` doesn't need fake timers. Pressability timing props, like `delayPressIn`, `delayPressOut` and `minPressDuration`, are ignored.
 
@@ -85,7 +99,7 @@ The callbacks are called directly, without running Pressability's timers. The to
 - `pressOut`: gets the `responderRelease` event.
 - `press`: gets the same `responderRelease` event.
 
-Each event's `nativeEvent` is a touch at `0, 0`. `changedTouches` holds the touch, and `touches` holds it in `responderGrant` and is empty in `responderRelease`. `event.target` is the element the touch landed on, and `event.currentTarget` is the responder.
+Each event's `nativeEvent` is a touch at `0, 0`. `changedTouches` holds the touch, and `touches` holds it in `responderGrant` and is empty in `responderRelease`. `event.target` is the element the touch landed on, and `event.currentTarget` is the element that handles the press.
 
 ## `longPress()`
 
@@ -98,9 +112,9 @@ const user = userEvent.setup();
 await user.longPress(element);
 ```
 
-Simulates a long press on the element. It finds the touch responder as [`press()`](#press) does, then calls its `onPressIn`, `onLongPress` and `onPressOut` callbacks.
+Simulates a long press on the element. The same element handles it as for [`press()`](#press), and gets `onPressIn`, `onLongPress` and `onPressOut`, in this order.
 
-`longPress()` always calls `onLongPress`, however long the touch lasts. Pressability's `delayLongPress` prop is ignored. When the responder has no `onLongPress`, `onPress` is called after `onPressOut` instead, as Pressability does.
+`longPress()` always calls `onLongPress`, however long the touch lasts. Pressability's `delayLongPress` prop is ignored. When that element has no `onLongPress`, `onPress` is called after `onPressOut` instead, as Pressability does.
 
 ### Options
 
@@ -111,7 +125,7 @@ Simulates a long press on the element. It finds the touch responder as [`press()
 - `pressIn`: gets the `responderGrant` event.
 - `longPress`: gets the same `responderGrant` event, with `event.currentTarget` set to `null`, as Pressability calls it from a timer.
 - `pressOut`: gets the `responderRelease` event.
-- `press`: only when the responder has no `onLongPress`. Gets the same `responderRelease` event.
+- `press`: only when the element has no `onLongPress`. Gets the same `responderRelease` event.
 
 ## `type()`
 
@@ -376,7 +390,17 @@ As with a real assistive technology, the action must be reachable. It throws whe
 
 - `accessibilityAction` (direct): reaches only the element. `nativeEvent` is `{ actionName }`.
 
+## How handlers are called
+
+User Event calls handlers as React Native does:
+
+- Native events, like `focus`, `change` or `scroll`, pass a [`SyntheticEvent`](./event-systems.md#synthetic-event) to handlers. Bubbling events also reach the ancestors of the element, and direct events reach only the element. See [Dispatch](./event-systems.md#dispatch).
+- Press callbacks (`onPressIn`, `onPressOut`, `onPress`, `onLongPress`) are called on the element that handles the press. See [Press events](./fire-event-modern.md#press-events).
+- Callbacks that components call from JavaScript, like `onChangeText(text)`, are called on the target element only, with the arguments React Native passes.
+
+The handlers of each event run inside async `act`, so their state updates are rendered before the next event.
+
 ## Next
 
 - [Fire Event (modern)](./fire-event-modern.md)
-- [Migration checklist](./event-systems.md#migration-checklist)
+- [Migrate to Modern Events](../guides/modern-events-migration.md)

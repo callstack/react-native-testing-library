@@ -5,7 +5,7 @@
 _Added in v14.3.0_
 
 > [!NOTE] Coming from legacy?
-> See the [migration checklist](./event-systems.md#migration-checklist).
+> See [Migrate to Modern Events](../guides/modern-events-migration.md).
 
 `fireEvent` fires one React Native event on an element and calls the handlers a device would call.
 
@@ -395,4 +395,4 @@ Import `@testing-library/react-native/modern-types` in your Jest setup file to t
 ## Next
 
 - [User Event (modern)](./user-event-modern.md)
-- [Migration checklist](./event-systems.md#migration-checklist)
+- [Migrate to Modern Events](../guides/modern-events-migration.md)
