@@ -191,7 +191,7 @@ Layout events fired with this helper do not bubble: React Native delivers them o
 
 The `layout` values are merged onto a zeroed rectangle (`{ x: 0, y: 0, width: 0, height: 0 }`), so pass only the fields your component reads.
 
-The element's layout size is remembered, so later [scroll events](#fireeventscroll) and [`userEvent.scrollTo()`](./user-event.md#scrollto) calls on the same `ScrollView` use it as their `layoutMeasurement`.
+For a `ScrollView`, the layout size is remembered, so later [scroll events](#fireeventscroll) and [`userEvent.scrollTo()`](./user-event.md#scrollto) calls on it use the size as their `layoutMeasurement`.
 
 ```jsx
 import { render, screen, fireEvent } from '@testing-library/react-native';

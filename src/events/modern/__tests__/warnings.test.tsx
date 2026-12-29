@@ -116,12 +116,24 @@ describe('dispatched events', () => {
     expect(getWarnings()).toEqual(['No "onLayout" handler found on the element.']);
   });
 
-  test('does not warn when a layout event updates native state', async () => {
-    await render(<View testID="view" />);
+  test('does not warn when a ScrollView layout event updates native state', async () => {
+    await render(<ScrollView testID="scroll-view" />);
 
-    await fireEvent.layout(screen.getByTestId('view'), { width: 100 });
+    await fireEvent.layout(screen.getByTestId('scroll-view'), { width: 100 });
 
     expect(warnSpy).not.toHaveBeenCalled();
+  });
+
+  test('warns when only an ancestor handles a layout event that has a size', async () => {
+    await render(
+      <View onLayout={jest.fn()}>
+        <View testID="child" />
+      </View>,
+    );
+
+    await fireEvent.layout(screen.getByTestId('child'), { width: 100 });
+
+    expect(getWarnings()).toEqual(['No "onLayout" handler found on the element.']);
   });
 
   test('warns when no element handles a custom direct event', async () => {

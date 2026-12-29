@@ -173,7 +173,7 @@ test('measures the box', async () => {
 });
 ```
 
-The layout size is saved, so later [scroll events](#fireeventscroll) and [`userEvent.scrollTo()`](./user-event-modern.md#scrollto) on the same `ScrollView` use it as `layoutMeasurement`.
+For a `ScrollView`, the layout size is saved, so later [scroll events](#fireeventscroll) and [`userEvent.scrollTo()`](./user-event-modern.md#scrollto) on it use the size as `layoutMeasurement`.
 
 ## `UNSAFE_invokeHandler`
 
@@ -354,7 +354,7 @@ Fired this way, `press` is a native event and skips the [Press events](#press-ev
 
 - The element is unmounted.
 - A device wouldn't emit the event from the element. See [Device checks](#device-checks).
-- No element on the dispatch path has a handler. Turn on [`eventDiagnostics`](./configuration.md#eventdiagnostics-option) to get a warning for these cases. It doesn't warn when the event updates native state: the text value, scroll position or layout size.
+- No element on the dispatch path has a handler. Turn on [`eventDiagnostics`](./configuration.md#eventdiagnostics-option) to get a warning for these cases. It doesn't warn when the event updates native state: the text value, or the scroll position or layout size of a `ScrollView`.
 
 ### TypeScript
 

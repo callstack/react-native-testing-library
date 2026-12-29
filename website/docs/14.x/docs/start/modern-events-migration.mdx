@@ -27,7 +27,7 @@ configure({ eventSystem: 'modern', eventDiagnostics: true });
 Then run your tests and fix the failures with the steps below. Most broken calls throw an error that names the fix, or log an `eventDiagnostics` warning because they call no handler. Some do neither, so check them even when you see no errors or warnings:
 
 - **Handlers that get a different event**: see steps [3](#migrate-event-assertions) and [9](#migrate-scroll).
-- **`layout` and scroll events fired on a child** of the element with the handler: see step [8](#migrate-direct-events).
+- **`layout` and scroll events fired on a nested `ScrollView`**, when the handler is on an ancestor: see step [8](#migrate-direct-events).
 
 ## 1. Drop the `on` prefix {#migrate-on-prefix}
 
@@ -124,7 +124,7 @@ await fireEvent.scroll(screen.getByText('Item 1'), { nativeEvent });
 await fireEvent.scroll(screen.getByTestId('scroll-view'), { nativeEvent });
 ```
 
-`eventDiagnostics` doesn't warn about all of these. A `layout` event, or a scroll event on a nested `ScrollView`, saves the size or scroll position of its target. That counts as an effect, so there is no warning, even though the ancestor's handler isn't called. Check the target of each `layout` and scroll event yourself, above all in tests that assert a handler is not called.
+`eventDiagnostics` warns when such an event calls no handler, with one exception. A `layout` or scroll event on a nested `ScrollView` saves the size or scroll position of that `ScrollView`. That counts as an effect, so there is no warning, even though the ancestor's handler isn't called. Check the target of these events yourself, above all in tests that assert a handler is not called.
 
 To find most of them, run your tests in the legacy system first. It warns when a direct event reaches the handler of an ancestor, and names the element to use instead.
 

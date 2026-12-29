@@ -1600,7 +1600,7 @@ describe('fireEvent.layout', () => {
     await render(
       <View>
         <View testID="with-handler" onLayout={onLayout} />
-        <View testID="without-handler" />
+        <ScrollView testID="without-handler" />
       </View>,
     );
     const withoutHandler = screen.getByTestId('without-handler');
@@ -1649,14 +1649,28 @@ describe('fireEvent.layout', () => {
     warnSpy.mockRestore();
   });
 
-  test('does not warn when layout size is saved in native state without onLayout handler', async () => {
+  test('does not warn when ScrollView layout size is saved in native state without onLayout handler', async () => {
+    configure({ eventDiagnostics: true });
+    const warnSpy = jest.spyOn(_console, 'warn').mockImplementation(() => {});
+    await render(<ScrollView testID="scroll-view" />);
+
+    await fireEvent.layout(screen.getByTestId('scroll-view'));
+
+    expect(warnSpy).not.toHaveBeenCalled();
+    warnSpy.mockRestore();
+  });
+
+  test('warns when non-ScrollView element has no onLayout handler', async () => {
     configure({ eventDiagnostics: true });
     const warnSpy = jest.spyOn(_console, 'warn').mockImplementation(() => {});
     await render(<View testID="view" />);
+    const view = screen.getByTestId('view');
 
-    await fireEvent.layout(screen.getByTestId('view'));
+    await fireEvent.layout(view, { width: 100, height: 80 });
 
-    expect(warnSpy).not.toHaveBeenCalled();
+    expect(warnSpy).toHaveBeenCalledTimes(1);
+    expect(warnSpy.mock.calls[0][0]).toContain('No "onLayout" handler found on the element');
+    expect(nativeState.layoutSizeForInstance.get(view)).toBeUndefined();
     warnSpy.mockRestore();
   });
 
@@ -1671,8 +1685,8 @@ describe('fireEvent.layout', () => {
     expect(onLayout).toHaveBeenCalledTimes(1);
   });
 
-  test('saves layout size in native state', async () => {
-    await render(<View testID="view" onLayout={() => {}} />);
+  test('saves ScrollView layout size in native state', async () => {
+    await render(<ScrollView testID="view" onLayout={() => {}} />);
     const view = screen.getByTestId('view');
 
     await fireEvent.layout(view, { x: 10, y: 20, width: 100, height: 80 });
@@ -1682,8 +1696,8 @@ describe('fireEvent.layout', () => {
     expect(nativeState.layoutSizeForInstance.get(view)).toEqual({ width: 50, height: 0 });
   });
 
-  test('saves layout size in native state even without onLayout handler', async () => {
-    await render(<View testID="view" />);
+  test('saves ScrollView layout size in native state even without onLayout handler', async () => {
+    await render(<ScrollView testID="view" />);
     const view = screen.getByTestId('view');
 
     await fireEvent.layout(view, { width: 100, height: 80 });
