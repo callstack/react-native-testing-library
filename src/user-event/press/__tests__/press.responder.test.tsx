@@ -104,6 +104,40 @@ test('does not call onResponderRelease of a responder that onResponderGrant unmo
   expect(onRelease).toHaveBeenCalledTimes(0);
 });
 
+test.each(['press', 'longPress'] as const)(
+  '%s() asks a PanResponder that reads the event',
+  async (action) => {
+    configure({ eventSystem: 'modern' });
+    const onRelease = jest.fn();
+    const panResponder = PanResponder.create({
+      onStartShouldSetPanResponder: (event) => event.nativeEvent.touches.length === 1,
+      onPanResponderRelease: onRelease,
+    });
+    await render(<View testID="pan" {...panResponder.panHandlers} />);
+
+    await userEvent.setup()[action](screen.getByTestId('pan'));
+
+    expect(onRelease).toHaveBeenCalledTimes(1);
+  },
+);
+
+test('fireEvent.press() passes nativeEvent to the responder negotiation', async () => {
+  configure({ eventSystem: 'modern' });
+  const onPress = jest.fn();
+  await render(
+    <Pressable onPress={onPress}>
+      <View
+        testID="left-half"
+        onStartShouldSetResponder={(event) => event.nativeEvent.pageX < 100}
+      />
+    </Pressable>,
+  );
+
+  await fireEvent.press(screen.getByTestId('left-half'), { nativeEvent: { pageX: 200 } });
+
+  expect(onPress).toHaveBeenCalledTimes(1);
+});
+
 test('press() calls onPress once when both the element and its responder handlers have it', async () => {
   const onPress = jest.fn();
   const pressProps = { onPress };

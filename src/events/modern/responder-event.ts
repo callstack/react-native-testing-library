@@ -1,9 +1,16 @@
 import type { CreateEventInit, NativeEventPayload } from './event';
 import { SyntheticEvent } from './event';
-import type { PressabilityEventType } from './event-types';
+import type { EventTypeConfig, PressabilityEventType } from './event-types';
 import { buildTouchPayload } from './touch-payload';
 
 const RESPONDER_DISPATCH_CONFIGS = {
+  startShouldSetResponder: {
+    phasedRegistrationNames: {
+      bubbled: 'onStartShouldSetResponder',
+      captured: 'onStartShouldSetResponderCapture',
+    },
+    dependencies: ['topTouchStart'],
+  },
   responderGrant: { registrationName: 'onResponderGrant', dependencies: [] },
   responderRelease: {
     registrationName: 'onResponderRelease',
@@ -34,7 +41,7 @@ type TouchHistory = {
 };
 
 // Ref: https://github.com/facebook/react-native/blob/v0.89.1/packages/react-native/src/private/renderer/events/ResponderEvent.js
-// The responder system calls the handler directly, so the event is not direct or trusted.
+// The responder system calls the handlers directly, so the events are not direct or trusted.
 export class ResponderEvent extends SyntheticEvent {
   private readonly _touchHistory: TouchHistory;
 
@@ -47,16 +54,15 @@ export class ResponderEvent extends SyntheticEvent {
     super(
       type,
       {
-        bubbles: false,
         cancelable: true,
         rnIsDirect: false,
         timeStamp: init.timeStamp,
         dispatchConfig,
       },
       nativeEvent,
-      { kind: 'direct', handlerName: dispatchConfig.registrationName },
+      getResponderTypeConfig(type),
     );
-    this._touchHistory = buildTouchHistory(type === 'responderGrant', nativeEvent);
+    this._touchHistory = buildTouchHistory(isTouchActive(type), nativeEvent);
   }
 
   // External fact: `PanResponder` reads the touch position from `touchHistory`, and throws without it.
@@ -69,7 +75,7 @@ export function createResponderEvent(
   type: ResponderEventType,
   init: CreateEventInit = {},
 ): ResponderEvent {
-  const nativeEvent = buildTouchPayload(type === 'responderGrant', init.nativeEvent);
+  const nativeEvent = buildTouchPayload(isTouchActive(type), init.nativeEvent);
   return new ResponderEvent(type, { timeStamp: init.timeStamp }, nativeEvent);
 }
 
@@ -81,6 +87,25 @@ export function createPressabilityEvent(
 ): ResponderEvent {
   const isTouchStart = eventType === 'pressIn' || eventType === 'longPress';
   return createResponderEvent(isTouchStart ? 'responderGrant' : 'responderRelease', init);
+}
+
+function getResponderTypeConfig(type: ResponderEventType): EventTypeConfig {
+  const dispatchConfig = RESPONDER_DISPATCH_CONFIGS[type];
+  if ('registrationName' in dispatchConfig) {
+    return { kind: 'direct', handlerName: dispatchConfig.registrationName };
+  }
+
+  const { bubbled, captured } = dispatchConfig.phasedRegistrationNames;
+  return {
+    kind: 'bubbling',
+    handlerName: bubbled,
+    captureHandlerName: captured,
+    skipBubbling: false,
+  };
+}
+
+function isTouchActive(type: ResponderEventType): boolean {
+  return type !== 'responderRelease';
 }
 
 // Ref: https://github.com/facebook/react-native/blob/v0.89.1/packages/react-native/src/private/renderer/events/ResponderTouchHistoryStore.js

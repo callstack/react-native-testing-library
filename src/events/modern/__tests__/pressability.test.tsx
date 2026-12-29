@@ -15,6 +15,7 @@ import {
   getPressDiagnostics,
   getTouchPath,
 } from '../pressability';
+import { ResponderEvent } from '../responder-event';
 
 function createTouchEvent() {
   return createEvent('touchEnd', { nativeEvent: { pageX: 10 } });
@@ -198,6 +199,52 @@ test('findTouchResponder classifies a responder without Pressability as responde
     instance: screen.getByTestId('pan'),
     kind: 'responderHandlers',
   });
+});
+
+test('findTouchResponder passes a negotiation event to each element that it asks', async () => {
+  jest.spyOn(performance, 'now').mockReturnValue(456);
+  const events: ResponderEvent[] = [];
+  const calls: object[] = [];
+  const decline = (gestureEvent: object) => {
+    const event = gestureEvent as ResponderEvent;
+    events.push(event);
+    calls.push({
+      target: event.target,
+      currentTarget: event.currentTarget,
+      touches: event.nativeEvent.touches,
+    });
+    return false;
+  };
+  await render(
+    <View testID="parent" onStartShouldSetResponder={decline}>
+      <View testID="child" onStartShouldSetResponder={decline}>
+        <Text>Press me</Text>
+      </View>
+    </View>,
+  );
+  const hitTarget = screen.getByText('Press me');
+
+  findTouchResponder(getTouchPath(hitTarget), { nativeEvent: { pageX: 20 } });
+
+  const touches = [expect.objectContaining({ pageX: 20, timestamp: 456 })];
+  expect(calls).toEqual([
+    { target: hitTarget, currentTarget: screen.getByTestId('child'), touches },
+    { target: hitTarget, currentTarget: screen.getByTestId('parent'), touches },
+  ]);
+  expect(events[1]).toBe(events[0]);
+  expect(events[0]).toBeInstanceOf(ResponderEvent);
+  expect(events[0].type).toBe('startShouldSetResponder');
+  expect(events[0].dispatchConfig).toEqual({
+    phasedRegistrationNames: {
+      bubbled: 'onStartShouldSetResponder',
+      captured: 'onStartShouldSetResponderCapture',
+    },
+    dependencies: ['topTouchStart'],
+  });
+  expect(events[0].bubbles).toBe(true);
+  expect(events[0].cancelable).toBe(true);
+  expect(events[0].currentTarget).toBeNull();
+  expect(events[0].touchHistory.numberActiveTouches).toBe(1);
 });
 
 test('findTouchResponder classifies Pressable as pressabilityConfig and mocked hosts as pressHandlers', async () => {

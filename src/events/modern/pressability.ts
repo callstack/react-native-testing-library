@@ -11,10 +11,10 @@ import { getEventHandlerByName, hasPressEventHandler } from '../shared/handler';
 import { getPointerEventsBlocker } from '../shared/pointer-events';
 import type { EventHandler } from '../shared/types';
 import { getAncestorPath } from './dispatch';
-import type { SyntheticEvent } from './event';
+import type { CreateEventInit, SyntheticEvent } from './event';
 import { getEventInternals } from './event';
 import type { PressabilityEventType } from './event-types';
-import type { ResponderEvent } from './responder-event';
+import { createResponderEvent, type ResponderEvent } from './responder-event';
 
 type PressabilityCallbackName = `on${Capitalize<PressabilityEventType>}`;
 
@@ -168,18 +168,28 @@ export type TouchResponder = {
 // `true` from `onStartShouldSetResponder` gets the touch. A disabled `Pressable` declines it. The
 // Jest preset mocks `Text` and `TextInput`, so their host elements get `onPress*` props instead of
 // responder props.
-export function findTouchResponder(path: TestInstance[]): TouchResponder | null {
+export function findTouchResponder(
+  path: TestInstance[],
+  init?: CreateEventInit,
+): TouchResponder | null {
+  const event = createResponderEvent('startShouldSetResponder', init);
+  getEventInternals(event).target = path[0];
   for (const node of path) {
     const handler = getEventHandlerByName(node.props, 'onStartShouldSetResponder');
     if (handler == null) {
       if (claimsTouchWithoutResponder(node)) {
         return { instance: node, kind: 'pressHandlers' };
       }
-    } else if (handler.call(node)) {
-      return {
-        instance: node,
-        kind: getTouchResponderKind(node),
-      };
+    } else {
+      getEventInternals(event).currentTarget = node;
+      const claimsTouch = handler.call(node, event);
+      getEventInternals(event).currentTarget = null;
+      if (claimsTouch) {
+        return {
+          instance: node,
+          kind: getTouchResponderKind(node),
+        };
+      }
     }
   }
 

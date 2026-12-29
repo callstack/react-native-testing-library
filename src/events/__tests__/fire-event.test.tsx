@@ -4111,14 +4111,12 @@ describe('responder system', () => {
     },
   );
 
-  test('asks responders from the target to the root, without arguments (legacy: asks only responders with a handler)', async () => {
+  test('asks responders from the target to the root (legacy: asks only responders with a handler)', async () => {
     const calls: string[] = [];
-    const onStartShouldSetResponder =
-      (name: string) =>
-      (...args: unknown[]) => {
-        calls.push(`${name} (${args.length} args)`);
-        return false;
-      };
+    const onStartShouldSetResponder = (name: string) => () => {
+      calls.push(name);
+      return false;
+    };
     await render(
       <View onStartShouldSetResponder={onStartShouldSetResponder('parent')}>
         <View testID="child" onStartShouldSetResponder={onStartShouldSetResponder('child')} />
@@ -4129,7 +4127,7 @@ describe('responder system', () => {
 
     // External fact: React Native asks each element from the target to the root to become the
     // responder.
-    expect(calls).toEqual(isModern() ? ['child (0 args)', 'parent (0 args)'] : []);
+    expect(calls).toEqual(isModern() ? ['child', 'parent'] : []);
   });
 
   test.each([
