@@ -17,7 +17,7 @@ Also turn on [`eventDiagnostics`](../api/configuration.md#eventdiagnostics-optio
 configure({ eventSystem: 'modern', eventDiagnostics: true });
 ```
 
-Then run your tests and fix the failures with the steps below. Most broken calls throw an error that names the fix. `eventDiagnostics` finds the others, which call no handler and don't throw.
+Then run your tests and fix the failures with the steps below. Most broken calls throw an error that names the fix, and `eventDiagnostics` warns when an event calls no handler. Neither covers handlers that run with a different event. Those tests fail at their assertions: see steps [3](#3-update-assertions-on-the-event) and [9](#9-check-scroll-positions-and-payloads).
 
 ## 1. Drop the `on` prefix
 
@@ -43,7 +43,24 @@ await fireEvent.press(button, { nativeEvent: { pageX: 20 } });
 await fireEvent.press(button); // The event sets `target` and `currentTarget`.
 ```
 
-## 3. Use `UNSAFE_invokeHandler` for composite props and JavaScript callbacks
+## 3. Update assertions on the event
+
+Handlers now get a full [`SyntheticEvent`](../api/event-systems.md#syntheticevent), not the object you pass. An assertion on the exact event object fails, so check only the fields that matter.
+
+```ts
+await fireEvent(input, 'focus', { nativeEvent: { target: 1 } });
+
+// Before
+expect(onFocus).toHaveBeenCalledWith({ nativeEvent: { target: 1 } });
+// After
+expect(onFocus).toHaveBeenCalledWith(expect.objectContaining({ nativeEvent: { target: 1 } }));
+// Or check the payload only
+expect(onFocus.mock.calls[0][0].nativeEvent).toEqual({ target: 1 });
+```
+
+Press, touch and scroll events also add a [default payload](../api/fire-event-modern.md#default-payloads) to `nativeEvent`. For those, use `expect.objectContaining()` for `nativeEvent` too.
+
+## 4. Use `UNSAFE_invokeHandler` for composite props and JavaScript callbacks
 
 Modern `fireEvent` calls only props of host elements. It throws for event types React Native doesn't dispatch natively, like `changeText` or your own prop names. Call those props with [`UNSAFE_invokeHandler`](../api/fire-event.md#unsafe_invokehandler), or use [`fireEvent.changeText()`](../api/fire-event-modern.md#fireeventchangetext) for a host `TextInput`.
 
@@ -58,7 +75,7 @@ await UNSAFE_invokeHandler(datePicker, 'onInputChange', '2024-01-01');
 await fireEvent.changeText(input, 'Hello');
 ```
 
-## 4. Pass `dispatch` for third-party native events
+## 5. Pass `dispatch` for third-party native events
 
 Event types React Native doesn't know throw without `dispatch`. Match the component's handler prop type: `'direct'` for `DirectEventHandler`, `'bubbling'` for `BubblingEventHandler`. See [Custom events](../api/fire-event-modern.md#custom-events).
 
@@ -69,11 +86,11 @@ await fireEvent(pager, 'pageSelected', { nativeEvent: { position: 1 } });
 await fireEvent(pager, 'pageSelected', { nativeEvent: { position: 1 }, dispatch: 'direct' });
 ```
 
-## 5. Don't rely on the `fireEvent` result
+## 6. Don't rely on the `fireEvent` result
 
 Modern `fireEvent` resolves to `undefined`. Assert on rendered output or mocks instead. `UNSAFE_invokeHandler` still resolves to the handler's return value.
 
-## 6. Review press timing
+## 7. Review press timing
 
 Modern `userEvent.press()` and `longPress()` don't wait 130 ms and 500 ms for Pressability's timers. `longPress()` always calls `onLongPress`, `delayLongPress` is ignored, and `duration` only sets how long the touch lasts. Remove `duration` values that only matched `delayLongPress`, and fake-timer steps that only waited for a press.
 
@@ -84,7 +101,7 @@ await user.longPress(button, { duration: 1000 }); // `delayLongPress={1000}`
 await user.longPress(button);
 ```
 
-## 7. Fire direct events on the element that has the handler
+## 8. Fire direct events on the element that has the handler
 
 Direct events, such as `scroll`, `layout` and `selectionChange`, no longer reach handlers of ancestors.
 
@@ -95,7 +112,22 @@ await fireEvent.scroll(screen.getByText('Item 1'), { nativeEvent });
 await fireEvent.scroll(screen.getByTestId('scroll-view'), { nativeEvent });
 ```
 
-## 8. Fix events a device wouldn't emit
+## 9. Check scroll positions and payloads
+
+Legacy `fireEvent.scroll()` fills in missing `contentOffset` values with `0`. The modern one uses the current scroll position. If the test needs a fixed position, pass both `x` and `y`.
+
+```ts
+await fireEvent.scroll(scrollView, { nativeEvent: { contentOffset: { y: 200 } } });
+
+// Before: scrolls to `{ x: 0, y: 0 }`
+await fireEvent.scroll(scrollView);
+// After: without `contentOffset`, it would stay at `{ x: 0, y: 200 }`
+await fireEvent.scroll(scrollView, { nativeEvent: { contentOffset: { x: 0, y: 0 } } });
+```
+
+`scrollBeginDrag`, `scrollEndDrag`, `momentumScrollBegin` and `momentumScrollEnd` now also get the [default scroll payload](../api/fire-event-modern.md#default-payloads). In the legacy system, they get only the `nativeEvent` you pass.
+
+## 10. Fix events a device wouldn't emit
 
 Modern `fireEvent` drops more events that a device wouldn't emit from the element, e.g. `change` on a disabled `Switch`. Both `fireEvent` and `userEvent` drop a press inside a `display: 'none'` view. A test that relied on such an event now calls no handler, and `eventDiagnostics` names the reason. See [Device checks](../api/fire-event-modern.md#device-checks).
 
@@ -125,7 +157,7 @@ await fireEvent(screen.getByTestId('switch'), 'change', { nativeEvent: { value: 
 expect(onChange).toHaveBeenCalled();
 ```
 
-## 9. Check handlers of ancestors
+## 11. Check handlers of ancestors
 
 Bubbling events now also reach ancestors, so check tests that assert a handler is not called.
 

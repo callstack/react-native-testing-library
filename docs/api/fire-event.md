@@ -1,6 +1,6 @@
 # Fire Event API
 
-> **Default** in v14. The modern event system is recommended. [How to switch](./event-systems.md#how-to-enable-the-modern-event-system). If your Jest setup calls `configure({ eventSystem: 'modern' })`, use the [modern version](./fire-event-modern.md).
+> **Default** in v14. The modern event system is recommended. [How to switch](./event-systems.md#how-to-enable-the-modern-event-system). If your test file or Jest setup sets `eventSystem: 'modern'` with `configure()`, use the [modern version](./fire-event-modern.md).
 
 ## `fireEvent`
 

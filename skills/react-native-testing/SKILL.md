@@ -23,12 +23,13 @@ Check `@testing-library/react-native` version in the user's `package.json`:
 
 Use the version-specific reference for render patterns, fireEvent sync/async behavior, screen API, configuration, and dependencies.
 
-**Event system (v14.3.0+):** before you write or change `fireEvent` or `userEvent` code, look for `configure({ eventSystem: 'modern' })` in:
+**Event system (v14.3.0+):** before you write or change `fireEvent` or `userEvent` code, find which event system the test uses. Search for the `eventSystem` option in any `configure()` call, which can also set other options. The first match wins:
 
-1. The test file itself. A call there wins over the setup files.
+1. The test file itself.
 2. The Jest setup files (`setupFilesAfterEnv` in the Jest config).
+3. No match: `'legacy'`, the default.
 
-If you find it, follow [Modern event system](references/api-reference-v14.md#modern-event-system): `fireEvent` takes different arguments and `press()` doesn't wait. Otherwise the test uses the legacy event system, the default.
+If the value is `'modern'`, follow [Modern event system](references/api-reference-v14.md#modern-event-system): `fireEvent` takes different arguments and `press()` doesn't wait. If it is `'legacy'`, follow the Fire Event section of the same file.
 
 The examples below are for v14, where `render`, `fireEvent` and `renderHook` are async. In v13 they are sync, so leave out their `await`.
 

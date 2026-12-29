@@ -181,9 +181,9 @@ Events marked _bubbling_ also reach handlers of the ancestors of the `TextInput`
 
 **Entering the element**:
 
-- `pressIn` (unless `skipPress`): calls the `TextInput`'s own `onPressIn` with a touch event object.
+- `pressIn` (unless `skipPress`): calls the `TextInput`'s own `onPressIn` with a simplified touch event, not a full `SyntheticEvent`: it has no `type`, and `touches` and `changedTouches` are empty.
 - `focus` (bubbling): `nativeEvent` is `{ target: 0 }`.
-- `pressOut` (unless `skipPress`): calls the `TextInput`'s own `onPressOut` with a touch event object.
+- `pressOut` (unless `skipPress`): calls the `TextInput`'s own `onPressOut` with the same kind of object.
 
 **Typing (for each character)**:
 

@@ -15,7 +15,7 @@ RNTL has two APIs that trigger events, `userEvent` and `fireEvent`, and two even
 
 For a new project, [enable the modern one](#how-to-enable-the-modern-event-system). For existing tests, follow the [migration guide](../guides/modern-events-migration.md).
 
-To see which one a project uses, look for `configure({ eventSystem: 'modern' })` in its Jest setup files, and in the test file itself, because a file can set its own. Without it, tests use the legacy one.
+To see which one a test uses, look for the `eventSystem` option of `configure()` in the test file, then in the Jest setup files. The value in the test file wins. If neither sets it, the test uses the legacy one.
 
 Each API has a reference page per event system:
 
@@ -65,7 +65,7 @@ These rules apply to both `fireEvent` and `userEvent` in the modern event system
 
 ### `SyntheticEvent`
 
-Handlers of native events and press callbacks get a `SyntheticEvent`, shaped like the one React Native creates (simplified):
+Handlers of native events and press callbacks get a `SyntheticEvent`, shaped like the one React Native creates (simplified). The exception is [`userEvent.type()`](./user-event-modern.md#sequence-of-events-2), which passes a simpler object to `onPressIn` and `onPressOut`.
 
 ```ts
 type SyntheticEvent = {

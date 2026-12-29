@@ -57,8 +57,8 @@ export function EventSystemSwitch({ api, current }: EventSystemSwitchProps) {
         {note}{' '}
         {current === 'legacy' ? (
           <>
-            If your Jest setup calls <code>{"configure({ eventSystem: 'modern' })"}</code>, use the{' '}
-            {counterpartLink}.
+            If your test file or Jest setup sets <code>{"eventSystem: 'modern'"}</code> with{' '}
+            <code>configure()</code>, use the {counterpartLink}.
           </>
         ) : (
           <>See the {counterpartLink}.</>

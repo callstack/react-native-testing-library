@@ -1,6 +1,6 @@
 ---
 description: >-
-  Reference for `userEvent` in the modern event system, for projects with `configure({ eventSystem: 'modern' })` in the Jest setup. Added in v14.3.0.
+  Reference for `userEvent` in the modern event system, for tests where the test file or the Jest setup sets `eventSystem: 'modern'` with `configure()`. Added in v14.3.0.
 ---
 
 import { EventSystemSwitch } from '@theme';
@@ -190,9 +190,9 @@ Events marked _bubbling_ also reach handlers of the ancestors of the `TextInput`
 
 **Entering the element**:
 
-- `pressIn` (unless `skipPress`): calls the `TextInput`'s own `onPressIn` with a touch event object.
+- `pressIn` (unless `skipPress`): calls the `TextInput`'s own `onPressIn` with a simplified touch event, not a full `SyntheticEvent`: it has no `type`, and `touches` and `changedTouches` are empty.
 - `focus` (bubbling): `nativeEvent` is `{ target: 0 }`.
-- `pressOut` (unless `skipPress`): calls the `TextInput`'s own `onPressOut` with a touch event object.
+- `pressOut` (unless `skipPress`): calls the `TextInput`'s own `onPressOut` with the same kind of object.
 
 **Typing (for each character)**:
 
