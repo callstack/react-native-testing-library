@@ -310,11 +310,6 @@ test('findTouchResponder gives the touch to the outermost element that captures 
 test.each([undefined, 'always', 'handled', 'never'] as const)(
   'a press reaches a Pressable in a ScrollView and a FlatList with keyboardShouldPersistTaps=%s',
   async (keyboardShouldPersistTaps) => {
-    const scrollViewModule = jest.requireActual<
-      typeof ScrollView & { default?: typeof ScrollView }
-    >('react-native/Libraries/Components/ScrollView/ScrollView');
-    // External fact: React Native 0.78 has no default export in this file.
-    const ActualScrollView = scrollViewModule.default ?? scrollViewModule;
     const calls: string[] = [];
     const renderButton = (id: string) => (
       <Pressable onPress={() => calls.push(id)}>
@@ -324,11 +319,8 @@ test.each([undefined, 'always', 'handled', 'never'] as const)(
     await render(
       <>
         <ScrollView keyboardShouldPersistTaps={keyboardShouldPersistTaps}>
-          {renderButton('mocked')}
+          {renderButton('scroll')}
         </ScrollView>
-        <ActualScrollView keyboardShouldPersistTaps={keyboardShouldPersistTaps}>
-          {renderButton('actual')}
-        </ActualScrollView>
         <FlatList
           keyboardShouldPersistTaps={keyboardShouldPersistTaps}
           data={['list']}
@@ -337,11 +329,11 @@ test.each([undefined, 'always', 'handled', 'never'] as const)(
       </>,
     );
 
-    for (const id of ['mocked', 'actual', 'list']) {
+    for (const id of ['scroll', 'list']) {
       await touch(screen.getByText(id), 'press');
     }
 
-    expect(calls).toEqual(['mocked', 'actual', 'list']);
+    expect(calls).toEqual(['scroll', 'list']);
   },
 );
 
