@@ -1,6 +1,6 @@
 # Fire Event API
 
-> **Default** in v14. The modern event system is recommended. [How to switch](./event-systems.md#enable). If your Jest setup calls `configure({ eventSystem: 'modern' })`, use the [modern version](./fire-event-modern.md).
+> **Default** in v14. The modern event system is recommended. [How to switch](./event-systems.md#how-to-enable-the-modern-event-system). If your Jest setup calls `configure({ eventSystem: 'modern' })`, use the [modern version](./fire-event-modern.md).
 
 ## `fireEvent`
 
@@ -137,7 +137,7 @@ await fireEvent.changeText(screen.getByPlaceholderText('Enter data'), CHANGE_TEX
 ### `fireEvent.scroll`
 
 > [!NOTE]
-> Prefer [`user.scrollTo`](./user-event.md#scroll-to) over `fireEvent.scroll` for `ScrollView`, `FlatList`, and `SectionList` components. User Event simulates events more realistically based on React Native runtime behavior.
+> Prefer [`user.scrollTo`](./user-event.md#scrollto) over `fireEvent.scroll` for `ScrollView`, `FlatList`, and `SectionList` components. User Event simulates events more realistically based on React Native runtime behavior.
 
 ```tsx
 fireEvent.scroll: (
@@ -148,7 +148,7 @@ fireEvent.scroll: (
 
 Builds a scroll event object, merges `eventProps` into it, and invokes the `scroll` handler on the element or nearest eligible parent.
 
-The scroll event will include the layout size from the most recent [`fireEvent.layout()`](#layout) call on the same `ScrollView` as its `layoutMeasurement`, unless you pass one in `eventProps`.
+The scroll event will include the layout size from the most recent [`fireEvent.layout()`](#fireeventlayout) call on the same `ScrollView` as its `layoutMeasurement`, unless you pass one in `eventProps`.
 
 #### On a `ScrollView`
 
@@ -191,7 +191,7 @@ Layout events fired with this helper do not bubble: React Native delivers them o
 
 The `layout` values are merged onto a zeroed rectangle (`{ x: 0, y: 0, width: 0, height: 0 }`), so pass only the fields your component reads.
 
-The element's layout size is remembered, so later [scroll events](#scroll) and [`userEvent.scrollTo()`](./user-event.md#scroll-to) calls on the same `ScrollView` use it as their `layoutMeasurement`.
+The element's layout size is remembered, so later [scroll events](#fireeventscroll) and [`userEvent.scrollTo()`](./user-event.md#scrollto) calls on the same `ScrollView` use it as their `layoutMeasurement`.
 
 ```jsx
 import { render, screen, fireEvent } from '@testing-library/react-native';
@@ -223,7 +223,7 @@ Calls the handler prop named `handlerName` with the given arguments, inside asyn
 - `onHoverIn` and `onHoverOut` of `Pressable`, which React Native doesn't call on iOS and Android by default, but which you might want to test for React Native Web.
 
 > [!WARNING]
-> This API doesn't simulate anything a device does. It doesn't check whether the element is disabled, blocked by `pointerEvents` or non-editable, so a test can pass for behavior that can't happen on a device. Use [User Event](./user-event.md) or [`fireEvent`](#fire-event) when they support your case.
+> This API doesn't simulate anything a device does. It doesn't check whether the element is disabled, blocked by `pointerEvents` or non-editable, so a test can pass for behavior that can't happen on a device. Use [User Event](./user-event.md) or [`fireEvent`](#fireevent) when they support your case.
 
 `handlerName` is the exact prop name, e.g. `onContentSizeChange`, not `contentSizeChange`. Any function prop can be called, not only `on*` handlers. The prop is looked up on the given element first, then on the composite components that render it, nearest first, up to the next host element. Handlers of parent host elements are never called. If no function prop with that name is found, or the element is unmounted, it throws.
 

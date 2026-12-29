@@ -8,7 +8,7 @@ Most tests that use `userEvent` keep working. The changes are mostly in `fireEve
 
 Choose how to switch:
 
-- **All tests at once**: [enable the modern event system](../api/event-systems.md#enable) in your Jest setup file.
+- **All tests at once**: [enable the modern event system](../api/event-systems.md#how-to-enable-the-modern-event-system) in your Jest setup file.
 - **One test file at a time**, for a large test suite: call `configure({ eventSystem: 'modern' })` at the top of each file you migrate. Once all files are migrated, move the call to your Jest setup file and add the `modern-types` import there. The import changes the types for the whole project, so don't add it earlier.
 
 Also turn on [`eventDiagnostics`](../api/configuration.md#eventdiagnostics-option) while you migrate:
@@ -45,7 +45,7 @@ await fireEvent.press(button); // The event sets `target` and `currentTarget`.
 
 ## 3. Use `UNSAFE_invokeHandler` for composite props and JavaScript callbacks
 
-Modern `fireEvent` calls only props of host elements. It throws for event types React Native doesn't dispatch natively, like `changeText` or your own prop names. Call those props with [`UNSAFE_invokeHandler`](../api/fire-event.md#unsafe-invoke-handler), or use [`fireEvent.changeText()`](../api/fire-event-modern.md#change-text) for a host `TextInput`.
+Modern `fireEvent` calls only props of host elements. It throws for event types React Native doesn't dispatch natively, like `changeText` or your own prop names. Call those props with [`UNSAFE_invokeHandler`](../api/fire-event.md#unsafe_invokehandler), or use [`fireEvent.changeText()`](../api/fire-event-modern.md#fireeventchangetext) for a host `TextInput`.
 
 ```ts
 // Before

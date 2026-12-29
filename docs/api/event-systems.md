@@ -13,17 +13,17 @@ RNTL has two APIs that trigger events, `userEvent` and `fireEvent`, and two even
 - **Modern** (recommended, added in v14.3.0): events work as in React Native. Tests are less likely to pass for behavior that can't happen in the app, and presses don't wait for timers. We plan to make it the default in the next major release.
 - **Legacy** (default in v14): the simplified system RNTL has used from the beginning.
 
-For a new project, [enable the modern one](#enable). For existing tests, follow the [migration guide](../guides/modern-events-migration.md).
+For a new project, [enable the modern one](#how-to-enable-the-modern-event-system). For existing tests, follow the [migration guide](../guides/modern-events-migration.md).
 
 To see which one a project uses, look for `configure({ eventSystem: 'modern' })` in its Jest setup files, and in the test file itself, because a file can set its own. Without it, tests use the legacy one.
 
 Each API has a reference page per event system:
 
-| API                    | Legacy                                                | Modern                                                |
-| ---------------------- | ----------------------------------------------------- | ----------------------------------------------------- |
-| `userEvent`            | [User Event](./user-event.md)                         | [User Event (modern)](./user-event-modern.md)         |
-| `fireEvent`            | [Fire Event](./fire-event.md)                         | [Fire Event (modern)](./fire-event-modern.md)         |
-| `UNSAFE_invokeHandler` | [Same in both](./fire-event.md#unsafe-invoke-handler) | [Same in both](./fire-event.md#unsafe-invoke-handler) |
+| API                    | Legacy                                               | Modern                                               |
+| ---------------------- | ---------------------------------------------------- | ---------------------------------------------------- |
+| `userEvent`            | [User Event](./user-event.md)                        | [User Event (modern)](./user-event-modern.md)        |
+| `fireEvent`            | [Fire Event](./fire-event.md)                        | [Fire Event (modern)](./fire-event-modern.md)        |
+| `UNSAFE_invokeHandler` | [Same in both](./fire-event.md#unsafe_invokehandler) | [Same in both](./fire-event.md#unsafe_invokehandler) |
 
 ## Key differences
 
@@ -101,9 +101,9 @@ A native event is dispatched as React Native does for its type:
 - **Bubbling events**: capture phase from the root down to the target (`on*Capture` props), then bubble phase from the target up to the root (`on*` props). Every handler on the path runs until one calls `event.stopPropagation()`.
 - **Direct events**: only the target's `on*` prop. No capture phase, no ancestors.
 
-See [Bubbling and direct events](#event-types) for the full lists.
+See [Bubbling and direct events](#bubbling-and-direct-events) for the full lists.
 
-The path holds only host elements, so props of composite components, like your own `onInputChange`, are never called. Use [`UNSAFE_invokeHandler`](./fire-event.md#unsafe-invoke-handler) for those. All handlers of one dispatch run in a single `act` call.
+The path holds only host elements, so props of composite components, like your own `onInputChange`, are never called. Use [`UNSAFE_invokeHandler`](./fire-event.md#unsafe_invokehandler) for those. All handlers of one dispatch run in a single `act` call.
 
 ```tsx
 import { fireEvent, render, screen } from '@testing-library/react-native';

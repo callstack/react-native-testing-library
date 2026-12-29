@@ -49,14 +49,14 @@ For this query, `getBy*` is the query variant, and `*ByRole` is the predicate.
 
 The query variants describe the expected number (and timing) of matching elements, so they differ in their return type.
 
-| Variant                                    | Assertion                     | Return type                           | Is Async? |
-| ------------------------------------------ | ----------------------------- | ------------------------------------- | --------- |
-| [`getBy*`](./queries.md#get-by)            | Exactly one matching element  | `TestInstance`                        | No        |
-| [`getAllBy*`](./queries.md#get-all-by)     | At least one matching element | `Array<TestInstance>`                 | No        |
-| [`queryBy*`](./queries.md#query-by)        | Zero or one matching element  | <code>TestInstance &#124; null</code> | No        |
-| [`queryAllBy*`](./queries.md#query-all-by) | No assertion                  | `Array<TestInstance>`                 | No        |
-| [`findBy*`](./queries.md#find-by)          | Exactly one matching element  | `Promise<TestInstance>`               | Yes       |
-| [`findAllBy*`](./queries.md#find-all-by)   | At least one matching element | `Promise<Array<TestInstance>>`        | Yes       |
+| Variant                                          | Assertion                     | Return type                           | Is Async? |
+| ------------------------------------------------ | ----------------------------- | ------------------------------------- | --------- |
+| [`getBy*`](./queries.md#getby-queries)           | Exactly one matching element  | `TestInstance`                        | No        |
+| [`getAllBy*`](./queries.md#getallby-queries)     | At least one matching element | `Array<TestInstance>`                 | No        |
+| [`queryBy*`](./queries.md#queryby-queries)       | Zero or one matching element  | <code>TestInstance &#124; null</code> | No        |
+| [`queryAllBy*`](./queries.md#queryallby-queries) | No assertion                  | `Array<TestInstance>`                 | No        |
+| [`findBy*`](./queries.md#findby-queries)         | Exactly one matching element  | `Promise<TestInstance>`               | Yes       |
+| [`findAllBy*`](./queries.md#findallby-queries)   | At least one matching element | `Promise<Array<TestInstance>>`        | Yes       |
 
 Queries work as implicit assertions on the number of matching elements and will throw an error when the assertion fails.
 
@@ -192,7 +192,7 @@ const element3 = screen.getByRole('button', { name: 'Hello', disabled: true });
 
 - `disabled`: You can filter elements by their disabled state (coming either from `aria-disabled` prop or `accessbilityState.disabled` prop). The possible values are `true` or `false`. Querying `disabled: false` will also match elements with `disabled: undefined` (see the [wiki](https://github.com/callstack/react-native-testing-library/wiki/Accessibility:-State) for more details).
   - See [React Native's accessibilityState](https://reactnative.dev/docs/accessibility#accessibilitystate) docs to learn more about the `disabled` state.
-  - This option can alternatively be expressed using the [`toBeEnabled()` / `toBeDisabled()`](./jest-matchers.md#tobeenabled) Jest matchers.
+  - This option can alternatively be expressed using the [`toBeEnabled()` / `toBeDisabled()`](./jest-matchers.md#tobeenabled--tobedisabled) Jest matchers.
 
 - `selected`: You can filter elements by their selected state (coming either from `aria-selected` prop or `accessbilityState.selected` prop). The possible values are `true` or `false`. Querying `selected: false` will also match elements with `selected: undefined` (see the [wiki](https://github.com/callstack/react-native-testing-library/wiki/Accessibility:-State) for more details).
   - See [React Native's accessibilityState](https://reactnative.dev/docs/accessibility#accessibilitystate) docs to learn more about the `selected` state.
@@ -200,7 +200,7 @@ const element3 = screen.getByRole('button', { name: 'Hello', disabled: true });
 
 * `checked`: You can filter elements by their checked state (coming either from `aria-checked` prop or `accessbilityState.checked` prop). The possible values are `true`, `false`, or `"mixed"`.
   - See [React Native's accessibilityState](https://reactnative.dev/docs/accessibility#accessibilitystate) docs to learn more about the `checked` state.
-  - This option can alternatively be expressed using the [`toBeChecked()` / `toBePartiallyChecked()`](./jest-matchers.md#tobechecked) Jest matchers.
+  - This option can alternatively be expressed using the [`toBeChecked()` / `toBePartiallyChecked()`](./jest-matchers.md#tobechecked--tobepartiallychecked) Jest matchers.
 
 * `busy`: You can filter elements by their busy state (coming either from `aria-busy` prop or `accessbilityState.busy` prop). The possible values are `true` or `false`. Querying `busy: false` will also match elements with `busy: undefined` (see the [wiki](https://github.com/callstack/react-native-testing-library/wiki/Accessibility:-State) for more details).
   - See [React Native's accessibilityState](https://reactnative.dev/docs/accessibility#accessibilitystate) docs to learn more about the `busy` state.
@@ -208,7 +208,7 @@ const element3 = screen.getByRole('button', { name: 'Hello', disabled: true });
 
 * `expanded`: You can filter elements by their expanded state (coming either from `aria-expanded` prop or `accessbilityState.expanded` prop). The possible values are `true` or `false`.
   - See [React Native's accessibilityState](https://reactnative.dev/docs/accessibility#accessibilitystate) docs to learn more about the `expanded` state.
-  - This option can alternatively be expressed using the [`toBeExpanded()` / `toBeCollapsed()`](./jest-matchers.md#tobeexpanded) Jest matchers.
+  - This option can alternatively be expressed using the [`toBeExpanded()` / `toBeCollapsed()`](./jest-matchers.md#tobeexpanded--tobecollapsed) Jest matchers.
 
 * `value`: Filter elements by their accessibility value, based on either `aria-valuemin`, `aria-valuemax`, `aria-valuenow`, `aria-valuetext` or `accessibilityValue` props. Accessiblity value conceptually consists of numeric `min`, `max` and `now` entries, as well as string `text` entry.
   - See React Native [accessibilityValue](https://reactnative.dev/docs/accessibility#accessibilityvalue) docs to learn more about the accessibility value concept.

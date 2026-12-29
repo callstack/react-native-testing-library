@@ -1,6 +1,6 @@
 # User Event interactions
 
-> **Default** in v14. The modern event system is recommended. [How to switch](./event-systems.md#enable). If your Jest setup calls `configure({ eventSystem: 'modern' })`, use the [modern version](./user-event-modern.md).
+> **Default** in v14. The modern event system is recommended. [How to switch](./event-systems.md#how-to-enable-the-modern-event-system). If your Jest setup calls `configure({ eventSystem: 'modern' })`, use the [modern version](./user-event-modern.md).
 
 ## Comparison with Fire Event API
 
@@ -274,7 +274,7 @@ Each scroll interaction consists of a mandatory drag scroll part, which simulate
 - `momentumY` - target vertical momentum scroll offset
 - `momentumX` - target horizontal momentum scroll offset
 - `contentSize` - passed to `ScrollView` events and enabling `FlatList` updates
-- `layoutMeasurement` - passed to `ScrollView` events and enabling `FlatList` updates. Defaults to the size from the last [`fireEvent.layout()`](./fire-event.md#layout) on the `ScrollView`, if any.
+- `layoutMeasurement` - passed to `ScrollView` events and enabling `FlatList` updates. Defaults to the size from the last [`fireEvent.layout()`](./fire-event.md#fireeventlayout) on the `ScrollView`, if any.
 
 User Event will generate several intermediate scroll steps to simulate user scroll interaction. Don't rely on the exact number or values of these scroll steps, as they might change in future versions.
 

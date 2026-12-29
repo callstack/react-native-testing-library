@@ -1,6 +1,6 @@
 # User Event interactions (modern)
 
-> **Recommended**, but not yet the default. [Enable it](./event-systems.md#enable) in your Jest setup. See the [legacy version](./user-event.md).
+> **Recommended**, but not yet the default. [Enable it](./event-systems.md#how-to-enable-the-modern-event-system) in your Jest setup. See the [legacy version](./user-event.md).
 
 _Added in v14.3.0_
 
@@ -217,7 +217,7 @@ Simulates clearing the content of a `TextInput`: focusing it, selecting all text
 
 ### Sequence of events
 
-Bubbling events also reach handlers of the ancestors of the `TextInput`, as in [`type()`](#type-sequence).
+Bubbling events also reach handlers of the ancestors of the `TextInput`, as in [`type()`](#sequence-of-events-2).
 
 **Entering the element**:
 
@@ -259,7 +259,7 @@ Simulates pasting `text` into a `TextInput`, replacing its content.
 
 ### Sequence of events
 
-Bubbling events also reach handlers of the ancestors of the `TextInput`, as in [`type()`](#type-sequence).
+Bubbling events also reach handlers of the ancestors of the `TextInput`, as in [`type()`](#sequence-of-events-2).
 
 **Entering the element**:
 
@@ -314,7 +314,7 @@ Pass options that match the scroll direction. Options for the other direction th
 
 Each scroll starts with a drag: the user moves the content with a finger to `y` or `x`. An optional momentum scroll can follow. In it, the content keeps moving to `momentumY` or `momentumX` after the finger lifts.
 
-The scroll starts at the current position of the `ScrollView`, initially `{ x: 0, y: 0 }`. Earlier `scrollTo()` calls, and [`fireEvent.scroll()`](./fire-event-modern.md#scroll) calls with a `contentOffset`, change this position.
+The scroll starts at the current position of the `ScrollView`, initially `{ x: 0, y: 0 }`. Earlier `scrollTo()` calls, and [`fireEvent.scroll()`](./fire-event-modern.md#fireeventscroll) calls with a `contentOffset`, change this position.
 
 ### Options
 
@@ -323,7 +323,7 @@ The scroll starts at the current position of the `ScrollView`, initially `{ x: 0
 - `momentumY`: target vertical offset of the momentum scroll.
 - `momentumX`: target horizontal offset of the momentum scroll.
 - `contentSize`: `contentSize` of the scroll events. Defaults to `{ width: 0, height: 0 }`.
-- `layoutMeasurement`: `layoutMeasurement` of the scroll events. Defaults to the size from the last [`fireEvent.layout()`](./fire-event-modern.md#layout) on the `ScrollView`, or `{ width: 0, height: 0 }`.
+- `layoutMeasurement`: `layoutMeasurement` of the scroll events. Defaults to the size from the last [`fireEvent.layout()`](./fire-event-modern.md#fireeventlayout) on the `ScrollView`, or `{ width: 0, height: 0 }`.
 
 To scroll a `FlatList` or another `VirtualizedList`, pass `contentSize` and `layoutMeasurement`, so it can update the rendered items.
 
@@ -394,7 +394,7 @@ As with a real assistive technology, the action must be reachable. It throws whe
 
 User Event calls handlers as React Native does:
 
-- Native events, like `focus`, `change` or `scroll`, pass a [`SyntheticEvent`](./event-systems.md#synthetic-event) to handlers. Bubbling events also reach the ancestors of the element, and direct events reach only the element. See [Dispatch](./event-systems.md#dispatch).
+- Native events, like `focus`, `change` or `scroll`, pass a [`SyntheticEvent`](./event-systems.md#syntheticevent) to handlers. Bubbling events also reach the ancestors of the element, and direct events reach only the element. See [Dispatch](./event-systems.md#dispatch).
 - Press callbacks (`onPressIn`, `onPressOut`, `onPress`, `onLongPress`) are called on the element that handles the press. See [Press events](./fire-event-modern.md#press-events).
 - Callbacks that components call from JavaScript, like `onChangeText(text)`, are called on the target element only, with the arguments React Native passes.
 

@@ -193,6 +193,7 @@ for (const generatedPath of generatedPaths) {
 fs.mkdirSync(generatedRoot, { recursive: true });
 
 const writtenPages = [];
+const sectionSlugs = new Map(pages.map((page) => [page.output, readSectionSlugs(page.source)]));
 
 for (const page of pages) {
   const sourcePath = path.join(sourceRoot, page.source);
@@ -317,6 +318,62 @@ function admonition(kind, title, body) {
   return `> ${label}\n${quotedBody}`;
 }
 
+/**
+ * Maps the section ids of a website page to the ids that GitHub gives the generated headings.
+ * Generated headings have no custom `{#id}`, so links to a custom id need the heading's own slug.
+ */
+function readSectionSlugs(source) {
+  const markdown = fs.readFileSync(path.join(sourceRoot, source), 'utf8').replace(/\r\n/g, '\n');
+  const slugs = new Map();
+  const slugCounts = new Map();
+
+  mapOutsideCodeBlocks(markdown, (text) => {
+    for (const [, heading] of text.matchAll(/^#{1,6} +(.+)$/gm)) {
+      const customId = heading.match(/\\?\{#([^}]+)\}/)?.[1];
+      const baseSlug = toGitHubSlug(heading.replace(/\\?\{#[^}]+\}/, ''));
+      const count = slugCounts.get(baseSlug) ?? 0;
+      slugCounts.set(baseSlug, count + 1);
+
+      const slug = count === 0 ? baseSlug : `${baseSlug}-${count}`;
+      slugs.set(customId ?? slug, slug);
+    }
+
+    return text;
+  });
+
+  return slugs;
+}
+
+function toGitHubSlug(heading) {
+  return heading
+    .replace(/<[^>]+>/g, '')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .trim()
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\p{M}_\s-]/gu, '')
+    .replace(/\s/g, '-');
+}
+
+function mapOutsideCodeBlocks(markdown, transform) {
+  return markdown
+    .split(/(^[ \t>]*```[\s\S]*?^[ \t>]*```[ \t]*$)/m)
+    .map((part, index) => (index % 2 === 0 ? transform(part) : part))
+    .join('');
+}
+
+function resolveSectionHash(hash, targetOutput, output) {
+  if (!hash) {
+    return '';
+  }
+
+  const slug = sectionSlugs.get(targetOutput)?.get(hash.slice(1));
+  if (slug == null) {
+    throw new Error(`Broken section link in ${output}: ${targetOutput} has no section "${hash}"`);
+  }
+
+  return `#${slug}`;
+}
+
 function rewriteInternalLinks(markdown, output) {
   const linkTargets = new Map([
     ['docs/api/events/user-event', 'api/user-event.md'],
@@ -348,19 +405,23 @@ function rewriteInternalLinks(markdown, output) {
     ['cookbook/advanced/network-requests', 'cookbook/network-requests.md'],
   ]);
 
-  return markdown.replace(/\]\(\/(?:14\.x\/)?([^)#]+)(#[^)]+)?\)/g, (match, target, hash = '') => {
-    const mapped = linkTargets.get(target);
+  return mapOutsideCodeBlocks(markdown, (text) =>
+    text
+      .replace(/\]\((#[^)]+)\)/g, (_, hash) => `](${resolveSectionHash(hash, output, output)})`)
+      .replace(/\]\(\/(?:14\.x\/)?([^)#]+)(#[^)]+)?\)/g, (match, target, hash) => {
+        const mapped = linkTargets.get(target);
 
-    if (!mapped) {
-      return match;
-    }
+        if (!mapped) {
+          return match;
+        }
 
-    const fromDirectory = path.posix.dirname(output);
-    const relative = path.posix.relative(fromDirectory, mapped);
-    const normalized = relative.startsWith('.') ? relative : `./${relative}`;
+        const fromDirectory = path.posix.dirname(output);
+        const relative = path.posix.relative(fromDirectory, mapped);
+        const normalized = relative.startsWith('.') ? relative : `./${relative}`;
 
-    return `](${normalized}${hash})`;
-  });
+        return `](${normalized}${resolveSectionHash(hash, mapped, output)})`;
+      }),
+  );
 }
 
 function buildReadme(pages) {

@@ -1,6 +1,6 @@
 # Fire Event API (modern)
 
-> **Recommended**, but not yet the default. [Enable it](./event-systems.md#enable) in your Jest setup. See the [legacy version](./fire-event.md).
+> **Recommended**, but not yet the default. [Enable it](./event-systems.md#how-to-enable-the-modern-event-system) in your Jest setup. See the [legacy version](./fire-event.md).
 
 _Added in v14.3.0_
 
@@ -24,7 +24,7 @@ type FireEventData = {
 ```
 
 - `instance`: the element to fire the event on.
-- `eventType`: the React Native event name, without the `on` prefix, e.g. `'focus'`. See [Event types](#event-type).
+- `eventType`: the React Native event name, without the `on` prefix, e.g. `'focus'`. See [Event types](#event-types).
 - `event`: the data for the event, usually only `nativeEvent`. See [Event data](#event-data).
 
 ```tsx
@@ -41,7 +41,7 @@ test('fires focus', async () => {
 });
 ```
 
-Handlers receive a [`SyntheticEvent`](./event-systems.md#synthetic-event). Bubbling events, like `focus`, also reach ancestors; direct events, like `layout`, reach only the element. See [Dispatch](./event-systems.md#dispatch).
+Handlers receive a [`SyntheticEvent`](./event-systems.md#syntheticevent). Bubbling events, like `focus`, also reach ancestors; direct events, like `layout`, reach only the element. See [Dispatch](./event-systems.md#dispatch).
 
 `fireEvent` runs inside async `act`, so state updates are rendered when the promise resolves. It resolves to `undefined`.
 
@@ -141,7 +141,7 @@ test('scrolls the list', async () => {
 ```
 
 > [!NOTE]
-> Prefer the User Event [`scrollTo()`](./user-event-modern.md#scroll-to) helper for `ScrollView`, `FlatList` and `SectionList`. It fires the drag and momentum events of a scroll gesture.
+> Prefer the User Event [`scrollTo()`](./user-event-modern.md#scrollto) helper for `ScrollView`, `FlatList` and `SectionList`. It fires the drag and momentum events of a scroll gesture.
 
 ### `fireEvent.layout`
 
@@ -173,7 +173,7 @@ test('measures the box', async () => {
 });
 ```
 
-The layout size is saved, so later [scroll events](#scroll) and [`userEvent.scrollTo()`](./user-event-modern.md#scroll-to) on the same `ScrollView` use it as `layoutMeasurement`.
+The layout size is saved, so later [scroll events](#fireeventscroll) and [`userEvent.scrollTo()`](./user-event-modern.md#scrollto) on the same `ScrollView` use it as `layoutMeasurement`.
 
 ## `UNSAFE_invokeHandler`
 
@@ -187,7 +187,7 @@ function UNSAFE_invokeHandler(
 ): Promise<unknown>;
 ```
 
-Calls a handler prop directly, with any arguments, for callbacks that no event reaches. It works the same in both event systems. See [`UNSAFE_invokeHandler`](./fire-event.md#unsafe-invoke-handler) for when to use it, how it finds the prop and when it throws.
+Calls a handler prop directly, with any arguments, for callbacks that no event reaches. It works the same in both event systems. See [`UNSAFE_invokeHandler`](./fire-event.md#unsafe_invokehandler) for when to use it, how it finds the prop and when it throws.
 
 ```tsx
 import { render, screen, UNSAFE_invokeHandler } from '@testing-library/react-native';
@@ -221,15 +221,15 @@ Pass the event type as React Native names it, without the `on` prefix: `'focus'`
 
 The event type must be one of:
 
-- A native event type React Native knows. See [Bubbling and direct events](./event-systems.md#event-types).
+- A native event type React Native knows. See [Bubbling and direct events](./event-systems.md#bubbling-and-direct-events).
 - A Pressability event type: `press`, `pressIn`, `pressOut` or `longPress`. See [Press events](#press-events).
 - Any other name, with `dispatch` in the event data. See [Custom events](#custom-events).
 
-`changeText` isn't a native event: `TextInput` calls `onChangeText` from JavaScript. Use [`fireEvent.changeText()`](#change-text) or [`userEvent.type()`](./user-event-modern.md#type) instead.
+`changeText` isn't a native event: `TextInput` calls `onChangeText` from JavaScript. Use [`fireEvent.changeText()`](#fireeventchangetext) or [`userEvent.type()`](./user-event-modern.md#type) instead.
 
 ### Event data
 
-Handlers always receive a [`SyntheticEvent`](./event-systems.md#synthetic-event). The event data you pass sets some of its fields:
+Handlers always receive a [`SyntheticEvent`](./event-systems.md#syntheticevent). The event data you pass sets some of its fields:
 
 - `nativeEvent`: becomes `event.nativeEvent`. Defaults to `{}`. Some event types get a [default payload](#default-payloads).
 - `timeStamp`: becomes `event.timeStamp`. Defaults to `nativeEvent.timeStamp` or `nativeEvent.timestamp`, then to `performance.now()`. [Press events](#press-events) don't use the `nativeEvent` timestamps.
@@ -267,8 +267,8 @@ These event types get the payload a device would send, with the `nativeEvent` yo
 
 - Touch events (`touchStart`, `touchMove`, `touchEnd`, `touchCancel`) and [press events](#press-events) get a touch at `0, 0`. The touch has `identifier`, `locationX`, `locationY`, `pageX`, `pageY`, `target` and `timestamp`. `changedTouches` holds it, and `touches` holds it only for `touchStart`, `touchMove`, `pressIn` and `longPress`. Pass `changedTouches` or `touches` to replace them.
 - Scroll events (`scroll`, `scrollBeginDrag`, `scrollEndDrag`, `momentumScrollBegin`, `momentumScrollEnd`) get:
-  - `contentOffset`: the current scroll position of the `ScrollView`. It starts at `{ x: 0, y: 0 }` and changes with each scroll event that passes a `contentOffset`, and with [`userEvent.scrollTo()`](./user-event-modern.md#scroll-to).
-  - `layoutMeasurement`: the `ScrollView` size from its last [`layout` event](#layout), or `{ width: 0, height: 0 }`.
+  - `contentOffset`: the current scroll position of the `ScrollView`. It starts at `{ x: 0, y: 0 }` and changes with each scroll event that passes a `contentOffset`, and with [`userEvent.scrollTo()`](./user-event-modern.md#scrollto).
+  - `layoutMeasurement`: the `ScrollView` size from its last [`layout` event](#fireeventlayout), or `{ width: 0, height: 0 }`.
   - `contentSize` (`{ width: 0, height: 0 }`), `contentInset` (all `0`), `velocity` (`{ x: 0, y: 0 }`), `responderIgnoreScroll: true` and `target: 0`.
 
 Other event types, and any event fired with `dispatch`, get `nativeEvent` exactly as you pass it.
@@ -390,7 +390,7 @@ Fired this way, `press` is a native event and skips the [Press events](#press-ev
 
 ### TypeScript
 
-Import `@testing-library/react-native/modern-types` in your Jest setup file to type-check `fireEvent` arguments for the modern event system. It rejects unknown event types without `dispatch`, more than one event argument, and keys other than `nativeEvent`, `timeStamp` and `dispatch`. See [How to enable the modern event system](./event-systems.md#enable) for the setup.
+Import `@testing-library/react-native/modern-types` in your Jest setup file to type-check `fireEvent` arguments for the modern event system. It rejects unknown event types without `dispatch`, more than one event argument, and keys other than `nativeEvent`, `timeStamp` and `dispatch`. See [How to enable the modern event system](./event-systems.md#how-to-enable-the-modern-event-system) for the setup.
 
 ## Next
 
