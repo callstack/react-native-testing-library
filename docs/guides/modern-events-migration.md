@@ -48,6 +48,26 @@ await fireEvent.press(button, { nativeEvent: { pageX: 20 } });
 await fireEvent.press(button); // The event sets `target` and `currentTarget`.
 ```
 
+Common keys to change:
+
+- **`preventDefault`, `stopPropagation` and `persist`**: remove them, also when they are mocks. The event has these methods.
+- **`type`, `target` and `currentTarget`**: remove them. The event sets them.
+- **Payload keys**, such as `key`, `shiftKey` and `pageX`: move them to `nativeEvent`. Handlers must also read them from `event.nativeEvent`.
+
+If a test asserts that a mocked `preventDefault` was called, check the event that the handler got instead:
+
+```ts
+// Before
+const preventDefault = jest.fn();
+await fireEvent.press(link, { preventDefault });
+expect(preventDefault).toHaveBeenCalled();
+// After: `onPress` is a mock that calls `event.preventDefault()`
+await fireEvent.press(link);
+expect(onPress.mock.calls[0][0].defaultPrevented).toBe(true);
+```
+
+If the component handles the event itself, so the test can't get the event, assert the visible result instead.
+
 ## 3. Update assertions on the event
 
 Handlers now get a full [`SyntheticEvent`](../api/event-systems.md#syntheticevent), not the object you pass. An assertion on the exact event object fails, so check only the fields that matter.
