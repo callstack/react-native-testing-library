@@ -352,7 +352,6 @@ function readSectionSlugs(source) {
 
 function toGitHubSlug(heading) {
   return heading
-    .replace(/<[^>]+>/g, '')
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
     .trim()
     .toLowerCase()
