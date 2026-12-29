@@ -162,38 +162,46 @@ export type TouchResponderKind = 'pressabilityConfig' | 'pressHandlers' | 'respo
 export type TouchResponder = {
   instance: TestInstance;
   kind: TouchResponderKind;
+  isCapture?: boolean;
 };
 
-// External fact: in React Native, the first element from the hit target to the root that returns
-// `true` from `onStartShouldSetResponder` gets the touch. A disabled `Pressable` declines it. The
-// Jest preset mocks `Text` and `TextInput`, so their host elements get `onPress*` props instead of
-// responder props.
+// External fact: React Native asks `onStartShouldSetResponderCapture` from the root to the hit
+// target, then `onStartShouldSetResponder` back to the root. The first `true` gets the touch. A
+// disabled `Pressable` declines it. The Jest preset mocks `Text` and `TextInput`, so their host
+// elements get `onPress*` props instead of responder props.
 export function findTouchResponder(
   path: TestInstance[],
   init?: CreateEventInit,
 ): TouchResponder | null {
   const event = createResponderEvent('startShouldSetResponder', init);
   getEventInternals(event).target = path[0];
+  for (let i = path.length - 1; i >= 0; i -= 1) {
+    const node = path[i];
+    const handler = getEventHandlerByName(node.props, 'onStartShouldSetResponderCapture');
+    if (handler != null && asksForTouch(node, handler, event)) {
+      return { instance: node, kind: getTouchResponderKind(node), isCapture: true };
+    }
+  }
+
   for (const node of path) {
     const handler = getEventHandlerByName(node.props, 'onStartShouldSetResponder');
     if (handler == null) {
       if (claimsTouchWithoutResponder(node)) {
         return { instance: node, kind: 'pressHandlers' };
       }
-    } else {
-      getEventInternals(event).currentTarget = node;
-      const claimsTouch = handler.call(node, event);
-      getEventInternals(event).currentTarget = null;
-      if (claimsTouch) {
-        return {
-          instance: node,
-          kind: getTouchResponderKind(node),
-        };
-      }
+    } else if (asksForTouch(node, handler, event)) {
+      return { instance: node, kind: getTouchResponderKind(node) };
     }
   }
 
   return null;
+}
+
+function asksForTouch(node: TestInstance, handler: EventHandler, event: ResponderEvent): boolean {
+  getEventInternals(event).currentTarget = node;
+  const claimsTouch = handler.call(node, event);
+  getEventInternals(event).currentTarget = null;
+  return Boolean(claimsTouch);
 }
 
 // External fact: the root `Svg` of `react-native-svg` has both responder handlers and `onPress` on its
@@ -226,16 +234,17 @@ export function ensurePressabilityConfigIsAvailable(): void {
 export type PressDiagnostics = {
   displayNoneBlocker: TestInstance | null;
   skippedTargets: TestInstance[];
+  capturingResponder: TestInstance | null;
 };
 
 export function getPressDiagnostics(
   instance: TestInstance,
-  responder: TestInstance | null,
+  responder: TouchResponder | null,
 ): PressDiagnostics {
   const displayNoneBlocker = getDisplayNoneBlocker(instance);
   const skippedTargets: TestInstance[] = [];
   let current: TestInstance | null = instance;
-  while (current != null && current !== responder) {
+  while (current != null && current !== responder?.instance) {
     if (hasPressEventHandler(current.props) || current.props.onStartShouldSetResponder) {
       skippedTargets.push(current);
     }
@@ -247,7 +256,9 @@ export function getPressDiagnostics(
     skippedTargets.push(instance);
   }
 
-  return { displayNoneBlocker, skippedTargets };
+  const capturingResponder =
+    responder?.isCapture && skippedTargets.length > 0 ? responder.instance : null;
+  return { displayNoneBlocker, skippedTargets, capturingResponder };
 }
 
 // External fact: Pressability checks `disabled` only when the touch starts, so a `Pressable` that

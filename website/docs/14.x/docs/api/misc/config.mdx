@@ -55,6 +55,7 @@ A warning is logged in these cases:
 - The element is a disabled `Switch` and the event is `change` (modern event system only).
 - The element that handles the press has no callback for it, e.g. `fireEvent.press` on a `Pressable` with only `onLongPress` (modern event system only). No warning is logged when an element declines the touch.
 - `fireEvent.press` is used on an element that handles touches with its own responder handlers, like a `PanResponder` (modern event system only). Use `userEvent.press()` instead.
+- An ancestor takes the touch with `onStartShouldSetResponderCapture`, so a descendant with press handlers doesn't get it (modern event system only). The warning shows the element that captures the touch.
 
 A `userEvent` interaction, like `press()` or `type()`, dispatches several events. It warns only when none of them called a handler. For example, `longPress()` on an element that has only `onPress` warns, because `longPress()` doesn't dispatch a `press` event.
 

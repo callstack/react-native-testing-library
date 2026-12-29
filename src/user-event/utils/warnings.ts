@@ -41,6 +41,7 @@ function getUnhandledInteractionWarning({
   eventNames,
   skippedTargets,
   displayNoneBlocker,
+  capturingResponder,
 }: Interaction): EventWarning | null {
   const summary = `${name}() interaction did not call any event handlers.`;
 
@@ -68,6 +69,14 @@ function getUnhandledInteractionWarning({
       };
     case undefined:
       break;
+  }
+
+  if (capturingResponder != null) {
+    return {
+      message: `${summary} An ancestor captured the touch with "onStartShouldSetResponderCapture".`,
+      elements: skippedTargets,
+      touchCapturers: [capturingResponder],
+    };
   }
 
   if (eventNames.length === 0) {

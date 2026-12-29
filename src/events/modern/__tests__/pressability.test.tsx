@@ -1,5 +1,13 @@
 import * as React from 'react';
-import { PanResponder, Pressable, Text, TouchableOpacity, View } from 'react-native';
+import {
+  FlatList,
+  PanResponder,
+  Pressable,
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import type { TestInstance } from 'test-renderer';
 
 import { render, screen } from '../../..';
@@ -247,6 +255,96 @@ test('findTouchResponder passes a negotiation event to each element that it asks
   expect(events[0].touchHistory.numberActiveTouches).toBe(1);
 });
 
+test('findTouchResponder asks the capture phase from the root, before the bubble phase', async () => {
+  const calls: string[] = [];
+  const decline = (name: string) => () => {
+    calls.push(name);
+    return false;
+  };
+  const responderProps = (id: string) => ({
+    onStartShouldSetResponderCapture: decline(`${id}.capture`),
+    onStartShouldSetResponder: decline(`${id}.bubble`),
+  });
+  await render(
+    <View {...responderProps('parent')}>
+      <View testID="child" {...responderProps('child')} />
+    </View>,
+  );
+
+  findTouchResponder(getTouchPath(screen.getByTestId('child')));
+
+  expect(calls).toEqual(['parent.capture', 'child.capture', 'child.bubble', 'parent.bubble']);
+});
+
+test('findTouchResponder gives the touch to the outermost element that captures it', async () => {
+  const captures: unknown[] = [];
+  const onBubble = jest.fn(() => true);
+  const capture = (gestureEvent: object) => {
+    const { type, target, currentTarget } = gestureEvent as ResponderEvent;
+    captures.push({ type, target, currentTarget });
+    return true;
+  };
+  await render(
+    <View testID="outer" onStartShouldSetResponderCapture={capture}>
+      <View onStartShouldSetResponderCapture={capture} onStartShouldSetResponder={onBubble}>
+        <Text>Press me</Text>
+      </View>
+    </View>,
+  );
+  const hitTarget = screen.getByText('Press me');
+
+  const responder = findTouchResponder(getTouchPath(hitTarget));
+
+  const outer = screen.getByTestId('outer');
+  expect(responder).toEqual({
+    instance: outer,
+    kind: 'responderHandlers',
+    isCapture: true,
+  });
+  expect(captures).toEqual([
+    { type: 'startShouldSetResponder', target: hitTarget, currentTarget: outer },
+  ]);
+  expect(onBubble).not.toHaveBeenCalled();
+});
+
+test.each([undefined, 'always', 'handled', 'never'] as const)(
+  'a press reaches a Pressable in a ScrollView and a FlatList with keyboardShouldPersistTaps=%s',
+  async (keyboardShouldPersistTaps) => {
+    const { ScrollView: ActualScrollView } = {
+      ScrollView: jest.requireActual<{ default: typeof ScrollView }>(
+        'react-native/Libraries/Components/ScrollView/ScrollView',
+      ).default,
+    };
+    const calls: string[] = [];
+    const renderButton = (id: string) => (
+      <Pressable onPress={() => calls.push(id)}>
+        <Text>{id}</Text>
+      </Pressable>
+    );
+    await render(
+      <>
+        <ScrollView keyboardShouldPersistTaps={keyboardShouldPersistTaps}>
+          {renderButton('mocked')}
+        </ScrollView>
+        <ActualScrollView keyboardShouldPersistTaps={keyboardShouldPersistTaps}>
+          {renderButton('actual')}
+        </ActualScrollView>
+        <FlatList
+          keyboardShouldPersistTaps={keyboardShouldPersistTaps}
+          data={['list']}
+          renderItem={({ item }) => renderButton(item)}
+        />
+      </>,
+    );
+
+    for (const id of ['mocked', 'actual', 'list']) {
+      await touch(screen.getByText(id), 'press');
+    }
+
+    expect(calls).toEqual(['mocked', 'actual', 'list']);
+  },
+);
+
 test('findTouchResponder classifies Pressable as pressabilityConfig and mocked hosts as pressHandlers', async () => {
   await render(
     <Pressable testID="pressable" onPress={jest.fn()}>
@@ -279,6 +377,7 @@ test('getPressDiagnostics returns the display: none blocker and the skipped elem
   expect(getPressDiagnostics(screen.getByText('Press me', options), null)).toEqual({
     displayNoneBlocker: screen.getByTestId('hider', options),
     skippedTargets: [screen.getByTestId('pressable', options)],
+    capturingResponder: null,
   });
 });
 
@@ -293,6 +392,7 @@ test('getPressDiagnostics skips the pressed element when no element can receive 
   expect(getPressDiagnostics(text, null)).toEqual({
     displayNoneBlocker: null,
     skippedTargets: [text],
+    capturingResponder: null,
   });
 });
 
@@ -303,7 +403,11 @@ test('getPressDiagnostics returns nothing for a press that reaches the responder
     </Pressable>,
   );
 
-  expect(
-    getPressDiagnostics(screen.getByText('Press me'), screen.getByTestId('pressable')),
-  ).toEqual({ displayNoneBlocker: null, skippedTargets: [] });
+  const text = screen.getByText('Press me');
+
+  expect(getPressDiagnostics(text, findTouchResponder(getTouchPath(text)))).toEqual({
+    displayNoneBlocker: null,
+    skippedTargets: [],
+    capturingResponder: null,
+  });
 });

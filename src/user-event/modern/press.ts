@@ -37,12 +37,13 @@ export async function emitPressEvents(
   const path = getTouchPath(instance);
   const touchResponder = findTouchResponder(path);
   if (getConfig().eventDiagnostics) {
-    const { skippedTargets, displayNoneBlocker } = getPressDiagnostics(
+    const { skippedTargets, displayNoneBlocker, capturingResponder } = getPressDiagnostics(
       instance,
-      touchResponder?.instance ?? null,
+      touchResponder,
     );
     interaction.skippedTargets.push(...skippedTargets);
     interaction.displayNoneBlocker = displayNoneBlocker;
+    interaction.capturingResponder = capturingResponder;
   }
 
   if (touchResponder == null) {

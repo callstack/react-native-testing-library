@@ -14,6 +14,7 @@ export type EventWarning = {
   elements: TestInstance[];
   pointerEventsBlockers?: TestInstance[];
   displayNoneBlockers?: TestInstance[];
+  touchCapturers?: TestInstance[];
 };
 
 export function logEventWarning({
@@ -21,6 +22,7 @@ export function logEventWarning({
   elements,
   pointerEventsBlockers = [],
   displayNoneBlockers = [],
+  touchCapturers = [],
 }: EventWarning) {
   const header =
     `${message}\n` +
@@ -29,17 +31,15 @@ export function logEventWarning({
     .map((element) => element.toJSON())
     .filter((json) => json != null)
     .map((json) => redent(formatJson(json), 2));
-  const blockersWithoutChildren = [...new Set(pointerEventsBlockers)].map((blocker) =>
-    redent(formatElement(blocker), 2),
+  logger.warn(
+    [
+      header,
+      ...elementBlocks,
+      ...formatSection('Hidden by:', displayNoneBlockers),
+      ...formatSection('Blocked by:', pointerEventsBlockers),
+      ...formatSection('Captured by:', touchCapturers),
+    ].join('\n\n'),
   );
-  const blockerSection =
-    blockersWithoutChildren.length > 0 ? ['Blocked by:', ...blockersWithoutChildren] : [];
-  const hidersWithoutChildren = [...new Set(displayNoneBlockers)].map((hider) =>
-    redent(formatElement(hider), 2),
-  );
-  const hiderSection =
-    hidersWithoutChildren.length > 0 ? ['Hidden by:', ...hidersWithoutChildren] : [];
-  logger.warn([header, ...elementBlocks, ...hiderSection, ...blockerSection].join('\n\n'));
 }
 
 export const UNMOUNTED_ELEMENT_HINT = 'Query the element again after the update that removed it.';
@@ -103,4 +103,9 @@ export function formatDisabledTargets(targets: TestInstance[]): string {
   }
 
   return targets.length === 1 ? 'a disabled element' : 'disabled elements';
+}
+
+function formatSection(title: string, instances: TestInstance[]): string[] {
+  const elements = [...new Set(instances)].map((instance) => redent(formatElement(instance), 2));
+  return elements.length > 0 ? [title, ...elements] : [];
 }

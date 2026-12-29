@@ -585,6 +585,28 @@ describe('modern event system', () => {
     `);
   });
 
+  test.each(['press', 'longPress'] as const)(
+    'warns when an ancestor captures the touch of %s()',
+    async (method) => {
+      await render(
+        <View testID="wrapper" onStartShouldSetResponderCapture={() => true}>
+          <Pressable onPress={jest.fn()}>
+            <Text>Trigger</Text>
+          </Pressable>
+        </View>,
+      );
+      const user = userEvent.setup();
+
+      await user[method](screen.getByText('Trigger'));
+
+      expect(warnSpy).toHaveBeenCalledTimes(1);
+      expect(warnSpy.mock.calls[0][0]).toContain(
+        `${method}() interaction did not call any event handlers. An ancestor captured the touch with "onStartShouldSetResponderCapture".`,
+      );
+      expect(warnSpy.mock.calls[0][0]).toContain('Captured by:');
+    },
+  );
+
   test('does not warn when a responder without Pressability has a responder handler', async () => {
     const onResponderRelease = jest.fn();
     await render(

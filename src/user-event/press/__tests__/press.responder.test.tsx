@@ -208,6 +208,66 @@ describe('modern event system', () => {
     expect(onRelease).toHaveBeenCalledTimes(1);
   });
 
+  test.each(['press', 'longPress'] as const)(
+    '%s() does not reach a Pressable when a View captures the touch',
+    async (action) => {
+      const onPress = jest.fn();
+      const onRelease = jest.fn();
+      await render(
+        <View onStartShouldSetResponderCapture={() => true} onResponderRelease={onRelease}>
+          <Pressable onPress={onPress} onLongPress={onPress}>
+            <Text>Press me</Text>
+          </Pressable>
+        </View>,
+      );
+
+      await userEvent.setup()[action](screen.getByText('Press me'));
+
+      expect(onPress).not.toHaveBeenCalled();
+      expect(onRelease).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  test('press() and fireEvent.press() do not reach a Pressable when a PanResponder captures the touch', async () => {
+    const onPress = jest.fn();
+    const onRelease = jest.fn();
+    const { panHandlers } = PanResponder.create({
+      onStartShouldSetPanResponderCapture: () => true,
+      onPanResponderRelease: onRelease,
+    });
+    await render(
+      <View {...panHandlers}>
+        <Pressable onPress={onPress}>
+          <Text>Press me</Text>
+        </Pressable>
+      </View>,
+    );
+
+    await userEvent.setup().press(screen.getByText('Press me'));
+    await fireEvent.press(screen.getByText('Press me'));
+
+    expect(onPress).not.toHaveBeenCalled();
+    expect(onRelease).toHaveBeenCalledTimes(1);
+  });
+
+  test('press() reaches a Pressable when the capture handlers decline the touch', async () => {
+    const onPress = jest.fn();
+    const { panHandlers } = PanResponder.create({
+      onStartShouldSetPanResponderCapture: () => false,
+    });
+    await render(
+      <View {...panHandlers}>
+        <Pressable onPress={onPress}>
+          <Text>Press me</Text>
+        </Pressable>
+      </View>,
+    );
+
+    await userEvent.setup().press(screen.getByText('Press me'));
+
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
   test('press on Pressable throws when NODE_ENV is not "test", because its press callbacks are not available', async () => {
     process.env = { ...originalEnv, NODE_ENV: 'development' };
     await render(<Pressable testID="pressable" onPress={jest.fn()} />);

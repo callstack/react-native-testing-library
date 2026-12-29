@@ -36,7 +36,6 @@ import { getTextChangeDispatchOptions } from './text-change';
 import { buildTouchPayload } from './touch-payload';
 import {
   warnAboutDroppedEvent,
-  warnAboutResponderWithoutPressability,
   warnAboutUnhandledEvent,
   warnAboutUnhandledPressabilityEvent,
 } from './warnings';
@@ -179,8 +178,7 @@ async function firePressabilityEvent(
 
   if (responder?.kind === 'responderHandlers') {
     ensurePressabilityConfigIsAvailable();
-    warnAboutResponderWithoutPressability(responder.instance, eventType);
-  } else {
-    warnAboutUnhandledPressabilityEvent(instance, eventType, responder?.instance ?? null);
   }
+
+  warnAboutUnhandledPressabilityEvent(instance, eventType, responder);
 }

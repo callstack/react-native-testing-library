@@ -197,7 +197,7 @@ expect(onChange).toHaveBeenCalled();
 
 Bubbling events now also reach ancestors, so check tests that assert a handler is not called.
 
-Press callbacks don't bubble: only one element handles a press, as on a device. For example, if you press a `TextInput` inside a `Pressable`, the `TextInput` handles the press, and the `Pressable`'s `onPress` isn't called. See [Press events](/docs/api/events/fire-event-modern#press-events).
+Press callbacks don't bubble: only one element handles a press, as on a device. For example, if you press a `TextInput` inside a `Pressable`, the `TextInput` handles the press, and the `Pressable`'s `onPress` isn't called. An ancestor that returns `true` from `onStartShouldSetResponderCapture` takes the press from its descendants. See [Press events](/docs/api/events/fire-event-modern#press-events).
 
 Elements that handle touches with their own responder handlers, like a `PanResponder` or a shape of `react-native-svg`, need `userEvent.press()`. Modern `fireEvent.press()` calls nothing on them:
 

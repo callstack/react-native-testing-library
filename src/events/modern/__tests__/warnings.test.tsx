@@ -666,6 +666,49 @@ describe('press', () => {
     expect(warnSpy).not.toHaveBeenCalled();
   });
 
+  test('warns when an ancestor captures the touch', async () => {
+    await render(
+      <View testID="wrapper" onStartShouldSetResponderCapture={() => true}>
+        <Pressable onPress={jest.fn()}>
+          <Text>Trigger</Text>
+        </Pressable>
+      </View>,
+    );
+
+    await fireEvent.press(screen.getByText('Trigger'));
+
+    expect(warnSpy).toHaveBeenCalledTimes(1);
+    expect(warnSpy.mock.calls[0][0]).toMatchInlineSnapshot(`
+      "Cannot fire the "press" event, as an ancestor captures the touch with "onStartShouldSetResponderCapture".
+      If this is intentional, you can disable this warning via \`configure({ eventDiagnostics: false })\`.
+
+        <View
+          accessible={true}
+        >
+          <Text>
+            Trigger
+          </Text>
+        </View>
+
+      Captured by:
+
+        <View
+          testID="wrapper"
+        />"
+    `);
+  });
+
+  test('suggests userEvent when the pressed element captures the touch itself', async () => {
+    const panResponder = PanResponder.create({ onStartShouldSetPanResponderCapture: () => true });
+    await render(<View testID="pan" {...panResponder.panHandlers} />);
+
+    await fireEvent.press(screen.getByTestId('pan'));
+
+    expect(getWarnings()).toEqual([
+      'Cannot fire the "press" event on an element that handles touches with its own responder handlers. Use userEvent.press() instead.',
+    ]);
+  });
+
   test.each([
     ['press', 'userEvent.press()'],
     ['pressIn', 'userEvent.press()'],

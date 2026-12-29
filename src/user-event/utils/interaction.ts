@@ -19,6 +19,7 @@ export class Interaction {
   readonly eventNames: string[] = [];
   readonly skippedTargets: TestInstance[] = [];
   displayNoneBlocker: TestInstance | null = null;
+  capturingResponder: TestInstance | null = null;
   hasCalledHandler = false;
   hasUpdatedNativeState = false;
   readonly wasTargetMountedAtStart: boolean;

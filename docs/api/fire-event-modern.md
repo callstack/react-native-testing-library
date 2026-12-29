@@ -266,13 +266,15 @@ test('fires a tap from touch events', async () => {
 `Pressable` and `Touchable*` components get `onPress`, `onPressIn`, `onPressOut` and `onLongPress` from React Native's Pressability, not from a native event. For the event types `press`, `pressIn`, `pressOut` and `longPress`, `fireEvent` does what a touch on a device does:
 
 1. **Hit testing**: the touch lands on the element, or on its nearest ancestor when `pointerEvents` blocks it. Nothing is called when `display: 'none'` hides the element.
-2. **Touch responder**: the first element from there up to the root that claims the touch becomes the responder:
+2. **Touch responder**: one element takes the touch and becomes the responder. First, each element from the root down to the one that was hit is asked with `onStartShouldSetResponderCapture`. The first one that returns `true` takes the touch from its descendants, e.g. a wrapper `View`, or a `PanResponder` with `onStartShouldSetPanResponderCapture`. The Jest preset mocks `ScrollView` without its responder handlers, so it doesn't take the touch to dismiss the keyboard.
+
+   Otherwise, the first element from the one that was hit up to the root that claims the touch becomes the responder:
    - `Pressable` and `Touchable*`, unless disabled. A disabled one declines, so the touch goes on to its ancestors.
    - Any other host element with a press callback prop, e.g. `Text` or a third-party native component. A disabled `Text` declines.
    - Any `TextInput`, even without press callbacks and even when not editable.
    - Any element whose own `onStartShouldSetResponder` returns `true`, e.g. a `PanResponder` or a shape of `react-native-svg`. It has no press callback that `fireEvent` can call, so use [`userEvent.press()`](./user-event-modern.md#press), which calls its responder handlers.
 
-   Each `onStartShouldSetResponder` receives a `startShouldSetResponder` event with the touch, as on a device, so it can read `event.nativeEvent` or `event.target`.
+   Each `onStartShouldSetResponderCapture` and `onStartShouldSetResponder` receives a `startShouldSetResponder` event with the touch, as on a device, so it can read `event.nativeEvent` or `event.target`.
 
 3. **Callback**: the responder's callback for the event type is called, e.g. `onPressIn` for `pressIn`. `Pressable` and `Touchable*` callbacks are read from Pressability's `testOnly_pressabilityConfig()`, which exists when `NODE_ENV` is `test`, as Jest sets it. If the responder has no such callback, nothing is called: ancestors don't get it.
 

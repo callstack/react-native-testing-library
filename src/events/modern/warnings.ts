@@ -11,7 +11,7 @@ import {
 } from '../shared/warnings';
 import type { DroppedEventReason } from './emitting-target';
 import type { EventTypeConfig, PressabilityEventType } from './event-types';
-import { getPressDiagnostics } from './pressability';
+import { getPressDiagnostics, type TouchResponder } from './pressability';
 
 export function warnAboutDroppedEvent(
   instance: TestInstance,
@@ -50,7 +50,7 @@ export function warnAboutUnhandledEvent(
 export function warnAboutUnhandledPressabilityEvent(
   instance: TestInstance,
   eventType: PressabilityEventType,
-  responder: TestInstance | null,
+  responder: TouchResponder | null,
 ) {
   if (!getConfig().eventDiagnostics) {
     return;
@@ -60,23 +60,6 @@ export function warnAboutUnhandledPressabilityEvent(
   if (warning != null) {
     logEventWarning(warning);
   }
-}
-
-export function warnAboutResponderWithoutPressability(
-  responder: TestInstance,
-  eventType: PressabilityEventType,
-) {
-  if (!getConfig().eventDiagnostics) {
-    return;
-  }
-
-  const alternative = eventType === 'longPress' ? 'userEvent.longPress()' : 'userEvent.press()';
-  logEventWarning({
-    message:
-      `Cannot fire the "${eventType}" event on an element that handles touches with its own ` +
-      `responder handlers. Use ${alternative} instead.`,
-    elements: [responder],
-  });
 }
 
 function getDroppedEventWarning(
@@ -99,9 +82,16 @@ function getDroppedEventWarning(
 function getUnhandledPressabilityEventWarning(
   instance: TestInstance,
   eventType: PressabilityEventType,
-  responder: TestInstance | null,
+  responder: TouchResponder | null,
 ): EventWarning | null {
-  const { displayNoneBlocker, skippedTargets } = getPressDiagnostics(instance, responder);
+  const { displayNoneBlocker, skippedTargets, capturingResponder } = getPressDiagnostics(
+    instance,
+    responder,
+  );
+  if (responder?.kind === 'responderHandlers' && capturingResponder == null) {
+    return getResponderWithoutPressabilityWarning(responder.instance, eventType);
+  }
+
   const blockedReason = getPressBlockedReason(skippedTargets, displayNoneBlocker);
   switch (blockedReason?.kind) {
     case 'displayNone':
@@ -114,11 +104,21 @@ function getUnhandledPressabilityEventWarning(
       break;
   }
 
+  if (capturingResponder != null) {
+    return {
+      message:
+        `Cannot fire the "${eventType}" event, as an ancestor captures the touch with ` +
+        `"onStartShouldSetResponderCapture".`,
+      elements: skippedTargets,
+      touchCapturers: [capturingResponder],
+    };
+  }
+
   const handlerName = getEventHandlerName(eventType);
   if (responder != null) {
     return {
       message: `No "${handlerName}" handler found on the touch responder.`,
-      elements: [responder],
+      elements: [responder.instance],
     };
   }
 
@@ -129,6 +129,19 @@ function getUnhandledPressabilityEventWarning(
   return {
     message: `No "${handlerName}" handler found on the element or its ancestors.`,
     elements: [instance],
+  };
+}
+
+function getResponderWithoutPressabilityWarning(
+  responder: TestInstance,
+  eventType: PressabilityEventType,
+): EventWarning {
+  const alternative = eventType === 'longPress' ? 'userEvent.longPress()' : 'userEvent.press()';
+  return {
+    message:
+      `Cannot fire the "${eventType}" event on an element that handles touches with its own ` +
+      `responder handlers. Use ${alternative} instead.`,
+    elements: [responder],
   };
 }
 
