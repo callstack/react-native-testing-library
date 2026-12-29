@@ -22,14 +22,6 @@ export function updateNativeStateFromEvent(
     return true;
   }
 
-  if (unprefixedEventType === 'change' && isEditableTextInput(instance)) {
-    const text = tryGetText(value);
-    if (text != null) {
-      nativeState.valueForInstance.set(instance, text);
-      return true;
-    }
-  }
-
   if (isScrollEventType(unprefixedEventType) && isHostScrollView(instance)) {
     const contentOffset = tryGetContentOffset(value);
     if (contentOffset) {
@@ -59,19 +51,6 @@ export function getNativeStateEventProps(
   }
 
   return undefined;
-}
-
-function tryGetText(event: unknown): string | null {
-  try {
-    const nativeEvent = getNativeEvent(event);
-    if (typeof nativeEvent?.text === 'string') {
-      return nativeEvent.text;
-    }
-  } catch {
-    // Do nothing
-  }
-
-  return null;
 }
 
 function tryGetContentOffset(event: unknown): Point | null {
@@ -113,13 +92,9 @@ function tryGetLayoutSize(event: unknown): Size | null {
 }
 
 function getNativeEventField(event: unknown, name: string) {
-  const field = getNativeEvent(event)?.[name];
-  return isObject(field) ? field : undefined;
-}
-
-function getNativeEvent(event: unknown) {
   const nativeEvent = isObject(event) ? event.nativeEvent : undefined;
-  return isObject(nativeEvent) ? nativeEvent : undefined;
+  const field = isObject(nativeEvent) ? nativeEvent[name] : undefined;
+  return isObject(field) ? field : undefined;
 }
 
 function toFiniteNumber(value: unknown): number {

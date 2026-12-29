@@ -10,9 +10,15 @@ export function getEventHandlerByEventType(
   options?: EventHandlerOptions,
 ): EventHandler | undefined {
   const eventHandlerName = getEventHandlerName(eventType);
+  if (!options?.matchUnprefixedName) {
+    return getEventHandlerByName(props, eventHandlerName);
+  }
+
   return (
-    getEventHandlerByName(props, eventHandlerName) ??
-    (options?.matchUnprefixedName ? getEventHandlerByName(props, eventType) : undefined)
+    getFunctionProp(props, eventHandlerName) ??
+    getFunctionProp(props, eventType) ??
+    getFunctionProp(props, `testOnly_${eventHandlerName}`) ??
+    getFunctionProp(props, `testOnly_${eventType}`)
   );
 }
 

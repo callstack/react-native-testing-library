@@ -15,8 +15,8 @@ type RegisteredEventSystem = Register extends { eventSystem: infer S extends Eve
   : 'legacy';
 
 type LegacyFireEvent = {
-  (instance: TestInstance, eventType: EventType, ...data: unknown[]): Promise<unknown>;
-  changeText: (instance: TestInstance, text: string) => Promise<unknown>;
+  (instance: TestInstance, eventType: EventType, ...data: unknown[]): Promise<undefined>;
+  changeText: (instance: TestInstance, text: string) => Promise<undefined>;
   press: (instance: TestInstance, eventProps?: EventProps) => Promise<void>;
   scroll: (instance: TestInstance, eventProps?: EventProps) => Promise<void>;
   layout: (instance: TestInstance, layout?: Partial<LayoutRectangle>) => Promise<void>;
@@ -52,19 +52,21 @@ async function fireEventImpl(
   instance: TestInstance,
   eventType: EventType,
   ...data: unknown[]
-): Promise<unknown> {
+): Promise<undefined> {
   if (isModern()) {
     const args = normalizeModernFireEventArgs(instance, eventType, data, fireEventImpl);
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- modern `fireEvent` validates the event at runtime
-    return await modernFireEvent(instance, args.eventType, args.event as FireEventData | undefined);
+    await modernFireEvent(instance, args.eventType, args.event as FireEventData | undefined);
+    return undefined;
   }
 
   return await legacyFireEvent(instance, eventType, ...data);
 }
 
-fireEventImpl.changeText = async (instance: TestInstance, text: string): Promise<unknown> => {
+fireEventImpl.changeText = async (instance: TestInstance, text: string): Promise<undefined> => {
   if (isModern()) {
-    return await modernFireEvent.changeText(instance, text);
+    await modernFireEvent.changeText(instance, text);
+    return undefined;
   }
 
   return await legacyFireEvent.changeText(instance, text);

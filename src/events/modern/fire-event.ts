@@ -117,12 +117,15 @@ async function fireEventInternal(
   const event = createEvent(eventType, { ...init, nativeEvent });
 
   // External fact: a device updates its native views before it emits the event.
-  const hasUpdatedNativeState = updateNativeStateFromEvent(target, eventType, event);
   const text = nativeEvent?.text;
+  const changedText =
+    eventType === 'change' && isHostTextInput(target) && typeof text === 'string' ? text : null;
+  const hasUpdatedNativeState =
+    changedText != null
+      ? updateNativeStateFromEvent(target, 'changeText', changedText)
+      : updateNativeStateFromEvent(target, eventType, event);
   const dispatchOptions =
-    eventType === 'change' && isHostTextInput(target) && typeof text === 'string'
-      ? getTextChangeDispatchOptions(text)
-      : undefined;
+    changedText != null ? getTextChangeDispatchOptions(changedText) : undefined;
   const hasCalledHandler = await dispatchEvent(target, event, dispatchOptions);
   if (!hasCalledHandler && !hasUpdatedNativeState) {
     const handlerName =

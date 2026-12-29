@@ -16,7 +16,7 @@ import {
 } from 'react-native';
 import type { TestInstance } from 'test-renderer';
 
-import { fireEvent, render, screen } from '../..';
+import { fireEvent, render, screen, userEvent } from '../..';
 import { configure } from '../../config';
 import { _console, logger } from '../../helpers/logger';
 import {
@@ -186,13 +186,42 @@ describe('"on" prefixed event types', () => {
       expect(testOnlyPress).not.toHaveBeenCalled();
     });
 
-    test('onChange saves value of TextInput in native state', async () => {
-      await render(<TextInput testID="input" />);
+    test('prefers an unprefixed handler prop to a testOnly_ prop', async () => {
+      const press = jest.fn();
+      const testOnlyOnPress = jest.fn();
+      // @ts-expect-error Intentionally passing such props
+      await render(<View testID="view" press={press} testOnly_onPress={testOnlyOnPress} />);
+
+      await fireEvent.press(screen.getByTestId('view'));
+
+      expect(press).toHaveBeenCalledTimes(1);
+      expect(testOnlyOnPress).not.toHaveBeenCalled();
+    });
+
+    test('change event does not change the text that userEvent.type() continues from', async () => {
+      const onChangeText = jest.fn();
+      await render(<TextInput testID="input" onChangeText={onChangeText} />);
       const input = screen.getByTestId('input');
 
-      await fireEvent(input, 'onChange', { nativeEvent: { text: 'new text' } });
+      await fireEvent(input, 'change', { nativeEvent: { text: 'abc' } });
+      await userEvent.type(input, 'z');
 
-      expect(nativeState.valueForInstance.get(input)).toBe('new text');
+      expect(onChangeText.mock.calls).toEqual([['z']]);
+    });
+
+    test('returns promises that are assignable to Promise<void>', async () => {
+      const onChangeText = jest.fn();
+      const onFocus = jest.fn();
+      await render(<TextInput testID="input" onChangeText={onChangeText} onFocus={onFocus} />);
+      const input = screen.getByTestId('input');
+      const changeText = (text: string): Promise<void> => fireEvent.changeText(input, text);
+      const focus = (): Promise<void> => fireEvent(input, 'focus');
+
+      await changeText('Hello');
+      await focus();
+
+      expect(onChangeText).toHaveBeenCalledWith('Hello');
+      expect(onFocus).toHaveBeenCalledTimes(1);
     });
 
     test('onScroll updates native state', async () => {
@@ -1120,7 +1149,7 @@ describe('fireEvent `change` on TextInput', () => {
     );
   });
 
-  test('calls onChangeText of a TextInput without onChange and does not warn (legacy: does not call it)', async () => {
+  test('calls onChangeText of a TextInput without onChange and does not warn (legacy: does not call it, and warns)', async () => {
     configure({ eventDiagnostics: true });
     const warn = jest.spyOn(logger, 'warn').mockImplementation(() => {});
     const onChangeText = jest.fn();
@@ -1129,9 +1158,9 @@ describe('fireEvent `change` on TextInput', () => {
 
     await fireEvent(input, 'change', textEvent);
 
-    expect(input).toHaveDisplayValue('Hello');
+    expect(input).toHaveDisplayValue(isModern() ? 'Hello' : '');
     expect(onChangeText.mock.calls).toEqual(isModern() ? [['Hello']] : []);
-    expect(warn).not.toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledTimes(isModern() ? 0 : 1);
     warn.mockRestore();
   });
 
@@ -1168,13 +1197,13 @@ describe('fireEvent `change` on TextInput', () => {
 });
 
 describe('native state', () => {
-  test('change event saves value of TextInput in native state', async () => {
+  test('change event saves value of TextInput in native state (legacy: does not save it)', async () => {
     await render(<TextInput testID="input" />);
     const input = screen.getByTestId('input');
 
     await fireEvent(input, 'change', { nativeEvent: { text: 'new text' } });
 
-    expect(nativeState.valueForInstance.get(input)).toBe('new text');
+    expect(nativeState.valueForInstance.get(input)).toBe(isModern() ? 'new text' : undefined);
   });
 
   test('change event without text or on non-editable TextInput does not save value', async () => {
