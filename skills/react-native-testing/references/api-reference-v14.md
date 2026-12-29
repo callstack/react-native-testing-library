@@ -354,7 +354,7 @@ await UNSAFE_invokeHandler(element, 'onContentSizeChange', 320, 1200);
 
 ### Modern event system
 
-_Added in v14.3.0._ Opt-in with `configure({ eventSystem: 'modern' })` in the Jest setup file. The signatures above describe the legacy event system, the default. In the modern one:
+_Added in v14.3.0._ Opt-in with `configure({ eventSystem: 'modern' })` in a Jest setup file, or in a single test file, which wins over the setup file. The signatures above describe the legacy event system, the default. In the modern one:
 
 - **One event object**: `fireEvent(element, eventType, { nativeEvent?, timeStamp?, dispatch? })`. Other keys and extra arguments throw. Handlers get a `SyntheticEvent`.
 - **No `on` prefix**: `'focus'`, not `'onFocus'`.

@@ -23,6 +23,15 @@ Check `@testing-library/react-native` version in the user's `package.json`:
 
 Use the version-specific reference for render patterns, fireEvent sync/async behavior, screen API, configuration, and dependencies.
 
+**Event system (v14.3.0+):** before you write or change `fireEvent` or `userEvent` code, look for `configure({ eventSystem: 'modern' })` in:
+
+1. The test file itself. A call there wins over the setup files.
+2. The Jest setup files (`setupFilesAfterEnv` in the Jest config).
+
+If you find it, follow [Modern event system](references/api-reference-v14.md#modern-event-system): `fireEvent` takes different arguments and `press()` doesn't wait. Otherwise the test uses the legacy event system, the default.
+
+The examples below are for v14, where `render`, `fireEvent` and `renderHook` are async. In v13 they are sync, so leave out their `await`.
+
 ## Query Priority
 
 Use in this order: `getByRole` > `getByLabelText` > `getByPlaceholderText` > `getByText` > `getByDisplayValue` > `getByTestId` (last resort).
@@ -52,15 +61,19 @@ await user.paste(textInput, 'pasted text'); // paste into TextInput
 await user.scrollTo(scrollView, { y: 100 }); // scroll
 ```
 
-`fireEvent` — use only when `userEvent` doesn't support the event. See version-specific reference for sync/async behavior:
+`fireEvent` — use only when `userEvent` doesn't support the event. Always `await` it in v14:
+
+```tsx
+await fireEvent.press(element);
+await fireEvent.changeText(textInput, 'new text');
+await fireEvent(element, 'blur');
+```
+
+In v13, `fireEvent` is sync:
 
 ```tsx
 fireEvent.press(element);
-fireEvent.changeText(textInput, 'new text');
-fireEvent(element, 'blur');
 ```
-
-**Event system (v14.3.0+):** look for `configure({ eventSystem: 'modern' })` in the project's Jest setup files. If it is there, follow [Modern event system](references/api-reference-v14.md#modern-event-system): `fireEvent` takes different arguments and `press()` doesn't wait. Otherwise the project uses the legacy event system, the default.
 
 ## Assertions (Jest Matchers)
 
@@ -113,13 +126,13 @@ For `*ByRole` to match, the element must be an accessibility element:
 
 ```tsx
 // Correct: action first, then wait for result
-fireEvent.press(button);
+await fireEvent.press(button);
 await waitFor(() => {
   expect(screen.getByText('Result')).toBeOnTheScreen();
 });
 
 // Better: use findBy* instead
-fireEvent.press(button);
+await fireEvent.press(button);
 expect(await screen.findByText('Result')).toBeOnTheScreen();
 ```
 
@@ -134,7 +147,7 @@ jest.useFakeTimers();
 
 test('with fake timers', async () => {
   const user = userEvent.setup();
-  render(<Component />);
+  await render(<Component />);
   await user.press(screen.getByRole('button'));
   // ...
 });
@@ -145,6 +158,7 @@ test('with fake timers', async () => {
 Wrap providers using `wrapper` option:
 
 ```tsx
+// v14: returns a promise, so call it with `await`
 function renderWithProviders(ui: React.ReactElement) {
   return render(ui, {
     wrapper: ({ children }) => (
