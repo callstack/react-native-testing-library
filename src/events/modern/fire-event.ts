@@ -1,6 +1,7 @@
 import type { TestInstance } from 'test-renderer';
 
 import { isInstanceMounted } from '../../helpers/component-tree';
+import { isHostTextInput } from '../../helpers/host-component-names';
 import { ensureInstanceForEvent } from '../shared/assertions';
 import { isActiveTouchEventType, isScrollEventType, isTouchEventType } from '../shared/event-types';
 import { getEventHandlerName } from '../shared/handler';
@@ -17,7 +18,6 @@ import {
   updateNativeStateFromEvent,
 } from '../shared/update-native-state';
 import { warnAboutUnmountedElement } from '../shared/warnings';
-import type { DispatchOptions } from './dispatch';
 import { dispatchEvent } from './dispatch';
 import { getEmittingTarget } from './emitting-target';
 import type { CreateEventInit, NativeEventPayload } from './event';
@@ -66,12 +66,8 @@ fireEvent.changeText = async (instance: TestInstance, text: string): Promise<voi
 
   const selection = { start: text.length, end: text.length };
   const payload = buildTextChangeNativeEvent(text, selection);
-  const options: FireEventInternalOptions = {
-    ...getTextChangeDispatchOptions(text),
-    reportedEventType: 'changeText',
-  };
 
-  await fireEventInternal(instance, 'change', { nativeEvent: payload }, options);
+  await fireEventInternal(instance, 'change', { nativeEvent: payload }, 'changeText');
 };
 
 fireEvent.press = async (instance: TestInstance, event: FireEventData = {}): Promise<void> => {
@@ -101,15 +97,11 @@ fireEvent.layout = async (
   await fireEventInternal(instance, 'layout', { nativeEvent: buildLayoutNativeEvent(layout) });
 };
 
-type FireEventInternalOptions = DispatchOptions & {
-  reportedEventType?: string;
-};
-
 async function fireEventInternal(
   instance: TestInstance,
   eventType: string,
   init: CreateEventInit,
-  { reportedEventType, ...dispatchOptions }: FireEventInternalOptions = {},
+  reportedEventType?: string,
 ): Promise<void> {
   if (!isInstanceMounted(instance)) {
     warnAboutUnmountedElement(instance, reportedEventType ?? eventType);
@@ -127,6 +119,11 @@ async function fireEventInternal(
 
   // External fact: a device updates its native views before it emits the event.
   const hasUpdatedNativeState = updateNativeStateFromEvent(target, eventType, event);
+  const text = nativeEvent?.text;
+  const dispatchOptions =
+    eventType === 'change' && isHostTextInput(target) && typeof text === 'string'
+      ? getTextChangeDispatchOptions(text)
+      : undefined;
   const hasCalledHandler = await dispatchEvent(target, event, dispatchOptions);
   if (!hasCalledHandler && !hasUpdatedNativeState) {
     const handlerName =

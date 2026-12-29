@@ -84,6 +84,8 @@ fireEvent.changeText: (instance: TestInstance, text: string) => Promise<void>;
 
 Changes the text of a host `TextInput` and calls its `onChange` and `onChangeText`. A non-editable `TextInput` (`editable={false}` or `readOnly`) keeps its value and gets no events.
 
+`fireEvent(input, 'change', { nativeEvent: { text } })` also calls both, but `onChange` gets only the `nativeEvent` you pass.
+
 ```tsx
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { TextInput } from 'react-native';

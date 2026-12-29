@@ -1094,6 +1094,78 @@ describe('fireEvent.changeText', () => {
   });
 });
 
+describe('fireEvent `change` on TextInput', () => {
+  const textEvent = { nativeEvent: { text: 'Hello' } };
+
+  test('calls onChangeText after onChange, before ancestors onChange (legacy: calls only onChange)', async () => {
+    const calls: string[] = [];
+    await render(
+      <View {...{ onChange: () => calls.push('parent.onChange') }}>
+        <TextInput
+          testID="input"
+          onChange={() => calls.push('input.onChange')}
+          onChangeText={(text) => calls.push(`input.onChangeText ${text}`)}
+        />
+      </View>,
+    );
+
+    await fireEvent(screen.getByTestId('input'), 'change', textEvent);
+
+    // External fact: in React Native, TextInput calls `onChangeText` from its `onChange`.
+    expect(calls).toEqual(
+      isModern()
+        ? ['input.onChange', 'input.onChangeText Hello', 'parent.onChange']
+        : ['input.onChange'],
+    );
+  });
+
+  test('calls onChangeText of a TextInput without onChange and does not warn (legacy: does not call it)', async () => {
+    configure({ eventDiagnostics: true });
+    const warn = jest.spyOn(logger, 'warn').mockImplementation(() => {});
+    const onChangeText = jest.fn();
+    await render(<TextInput testID="input" onChangeText={onChangeText} />);
+    const input = screen.getByTestId('input');
+
+    await fireEvent(input, 'change', textEvent);
+
+    expect(input).toHaveDisplayValue('Hello');
+    expect(onChangeText.mock.calls).toEqual(isModern() ? [['Hello']] : []);
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
+  test('calls onChangeText when fired on Text inside the TextInput (legacy: does not call it)', async () => {
+    const onChangeText = jest.fn();
+    await render(
+      <TextInput onChangeText={onChangeText}>
+        <Text>Nested</Text>
+      </TextInput>,
+    );
+
+    await fireEvent(screen.getByText('Nested'), 'change', textEvent);
+
+    expect(onChangeText.mock.calls).toEqual(isModern() ? [['Hello']] : []);
+  });
+
+  test('does not call onChangeText without a text in the event', async () => {
+    const onChangeText = jest.fn();
+    await render(<TextInput testID="input" onChangeText={onChangeText} />);
+
+    await fireEvent(screen.getByTestId('input'), 'change', emptyEvent);
+
+    expect(onChangeText).not.toHaveBeenCalled();
+  });
+
+  test('does not call onChangeText of an element other than TextInput', async () => {
+    const onChangeText = jest.fn();
+    await render(<View testID="view" {...{ onChangeText }} />);
+
+    await fireEvent(screen.getByTestId('view'), 'change', textEvent);
+
+    expect(onChangeText).not.toHaveBeenCalled();
+  });
+});
+
 describe('native state', () => {
   test('change event saves value of TextInput in native state', async () => {
     await render(<TextInput testID="input" />);
