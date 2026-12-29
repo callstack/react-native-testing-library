@@ -15,7 +15,7 @@ RNTL has two APIs that trigger events, `userEvent` and `fireEvent`, and two even
 
 For a new project, [enable the modern one](#enable). For existing tests, follow the [migration guide](../guides/modern-events-migration.md).
 
-To see which one a project uses, look for `configure({ eventSystem: 'modern' })` in its Jest setup file. Without it, the project uses the legacy one.
+To see which one a project uses, look for `configure({ eventSystem: 'modern' })` in its Jest setup files, and in the test file itself, because a file can set its own. Without it, tests use the legacy one.
 
 Each API has a reference page per event system:
 
@@ -53,7 +53,11 @@ configure({ eventSystem: 'modern' });
 
 Make sure your `tsconfig.json` includes the setup file. If it doesn't, TypeScript won't see the import, and you won't get the stricter checks.
 
-The option is described in [`eventSystem`](./configuration.md#eventsystem-option). If you have existing tests, some need changes: see [Migrate to Modern Events](../guides/modern-events-migration.md).
+See the [`eventSystem` option](./configuration.md#eventsystem-option) for details.
+
+## How to migrate existing tests
+
+Tests that use `userEvent` mostly keep working, but some `fireEvent` calls need changes. [Migrate to Modern Events](../guides/modern-events-migration.md) shows each change with before and after examples, and how to migrate one test file at a time.
 
 ## How modern events work
 
@@ -97,6 +101,8 @@ A native event is dispatched as React Native does for its type:
 - **Bubbling events**: capture phase from the root down to the target (`on*Capture` props), then bubble phase from the target up to the root (`on*` props). Every handler on the path runs until one calls `event.stopPropagation()`.
 - **Direct events**: only the target's `on*` prop. No capture phase, no ancestors.
 
+See [Bubbling and direct events](#event-types) for the full lists.
+
 The path holds only host elements, so props of composite components, like your own `onInputChange`, are never called. Use [`UNSAFE_invokeHandler`](./fire-event.md#unsafe-invoke-handler) for those. All handlers of one dispatch run in a single `act` call.
 
 ```tsx
@@ -119,6 +125,8 @@ test('runs capture and bubble phases', async () => {
   expect(calls).toEqual(['parent capture', 'target', 'parent']);
 });
 ```
+
+## Reference
 
 ### Bubbling and direct events
 

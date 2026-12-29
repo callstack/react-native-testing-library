@@ -99,7 +99,9 @@ await fireEvent.scroll(screen.getByTestId('scroll-view'), { nativeEvent });
 
 Modern `fireEvent` drops more events that a device wouldn't emit from the element, e.g. `change` on a disabled `Switch`. Both `fireEvent` and `userEvent` drop a press inside a `display: 'none'` view. A test that relied on such an event now calls no handler, and `eventDiagnostics` names the reason. See [Device checks](../api/fire-event-modern.md#device-checks).
 
-If the test checks that the element ignores the event, assert that. Otherwise, render the element in a state that can receive the event.
+Don't flip an assertion only to make the test pass. First decide what the test is meant to check.
+
+**The element should ignore the event.** The old test passed for something that can't happen on a device, so assert that the handler isn't called:
 
 ```tsx
 await render(<Switch testID="switch" disabled onChange={onChange} />);
@@ -109,6 +111,18 @@ await fireEvent(screen.getByTestId('switch'), 'change', { nativeEvent: { value: 
 expect(onChange).toHaveBeenCalled();
 // After
 expect(onChange).not.toHaveBeenCalled();
+```
+
+**The handler should run.** Render the element in a state that can receive the event, and keep the assertion:
+
+```tsx
+// Before
+await render(<Switch testID="switch" disabled onChange={onChange} />);
+// After
+await render(<Switch testID="switch" onChange={onChange} />);
+
+await fireEvent(screen.getByTestId('switch'), 'change', { nativeEvent: { value: true } });
+expect(onChange).toHaveBeenCalled();
 ```
 
 ## 9. Check handlers of ancestors
