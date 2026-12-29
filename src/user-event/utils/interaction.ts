@@ -1,9 +1,13 @@
 import type { TestInstance } from 'test-renderer';
 
+import { getConfig } from '../../config';
 import type { LegacyEvent } from '../../events/create-event';
 import { dispatchEvent } from '../../events/dispatch-event';
 import { buildTouchEvent } from '../../events/legacy/builders/common';
 import type { SyntheticEvent } from '../../events/modern/event';
+import type { PressabilityEventType } from '../../events/modern/event-types';
+import { dispatchPressabilityEvent } from '../../events/modern/pressability';
+import { createPressabilityEvent } from '../../events/modern/responder-event';
 import { invokeEventHandler } from '../../events/shared/invoke-event-handler';
 import { isInstanceMounted } from '../../helpers/component-tree';
 
@@ -28,7 +32,19 @@ export class Interaction {
   }
 
   // External fact: `Pressable` calls these callbacks from JavaScript, not from a native event.
-  async dispatchTouchEvent(eventName: string) {
+  async dispatchTouchEvent(eventName: PressabilityEventType) {
+    if (getConfig().eventSystem === 'modern') {
+      const event = createPressabilityEvent(eventName);
+      const { calledEventTypes } = await dispatchPressabilityEvent(
+        this.target,
+        [eventName],
+        event,
+        this.target,
+      );
+      this.recordEvent(eventName, calledEventTypes.includes(eventName));
+      return;
+    }
+
     await this.invokeEventHandler(eventName, buildTouchEvent());
   }
 

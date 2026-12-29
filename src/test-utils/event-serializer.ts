@@ -9,7 +9,19 @@ export function print(entry: EventEntry, printChild: (value: unknown) => string)
   const { name, payload } = entry;
   const printedPayload =
     isObject(payload) && isObject(payload.nativeEvent)
-      ? { nativeEvent: payload.nativeEvent }
+      ? { nativeEvent: omitEventSystemTouchFields(payload.nativeEvent) }
       : payload;
   return printChild({ name, payload: printedPayload });
+}
+
+function omitEventSystemTouchFields(nativeEvent: object): object {
+  if (!('changedTouches' in nativeEvent)) {
+    return nativeEvent;
+  }
+
+  const sharedFields: Record<string, unknown> = { ...nativeEvent };
+  delete sharedFields.changedTouches;
+  delete sharedFields.touches;
+  delete sharedFields.timestamp;
+  return sharedFields;
 }

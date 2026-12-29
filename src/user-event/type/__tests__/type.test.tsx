@@ -4,8 +4,14 @@ import { TextInput, View } from 'react-native';
 
 import { userEvent } from '../..';
 import { render, screen } from '../../..';
+import { SyntheticEvent } from '../../../events/modern/event';
 import { isModernEventSystem } from '../../../test-utils/event-system';
-import { createEventLogger, getEventsNames, lastEventPayload } from '../../../test-utils/events';
+import {
+  createEventLogger,
+  getEventsNames,
+  getTouchEventPayloads,
+  lastEventPayload,
+} from '../../../test-utils/events';
 
 beforeEach(() => {
   jest.useRealTimers();
@@ -485,5 +491,40 @@ describe('type()', () => {
     expect(lastEventPayload(events, 'selectionChange')).toMatchObject({
       nativeEvent: { selection: { start: 1, end: 1 } },
     });
+  });
+
+  test('passes a SyntheticEvent with the touch to onPressIn and onPressOut (legacy: a stub event)', async () => {
+    const { events, logEvent } = createEventLogger();
+    const currentTargets: unknown[] = [];
+    const logPressEvent = (name: string) => (event: { currentTarget: unknown }) => {
+      currentTargets.push(event.currentTarget);
+      logEvent(name)(event);
+    };
+
+    await render(
+      <TextInput
+        testID="input"
+        onPressIn={logPressEvent('pressIn')}
+        onPressOut={logPressEvent('pressOut')}
+      />,
+    );
+
+    const input = screen.getByTestId('input');
+    await userEvent.type(input, 'a');
+    const [pressInEvent, pressOutEvent] = getTouchEventPayloads(events);
+    expect(pressInEvent instanceof SyntheticEvent).toBe(isModernEventSystem());
+    expect(pressOutEvent instanceof SyntheticEvent).toBe(isModernEventSystem());
+    if (!isModernEventSystem()) return;
+
+    const touch = expect.objectContaining({ pageX: 0, pageY: 0 });
+    expect(pressInEvent).toMatchObject({
+      type: 'responderGrant',
+      nativeEvent: { changedTouches: [touch], touches: [touch] },
+    });
+    expect(pressOutEvent).toMatchObject({
+      type: 'responderRelease',
+      nativeEvent: { changedTouches: [touch], touches: [] },
+    });
+    expect(currentTargets.map((target) => target === input)).toEqual([true, true]);
   });
 });

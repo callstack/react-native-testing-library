@@ -65,7 +65,7 @@ These rules apply to both `fireEvent` and `userEvent` in the modern event system
 
 ### `SyntheticEvent`
 
-Handlers of native events and press callbacks get a `SyntheticEvent`, shaped like the one React Native creates (simplified). The exception is [`userEvent.type()`](./user-event-modern.md#sequence-of-events-2), which passes a simpler object to `onPressIn` and `onPressOut`.
+Handlers of native events and press callbacks get a `SyntheticEvent`, shaped like the one React Native creates (simplified).
 
 ```ts
 type SyntheticEvent = {

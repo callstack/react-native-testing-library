@@ -6,15 +6,12 @@ exports[`type() for managed TextInput supports basic case: input: "Wow" 1`] = `
     "name": "pressIn",
     "payload": {
       "nativeEvent": {
-        "changedTouches": [],
         "identifier": 0,
         "locationX": 0,
         "locationY": 0,
         "pageX": 0,
         "pageY": 0,
         "target": 0,
-        "timestamp": 100100100100,
-        "touches": [],
       },
     },
   },
@@ -30,15 +27,12 @@ exports[`type() for managed TextInput supports basic case: input: "Wow" 1`] = `
     "name": "pressOut",
     "payload": {
       "nativeEvent": {
-        "changedTouches": [],
         "identifier": 0,
         "locationX": 0,
         "locationY": 0,
         "pageX": 0,
         "pageY": 0,
         "target": 0,
-        "timestamp": 100100100100,
-        "touches": [],
       },
     },
   },
@@ -179,15 +173,12 @@ exports[`type() for managed TextInput supports rejecting TextInput: input: "ABC"
     "name": "pressIn",
     "payload": {
       "nativeEvent": {
-        "changedTouches": [],
         "identifier": 0,
         "locationX": 0,
         "locationY": 0,
         "pageX": 0,
         "pageY": 0,
         "target": 0,
-        "timestamp": 100100100100,
-        "touches": [],
       },
     },
   },
@@ -203,15 +194,12 @@ exports[`type() for managed TextInput supports rejecting TextInput: input: "ABC"
     "name": "pressOut",
     "payload": {
       "nativeEvent": {
-        "changedTouches": [],
         "identifier": 0,
         "locationX": 0,
         "locationY": 0,
         "pageX": 0,
         "pageY": 0,
         "target": 0,
-        "timestamp": 100100100100,
-        "touches": [],
       },
     },
   },
