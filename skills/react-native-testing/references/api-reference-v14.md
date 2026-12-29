@@ -276,7 +276,7 @@ await user.longPress(element, { duration?: number }): Promise<void>;
 Order, in both event systems: `pressIn` → `longPress` → `pressOut`. If the element has no `onLongPress`: `pressIn` → `pressOut` → `press`.
 
 - **Legacy** (default): lasts 500 ms unless you pass `duration`. A `duration` shorter than the long press delay (500 ms, or `delayLongPress`) emits `press`, not `longPress`. Use fake timers to speed up.
-- **Modern**: doesn't wait unless you pass `duration`, and always calls `onLongPress` when there is one.
+- **Modern**: without `duration`, doesn't wait and always calls `onLongPress` when there is one. With `duration`, waits for it, and a touch shorter than the long press delay calls `onPress`, not `onLongPress`.
 
 ### `type(element, text, options?)`
 
@@ -360,14 +360,14 @@ await UNSAFE_invokeHandler(element, 'onContentSizeChange', 320, 1200);
 
 ### Modern event system
 
-_Added in v14.3.0._ Opt-in with `configure({ eventSystem: 'modern' })` in a Jest setup file, or in a single test file, which wins over the setup file. The signatures above describe the legacy event system, the default. In the modern one:
+_Added in v14.3.0._ Opt-in with `configure({ eventSystem: 'modern' })` in a Jest setup file, or in a single test file, which wins over the setup file. v15 will remove the legacy event system. The signatures above describe the legacy one, the default. In the modern one:
 
 - **One event object**: `fireEvent(element, eventType, { nativeEvent?, timeStamp?, dispatch? })`. Other keys and extra arguments throw. Handlers get a `SyntheticEvent`.
 - **No `on` prefix**: `'focus'`, not `'onFocus'`.
 - **React Native dispatch**: bubbling events reach ancestors, direct events (`layout`, `scroll`) reach only the element.
 - **Host props only**: use `UNSAFE_invokeHandler` for props of composite components, and `fireEvent.changeText()` for `onChangeText`.
 - **Third-party native events** need `dispatch: 'direct'` or `'bubbling'`: `fireEvent(pager, 'pageSelected', { nativeEvent: { position: 1 }, dispatch: 'direct' })`.
-- **No press timers**: `user.press()` doesn't wait 130 ms and `user.longPress()` doesn't wait 500 ms. `longPress()` always calls `onLongPress` when there is one.
+- **No press timers**: `user.press()` doesn't wait 130 ms and `user.longPress()` doesn't wait 500 ms. Without `duration`, `longPress()` always calls `onLongPress` when there is one.
 - `fireEvent` resolves to `undefined`.
 
 ---

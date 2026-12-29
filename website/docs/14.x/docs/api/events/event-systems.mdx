@@ -15,8 +15,8 @@ RNTL has two APIs that trigger events, `userEvent` and `fireEvent`, and two even
 
 ## Which event system to use {#choose-system}
 
-- **Modern** (recommended, added in v14.3.0): events work as in React Native. Tests are less likely to pass for behavior that can't happen in the app, and presses don't wait for timers. We plan to make it the default in the next major release.
-- **Legacy** (default in v14): the simplified system RNTL has used from the beginning.
+- **Modern** (recommended, added in v14.3.0): events work as in React Native. Tests are less likely to pass for behavior that can't happen in the app, and presses don't wait for timers. In v15, it will be the only event system.
+- **Legacy** (default in v14): the simplified system RNTL has used from the beginning. v15 will remove it.
 
 For a new project, [enable the modern one](#enable). For existing tests, follow the [migration guide](/docs/start/modern-events-migration).
 

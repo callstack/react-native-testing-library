@@ -7,6 +7,8 @@ description: >-
 
 This guide moves existing tests from the legacy to the modern [event system](/docs/api/events/event-systems). You need RNTL v14.3.0 or later. If you come from v13, finish the [v14 migration](/docs/start/migration-v14) first, so you can tell the failures of the two changes apart.
 
+v15 will remove the legacy system, so migrate your tests while you are on v14.
+
 Most tests that use `userEvent` keep working. The changes are mostly in `fireEvent` calls.
 
 ## Before you start {#start}
@@ -100,7 +102,9 @@ Modern `fireEvent` resolves to `undefined`. Assert on rendered output or mocks i
 
 ## 7. Review press timing {#migrate-press-timing}
 
-Modern `userEvent.press()` and `longPress()` don't wait 130 ms and 500 ms for Pressability's timers. `longPress()` always calls `onLongPress`, `delayLongPress` is ignored, and `duration` only sets how long the touch lasts. Remove `duration` values that only matched `delayLongPress`, and fake-timer steps that only waited for a press.
+Modern `userEvent.press()` and `longPress()` don't wait 130 ms and 500 ms for Pressability's timers. Without `duration`, `longPress()` is long enough for any `delayLongPress`. Remove `duration` values that only matched `delayLongPress`, and fake-timer steps that only waited for a press.
+
+With `duration`, a touch shorter than `delayLongPress` (500 ms by default) still calls `onPress` instead of `onLongPress`, as in the legacy system. Keep `duration` in tests that check this.
 
 ```ts
 // Before

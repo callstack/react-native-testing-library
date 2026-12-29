@@ -23,7 +23,8 @@ export type Config = {
 
   /**
    * Event system used by `fireEvent` and `userEvent`. `'legacy'` is the current simplified
-   * implementation. `'modern'` follows React Native's event dispatch. Defaults to `'legacy'`.
+   * implementation. `'modern'` follows React Native's event dispatch. Defaults to `'legacy'`,
+   * which v15 will remove.
    */
   eventSystem: EventSystem;
 

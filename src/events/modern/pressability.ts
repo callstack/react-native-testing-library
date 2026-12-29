@@ -18,7 +18,13 @@ type PressabilityCallbackName = `on${Capitalize<PressabilityEventType>}`;
 
 type PressabilityConfig = {
   [Name in PressabilityCallbackName]?: EventHandler | null;
+} & {
+  delayLongPress?: number | null;
+  delayPressIn?: number | null;
 };
+
+const DEFAULT_LONG_PRESS_DELAY_MS = 500;
+const MIN_LONG_PRESS_DELAY_MS = 10;
 
 type TestableResponderProps = {
   onStartShouldSetResponder?: { testOnly_pressabilityConfig?: () => PressabilityConfig };
@@ -182,6 +188,18 @@ export function getPressabilityCallback(
   }
 
   return config[callbackName] ?? undefined;
+}
+
+// External fact: Pressability starts the long press timer when the touch starts. By default,
+// `delayPressIn` is a part of the 500 ms, but it adds to a custom `delayLongPress`.
+export function getLongPressThreshold(responder: TestInstance): number {
+  const config = getPressabilityConfig(responder);
+  const delayPressIn = Math.max(0, config?.delayPressIn ?? 0);
+  const delayLongPress = Math.max(
+    MIN_LONG_PRESS_DELAY_MS,
+    config?.delayLongPress ?? DEFAULT_LONG_PRESS_DELAY_MS - delayPressIn,
+  );
+  return delayPressIn + delayLongPress;
 }
 
 // External fact: Pressability exposes its config in `testOnly_pressabilityConfig` only when

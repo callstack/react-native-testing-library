@@ -108,7 +108,7 @@ describe('userEvent.longPress with real timers', () => {
     expect(mockOnPress).not.toHaveBeenCalled();
   });
 
-  test('calls onLongPress whatever the delayLongPress (legacy: does not call it when duration is lesser than delayLongPress)', async () => {
+  test('calls onLongPress without a duration whatever the delayLongPress (legacy: holds for 500 ms, so does not reach a longer delayLongPress)', async () => {
     const mockOnLongPress = jest.fn();
     const mockOnPress = jest.fn();
     const user = userEvent.setup();

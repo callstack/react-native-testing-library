@@ -6,6 +6,7 @@ import type { PressabilityEventType } from '../../events/modern/event-types';
 import {
   dispatchPressabilityEvent,
   findTouchResponder,
+  getLongPressThreshold,
   getPressabilityCallback,
   getPressDiagnostics,
   getTouchPath,
@@ -65,11 +66,13 @@ export async function emitPressEvents(
   };
 
   await wait(config);
+  const isLongPress =
+    options.type === 'longPress' &&
+    (options.duration == null || options.duration >= getLongPressThreshold(responder));
   const pressStartEvent = createPressabilityEvent('pressIn');
   await dispatch(['pressIn'], pressStartEvent);
 
   await wait(config, options.duration);
-  const isLongPress = options.type === 'longPress';
   if (isLongPress) {
     await dispatch(['longPress'], pressStartEvent);
   }

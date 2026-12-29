@@ -192,7 +192,7 @@ describe('userEvent.longPress with fake timers', () => {
     expect(mockOnPress).not.toHaveBeenCalled();
   });
 
-  test('calls onLongPress whatever the delayLongPress (legacy: does not call it when duration is lesser than delayLongPress)', async () => {
+  test('calls onLongPress without a duration whatever the delayLongPress (legacy: holds for 500 ms, so does not reach a longer delayLongPress)', async () => {
     const mockOnLongPress = jest.fn();
     const mockOnPress = jest.fn();
     const user = userEvent.setup();
@@ -238,7 +238,7 @@ describe('userEvent.longPress with fake timers', () => {
     expect(mockOnLongPress).toHaveBeenCalled();
   });
 
-  test('calls onLongPress after custom duration (legacy: calls onPress instead when shorter than delayLongPress)', async () => {
+  test('calls onPress instead of onLongPress when duration is shorter than the default delay', async () => {
     const { events, logEvent } = createEventLogger();
     const user = userEvent.setup();
 
@@ -253,11 +253,58 @@ describe('userEvent.longPress with fake timers', () => {
     );
 
     await user.longPress(screen.getByTestId('pressable'), { duration: 50 });
+    // External fact: Pressability delays `onPressOut` of a touch shorter than 130 ms, so it comes
+    // after `onPress`. The modern event system does not run this timer.
     expect(getEventsNames(events)).toEqual(
-      isModernEventSystem()
-        ? ['pressIn', 'longPress', 'pressOut']
-        : ['pressIn', 'press', 'pressOut'],
+      isModernEventSystem() ? ['pressIn', 'pressOut', 'press'] : ['pressIn', 'press', 'pressOut'],
     );
     expect(getTouchEventPayloads(events).at(-1)?.nativeEvent.timestamp).toBe(50);
+  });
+
+  test.each([
+    { delays: {}, duration: 499, expected: ['press'] },
+    { delays: {}, duration: 500, expected: ['longPress'] },
+    { delays: { delayLongPress: 200 }, duration: 199, expected: ['press'] },
+    { delays: { delayLongPress: 200 }, duration: 200, expected: ['longPress'] },
+    { delays: { delayLongPress: 1000 }, duration: 999, expected: ['press'] },
+    { delays: { delayLongPress: 1000 }, duration: 1000, expected: ['longPress'] },
+    { delays: { delayPressIn: 200 }, duration: 499, expected: ['press'] },
+    { delays: { delayPressIn: 200 }, duration: 500, expected: ['longPress'] },
+    { delays: { delayLongPress: 400, delayPressIn: 200 }, duration: 599, expected: ['press'] },
+    { delays: { delayLongPress: 400, delayPressIn: 200 }, duration: 600, expected: ['longPress'] },
+  ])(
+    'calls $expected for a touch of $duration ms with $delays',
+    async ({ delays, duration, expected }) => {
+      const { events, logEvent } = createEventLogger();
+      const user = userEvent.setup();
+
+      await render(
+        <TouchableOpacity
+          {...delays}
+          onPress={logEvent('press')}
+          onLongPress={logEvent('longPress')}
+        >
+          <Text>press me</Text>
+        </TouchableOpacity>,
+      );
+
+      await user.longPress(screen.getByText('press me'), { duration });
+      expect(getEventsNames(events)).toEqual(expected);
+    },
+  );
+
+  test('uses the default delay for Text', async () => {
+    const { events, logEvent } = createEventLogger();
+    if (!isModernEventSystem()) return;
+
+    await render(
+      <Text onPress={logEvent('press')} onLongPress={logEvent('longPress')}>
+        press me
+      </Text>,
+    );
+
+    await userEvent.longPress(screen.getByText('press me'), { duration: 499 });
+    await userEvent.longPress(screen.getByText('press me'), { duration: 500 });
+    expect(getEventsNames(events)).toEqual(['press', 'longPress']);
   });
 });

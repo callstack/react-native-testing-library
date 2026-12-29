@@ -114,18 +114,20 @@ await user.longPress(element);
 
 Simulates a long press on the element. The same element handles it as for [`press()`](#press), and gets `onPressIn`, `onLongPress` and `onPressOut`, in this order.
 
-`longPress()` always calls `onLongPress`, however long the touch lasts. Pressability's `delayLongPress` prop is ignored. When that element has no `onLongPress`, `onPress` is called after `onPressOut` instead, as Pressability does.
+Without `duration`, the touch is always long enough for `onLongPress`, whatever the element's `delayLongPress`, and the test doesn't wait for it.
+
+`onPress` is called after `onPressOut`, instead of `onLongPress`, when the element has no `onLongPress`, or when `duration` is too short for a long press.
 
 ### Options
 
-- `duration`: how long the touch lasts, in ms, before `onLongPress` and `onPressOut`. Defaults to the `delay` option of `setup()`. It only gives timers in your component time to run.
+- `duration`: how long the touch lasts, in ms. It is a long press only if it reaches the element's `delayLongPress` (500 ms by default). `delayPressIn`, or `unstable_pressDelay` of `Pressable`, adds to a custom `delayLongPress`. The test waits for this time, so use fake timers for long durations. Pass it to test a touch that is too short, or to give timers in your component time to run.
 
 ### Sequence of events
 
 - `pressIn`: gets the `responderGrant` event.
-- `longPress`: gets the same `responderGrant` event, with `event.currentTarget` set to `null`, as Pressability calls it from a timer.
+- `longPress`: only when the touch is long enough. Gets the same `responderGrant` event, with `event.currentTarget` set to `null`, as Pressability calls it from a timer.
 - `pressOut`: gets the `responderRelease` event.
-- `press`: only when the element has no `onLongPress`. Gets the same `responderRelease` event.
+- `press`: only when the element has no `onLongPress`, or the touch is too short. Gets the same `responderRelease` event.
 
 ## `type()`
 

@@ -51,7 +51,7 @@ If your project uses coding agents, add the RNTL package-docs instruction snippe
 
 **Step 3: Enable the modern event system (recommended)**
 
-Once your tests pass on v14, switch `fireEvent` and `userEvent` to the [modern event system](#modern-event-system). It is optional in v14, but we plan to make it the default in the next major release.
+Once your tests pass on v14, switch `fireEvent` and `userEvent` to the [modern event system](#modern-event-system). It is optional in v14, but v15 will remove the legacy system.
 
 ## Breaking Changes
 
@@ -504,7 +504,7 @@ v14 has two event systems. The legacy one is the default, so you can upgrade to 
 - Events are dispatched as in React Native: bubbling events reach ancestors, direct events reach only the element, and handlers receive a `SyntheticEvent`.
 - `fireEvent` doesn't call handlers for events a device wouldn't emit, so tests are less likely to pass for behavior that can't happen in the app.
 - `userEvent.press()` and `longPress()` don't wait for the 130 ms and 500 ms press timers.
-- We plan to make it the default in the next major release, so switching now makes that upgrade easier.
+- v15 will remove the legacy system, so switching now makes that upgrade easier.
 
 Finish the v14 upgrade first, so you can tell the failures of the two changes apart. Then add these lines to your Jest setup file. In a large test suite, you can [migrate one test file at a time](./modern-events-migration.md#before-you-start) instead.
 
