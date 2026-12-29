@@ -22,13 +22,13 @@ For a new project, [enable the modern one](#enable). For existing tests, follow 
 
 To see which one a test uses, look for the `eventSystem` option of `configure()` in the test file, then in the Jest setup files. The value in the test file wins. If neither sets it, the test uses the legacy one.
 
-Each API has a reference page per event system:
+`userEvent` and `fireEvent` have a reference page per event system. `UNSAFE_invokeHandler` works the same in both:
 
-| API                    | Legacy                                                            | Modern                                                            |
-| ---------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `userEvent`            | [User Event](/docs/api/events/user-event)                         | [User Event (modern)](/docs/api/events/user-event-modern)         |
-| `fireEvent`            | [Fire Event](/docs/api/events/fire-event)                         | [Fire Event (modern)](/docs/api/events/fire-event-modern)         |
-| `UNSAFE_invokeHandler` | [Same in both](/docs/api/events/fire-event#unsafe-invoke-handler) | [Same in both](/docs/api/events/fire-event#unsafe-invoke-handler) |
+| API                    | Legacy                                                           | Modern                                                    |
+| ---------------------- | ---------------------------------------------------------------- | --------------------------------------------------------- |
+| `userEvent`            | [User Event](/docs/api/events/user-event)                        | [User Event (modern)](/docs/api/events/user-event-modern) |
+| `fireEvent`            | [Fire Event](/docs/api/events/fire-event)                        | [Fire Event (modern)](/docs/api/events/fire-event-modern) |
+| `UNSAFE_invokeHandler` | [`UNSAFE_invokeHandler`](/docs/api/events/unsafe-invoke-handler) | Same page                                                 |
 
 ## Key differences
 
@@ -107,7 +107,7 @@ A native event is dispatched as React Native does for its type:
 
 See [Bubbling and direct events](#event-types) for the full lists.
 
-The path holds only host elements, so props of composite components, like your own `onInputChange`, are never called. Use [`UNSAFE_invokeHandler`](/docs/api/events/fire-event#unsafe-invoke-handler) for those. All handlers of one dispatch run in a single `act` call.
+The path holds only host elements, so props of composite components, like your own `onInputChange`, are never called. Use [`UNSAFE_invokeHandler`](/docs/api/events/unsafe-invoke-handler) for those. All handlers of one dispatch run in a single `act` call.
 
 ```tsx
 import { View } from 'react-native';

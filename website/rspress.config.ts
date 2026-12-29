@@ -264,6 +264,10 @@ const sidebar14x = {
               tag: 'Modern',
               link: '/14.x/docs/api/events/fire-event-modern',
             },
+            {
+              text: 'UNSAFE_invokeHandler',
+              link: '/14.x/docs/api/events/unsafe-invoke-handler',
+            },
           ],
         },
         {
@@ -375,6 +379,10 @@ const sidebarDefault = {
               text: 'Fire Event',
               tag: 'Modern',
               link: '/docs/api/events/fire-event-modern',
+            },
+            {
+              text: 'UNSAFE_invokeHandler',
+              link: '/docs/api/events/unsafe-invoke-handler',
             },
           ],
         },

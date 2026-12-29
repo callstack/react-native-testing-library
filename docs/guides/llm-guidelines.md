@@ -100,7 +100,7 @@ Follow these rules to avoid the most common failures in modern tests:
 
 - **No `on` prefix**: `fireEvent(input, 'focus')`, not `'onFocus'`.
 - **Payloads go in `nativeEvent`**: `fireEvent(view, 'layout', { nativeEvent: { layout } })`. Only `nativeEvent`, `timeStamp` and `dispatch` are allowed, and at most one event object.
-- **Composite props need `UNSAFE_invokeHandler`**: modern `fireEvent` calls only host element props, so use `UNSAFE_invokeHandler(element, 'onInputChange', value)` for your own component props and JavaScript callbacks like `onContentSizeChange(width, height)`. To change the text of a `TextInput`, use `userEvent.type()` or `fireEvent.changeText()` instead.
+- **Composite props need [`UNSAFE_invokeHandler`](../api/unsafe-invoke-handler.md)**: modern `fireEvent` calls only host element props, so use `UNSAFE_invokeHandler(element, 'onInputChange', value)` for your own component props and JavaScript callbacks like `onContentSizeChange(width, height)`. To change the text of a `TextInput`, use `userEvent.type()` or `fireEvent.changeText()` instead.
 
 ## User Interactions
 

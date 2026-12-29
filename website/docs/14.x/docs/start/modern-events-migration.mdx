@@ -67,7 +67,7 @@ Press, touch and scroll events also add a [default payload](/docs/api/events/fir
 
 ## 4. Use `UNSAFE_invokeHandler` for composite props and JavaScript callbacks {#migrate-invoke-handler}
 
-Modern `fireEvent` calls only props of host elements. It throws for event types React Native doesn't dispatch natively, like `changeText` or your own prop names. Call those props with [`UNSAFE_invokeHandler`](/docs/api/events/fire-event#unsafe-invoke-handler), or use [`fireEvent.changeText()`](/docs/api/events/fire-event-modern#change-text) for a host `TextInput`.
+Modern `fireEvent` calls only props of host elements. It throws for event types React Native doesn't dispatch natively, like `changeText` or your own prop names. Call those props with [`UNSAFE_invokeHandler`](/docs/api/events/unsafe-invoke-handler), or use [`fireEvent.changeText()`](/docs/api/events/fire-event-modern#change-text) for a host `TextInput`.
 
 ```ts
 // Before

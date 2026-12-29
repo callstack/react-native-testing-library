@@ -67,7 +67,7 @@ configure({ eventDiagnostics: true });
 
 _Added in v14.3.0_
 
-Event system used by `fireEvent` and `userEvent`. Defaults to `'legacy'`. [`UNSAFE_invokeHandler`](./fire-event.md#unsafe_invokehandler) works the same in both.
+Event system used by `fireEvent` and `userEvent`. Defaults to `'legacy'`. [`UNSAFE_invokeHandler`](./unsafe-invoke-handler.md) works the same in both.
 
 - `'legacy'`: the simplified event system RNTL has used from the beginning. See [Fire Event](./fire-event.md) and [User Event](./user-event.md).
 - `'modern'` (recommended): simulates React Native's event dispatch, with direct and bubbling events and `SyntheticEvent` objects. See [Fire Event (modern)](./fire-event-modern.md) and [User Event (modern)](./user-event-modern.md).

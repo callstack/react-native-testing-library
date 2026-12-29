@@ -134,6 +134,12 @@ const pages = [
     description: 'Low-level event triggering (modern event system).',
   },
   {
+    title: 'UNSAFE_invokeHandler',
+    source: 'docs/api/events/unsafe-invoke-handler.mdx',
+    output: 'api/unsafe-invoke-handler.md',
+    description: 'Calling a handler prop directly, for callbacks that no event reaches.',
+  },
+  {
     title: 'Async Utilities',
     source: 'docs/api/misc/async.mdx',
     output: 'api/async-utilities.md',
@@ -380,6 +386,7 @@ function rewriteInternalLinks(markdown, output) {
     ['docs/api/events/user-event-modern', 'api/user-event-modern.md'],
     ['docs/api/events/fire-event', 'api/fire-event.md'],
     ['docs/api/events/fire-event-modern', 'api/fire-event-modern.md'],
+    ['docs/api/events/unsafe-invoke-handler', 'api/unsafe-invoke-handler.md'],
     ['docs/api/events/event-systems', 'api/event-systems.md'],
     ['docs/api/misc/async', 'api/async-utilities.md'],
     ['docs/api/misc/render-hook', 'api/render-hook.md'],

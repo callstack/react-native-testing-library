@@ -177,39 +177,7 @@ The layout size is saved, so later [scroll events](#fireeventscroll) and [`userE
 
 ## `UNSAFE_invokeHandler`
 
-_Added in v14.3.0_
-
-```ts
-function UNSAFE_invokeHandler(
-  instance: TestInstance,
-  handlerName: string,
-  ...args: unknown[]
-): Promise<unknown>;
-```
-
-Calls a handler prop directly, with any arguments, for callbacks that no event reaches. It works the same in both event systems. See [`UNSAFE_invokeHandler`](./fire-event.md#unsafe_invokehandler) for when to use it, how it finds the prop and when it throws.
-
-```tsx
-import { render, screen, UNSAFE_invokeHandler } from '@testing-library/react-native';
-import { FlatList, Text } from 'react-native';
-
-test('handles content size changes', async () => {
-  const onContentSizeChange = jest.fn();
-  await render(
-    <FlatList
-      testID="list"
-      data={['a', 'b']}
-      renderItem={({ item }) => <Text>{item}</Text>}
-      onContentSizeChange={onContentSizeChange}
-    />,
-  );
-
-  // `FlatList` calls `onContentSizeChange` from JavaScript, so no event reaches it.
-  await UNSAFE_invokeHandler(screen.getByTestId('list'), 'onContentSizeChange', 320, 1200);
-
-  expect(onContentSizeChange).toHaveBeenCalledWith(320, 1200);
-});
-```
+For callbacks that no event reaches, use [`UNSAFE_invokeHandler`](./unsafe-invoke-handler.md). It calls a handler prop directly, with any arguments.
 
 ## Details
 

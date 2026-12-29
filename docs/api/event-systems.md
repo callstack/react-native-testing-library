@@ -17,13 +17,13 @@ For a new project, [enable the modern one](#how-to-enable-the-modern-event-syste
 
 To see which one a test uses, look for the `eventSystem` option of `configure()` in the test file, then in the Jest setup files. The value in the test file wins. If neither sets it, the test uses the legacy one.
 
-Each API has a reference page per event system:
+`userEvent` and `fireEvent` have a reference page per event system. `UNSAFE_invokeHandler` works the same in both:
 
-| API                    | Legacy                                               | Modern                                               |
-| ---------------------- | ---------------------------------------------------- | ---------------------------------------------------- |
-| `userEvent`            | [User Event](./user-event.md)                        | [User Event (modern)](./user-event-modern.md)        |
-| `fireEvent`            | [Fire Event](./fire-event.md)                        | [Fire Event (modern)](./fire-event-modern.md)        |
-| `UNSAFE_invokeHandler` | [Same in both](./fire-event.md#unsafe_invokehandler) | [Same in both](./fire-event.md#unsafe_invokehandler) |
+| API                    | Legacy                                               | Modern                                        |
+| ---------------------- | ---------------------------------------------------- | --------------------------------------------- |
+| `userEvent`            | [User Event](./user-event.md)                        | [User Event (modern)](./user-event-modern.md) |
+| `fireEvent`            | [Fire Event](./fire-event.md)                        | [Fire Event (modern)](./fire-event-modern.md) |
+| `UNSAFE_invokeHandler` | [`UNSAFE_invokeHandler`](./unsafe-invoke-handler.md) | Same page                                     |
 
 ## Key differences
 
@@ -103,7 +103,7 @@ A native event is dispatched as React Native does for its type:
 
 See [Bubbling and direct events](#bubbling-and-direct-events) for the full lists.
 
-The path holds only host elements, so props of composite components, like your own `onInputChange`, are never called. Use [`UNSAFE_invokeHandler`](./fire-event.md#unsafe_invokehandler) for those. All handlers of one dispatch run in a single `act` call.
+The path holds only host elements, so props of composite components, like your own `onInputChange`, are never called. Use [`UNSAFE_invokeHandler`](./unsafe-invoke-handler.md) for those. All handlers of one dispatch run in a single `act` call.
 
 ```tsx
 import { fireEvent, render, screen } from '@testing-library/react-native';

@@ -25,6 +25,7 @@ Start with [LLM Guidelines](./guides/llm-guidelines.md) for rules overview, or u
 - [User Event (modern)](./api/user-event-modern.md) - Realistic user interactions (modern event system).
 - [Fire Event](./api/fire-event.md) - Low-level event triggering (legacy event system, the default).
 - [Fire Event (modern)](./api/fire-event-modern.md) - Low-level event triggering (modern event system).
+- [UNSAFE_invokeHandler](./api/unsafe-invoke-handler.md) - Calling a handler prop directly, for callbacks that no event reaches.
 - [Async Utilities](./api/async-utilities.md) - Async queries and wait helpers.
 - [renderHook](./api/render-hook.md) - Testing custom hooks.
 - [Configuration](./api/configuration.md) - Runtime configuration options.
