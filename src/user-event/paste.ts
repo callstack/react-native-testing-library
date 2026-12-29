@@ -13,7 +13,13 @@ import { isHostTextInput } from '../helpers/host-component-names';
 import { getTextInputHostProps } from '../helpers/host-props';
 import { getTextInputValue } from '../helpers/text-input';
 import type { UserEventInstance } from './setup';
-import { Interaction, estimateTextContentSize, wait, warnAboutUnhandledInteraction } from './utils';
+import {
+  Interaction,
+  estimateTextContentSize,
+  shouldSkipTextInput,
+  wait,
+  warnAboutUnhandledInteraction,
+} from './utils';
 
 const SPLIT_CHARACTER_AT_END = /\p{Surrogate}$/u;
 
@@ -30,7 +36,8 @@ export async function paste(
   }
 
   const interaction = new Interaction('paste', instance);
-  if (interaction.skipUnreachableTextInput()) {
+  if (shouldSkipTextInput(instance)) {
+    interaction.recordSkippedTextInput();
     warnAboutUnhandledInteraction(interaction);
     return;
   }

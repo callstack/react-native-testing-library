@@ -18,6 +18,7 @@ import type { UserEventConfig, UserEventInstance } from '../setup';
 import {
   Interaction,
   estimateTextContentSize,
+  shouldSkipTextInput,
   wait,
   warnAboutUnhandledInteraction,
 } from '../utils';
@@ -43,7 +44,8 @@ export async function type(
   }
 
   const interaction = new Interaction('type', instance);
-  if (interaction.skipUnreachableTextInput()) {
+  if (shouldSkipTextInput(instance)) {
+    interaction.recordSkippedTextInput();
     warnAboutUnhandledInteraction(interaction);
     return;
   }
