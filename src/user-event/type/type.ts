@@ -7,7 +7,6 @@ import {
   buildFocusEvent,
   buildKeyPressEvent,
   buildSubmitEditingEvent,
-  buildTextChangeEvent,
   buildTextSelectionChangeEvent,
 } from '../../events/create-event';
 import { nativeState } from '../../events/shared/native-state';
@@ -125,8 +124,7 @@ export async function emitTypingEvents(
     end: text.length,
   };
 
-  await interaction.dispatchEvent('change', buildTextChangeEvent(text, selectionRange));
-  await interaction.invokeEventHandler('changeText', text);
+  await interaction.dispatchTextChangeEvent(text, selectionRange);
   await interaction.dispatchEvent('selectionChange', buildTextSelectionChangeEvent(selectionRange));
 
   // External fact: only a multiline `TextInput` emits `contentSizeChange`.

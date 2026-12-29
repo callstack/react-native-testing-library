@@ -195,7 +195,7 @@ Events marked _bubbling_ also reach handlers of the ancestors of the `TextInput`
 
 - `keyPress` (bubbling): `nativeEvent` is `{ key }`.
 - `change` (bubbling): `nativeEvent` is `{ text, target: 0, eventCount: 0, selection }`, with the full new text.
-- `changeText`: calls `onChangeText(text)` with the full new text.
+- `changeText`: calls `onChangeText(text)` with the full new text, right after the input's own `onChange` and before the `onChange` of its ancestors. It isn't called when a capture handler stops propagation before the input, or when the input's `onChange` throws.
 - `selectionChange` (direct): `nativeEvent` is `{ selection: { start, end } }`, with the cursor at the end of the text.
 - `contentSizeChange` (direct, only `multiline`): `nativeEvent` is `{ contentSize: { width, height }, target: 0 }`.
 
@@ -237,7 +237,7 @@ Bubbling events also reach handlers of the ancestors of the `TextInput`, as in [
 
 - `keyPress` (bubbling): `nativeEvent` is `{ key: 'Backspace' }`.
 - `change` (bubbling): with empty text.
-- `changeText`: calls `onChangeText('')`.
+- `changeText`: calls `onChangeText('')`, at the same point as in [`type()`](#sequence-of-events-2).
 - `selectionChange` (direct)
 - `contentSizeChange` (direct, only `multiline`)
 
@@ -278,7 +278,7 @@ Bubbling events also reach handlers of the ancestors of the `TextInput`, as in [
 **Pasting the text**:
 
 - `change` (bubbling): with the pasted text.
-- `changeText`: calls `onChangeText(text)`.
+- `changeText`: calls `onChangeText(text)`, at the same point as in [`type()`](#sequence-of-events-2).
 - `selectionChange` (direct)
 - `contentSizeChange` (direct, only `multiline`)
 

@@ -5,7 +5,6 @@ import {
   buildContentSizeChangeEvent,
   buildEndEditingEvent,
   buildFocusEvent,
-  buildTextChangeEvent,
   buildTextSelectionChangeEvent,
 } from '../events/create-event';
 import { nativeState } from '../events/shared/native-state';
@@ -50,8 +49,7 @@ export async function paste(
   interaction.hasUpdatedNativeState = true;
 
   const rangeAfter = { start: text.length, end: text.length };
-  await interaction.dispatchEvent('change', buildTextChangeEvent(text, rangeAfter));
-  await interaction.invokeEventHandler('changeText', text);
+  await interaction.dispatchTextChangeEvent(text, rangeAfter);
   await interaction.dispatchEvent('selectionChange', buildTextSelectionChangeEvent(rangeAfter));
 
   const isMultiline = instance.props.multiline === true;

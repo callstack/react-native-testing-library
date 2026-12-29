@@ -3,7 +3,7 @@ import type { TestInstance } from 'test-renderer';
 import { isInstanceMounted } from '../../helpers/component-tree';
 import { ensureInstanceForEvent } from '../shared/assertions';
 import { isActiveTouchEventType, isScrollEventType, isTouchEventType } from '../shared/event-types';
-import { getEventHandlerByEventType, getEventHandlerName } from '../shared/handler';
+import { getEventHandlerName } from '../shared/handler';
 import { mergeEventProps } from '../shared/merge';
 import { nativeState } from '../shared/native-state';
 import {
@@ -32,6 +32,7 @@ import {
   getTouchPath,
 } from './pressability';
 import { createPressabilityEvent } from './responder-event';
+import { getTextChangeDispatchOptions } from './text-change';
 import { buildTouchPayload } from './touch-payload';
 import {
   warnAboutDroppedEvent,
@@ -59,8 +60,6 @@ export async function fireEvent(
   await fireEventInternal(instance, eventType, init);
 }
 
-// External fact: on a device, `TextInput` calls `onChangeText(text)` from its own `onChange`
-// handler. Ancestors get the bubbling `onChange`, but never `onChangeText`.
 fireEvent.changeText = async (instance: TestInstance, text: string): Promise<void> => {
   ensureInstanceForEvent(instance, 'changeText', fireEvent.changeText);
   validateChangeTextArgs(instance, text, fireEvent.changeText);
@@ -68,11 +67,7 @@ fireEvent.changeText = async (instance: TestInstance, text: string): Promise<voi
   const selection = { start: text.length, end: text.length };
   const payload = buildTextChangeNativeEvent(text, selection);
   const options: FireEventInternalOptions = {
-    afterTargetHandler: (target) => {
-      const onChangeText = getEventHandlerByEventType(target.props, 'changeText');
-      onChangeText?.(text);
-      return onChangeText != null;
-    },
+    ...getTextChangeDispatchOptions(text),
     reportedEventType: 'changeText',
   };
 

@@ -2,14 +2,18 @@ import type { TestInstance } from 'test-renderer';
 
 import { getConfig } from '../../config';
 import type { LegacyEvent } from '../../events/create-event';
+import { buildTextChangeEvent } from '../../events/create-event';
 import { dispatchEvent } from '../../events/dispatch-event';
 import { buildTouchEvent } from '../../events/legacy/builders/common';
-import type { SyntheticEvent } from '../../events/modern/event';
+import { dispatchEvent as dispatchModernEvent } from '../../events/modern/dispatch';
+import { SyntheticEvent } from '../../events/modern/event';
 import type { PressabilityEventType } from '../../events/modern/event-types';
 import { dispatchPressabilityEvent } from '../../events/modern/pressability';
 import { createPressabilityEvent } from '../../events/modern/responder-event';
+import { getTextChangeDispatchOptions } from '../../events/modern/text-change';
 import { invokeEventHandler } from '../../events/shared/invoke-event-handler';
 import { isInstanceMounted } from '../../helpers/component-tree';
+import type { TextRange } from '../../types';
 
 export class Interaction {
   readonly eventNames: string[] = [];
@@ -29,6 +33,20 @@ export class Interaction {
   async dispatchEvent(eventName: string, event: LegacyEvent | SyntheticEvent) {
     const hasCalledHandler = await dispatchEvent(this.target, eventName, event);
     this.recordEvent(eventName, hasCalledHandler);
+  }
+
+  async dispatchTextChangeEvent(text: string, selection: TextRange) {
+    const event = buildTextChangeEvent(text, selection);
+    if (event instanceof SyntheticEvent) {
+      const options = getTextChangeDispatchOptions(text);
+      const hasCalledHandler = await dispatchModernEvent(this.target, event, options);
+      this.recordEvent('change', hasCalledHandler);
+      this.recordEvent('changeText', hasCalledHandler);
+      return;
+    }
+
+    await this.dispatchEvent('change', event);
+    await this.invokeEventHandler('changeText', text);
   }
 
   // External fact: `Pressable` calls these callbacks from JavaScript, not from a native event.
