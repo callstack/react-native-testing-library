@@ -403,6 +403,52 @@ describe('modern event system', () => {
     expect(onPress).toHaveBeenCalledTimes(2);
   });
 
+  // External fact: `negotiateResponder()` in `ReactNativeResponder.js` checks for `=== true`.
+  test('a truthy value from onStartShouldSetResponder does not take the press from an ancestor', async () => {
+    const onPress = jest.fn();
+    const onRelease = jest.fn();
+    // @ts-expect-error -- JavaScript code can return a value that is not a boolean
+    const onStartShouldSetResponder = (): boolean => 1;
+    await render(
+      <Pressable onPress={onPress}>
+        <View
+          testID="child"
+          onStartShouldSetResponder={onStartShouldSetResponder}
+          onResponderRelease={onRelease}
+        />
+      </Pressable>,
+    );
+
+    await userEvent.setup().press(screen.getByTestId('child'));
+    await fireEvent.press(screen.getByTestId('child'));
+
+    expect(onPress).toHaveBeenCalledTimes(2);
+    expect(onRelease).not.toHaveBeenCalled();
+  });
+
+  // External fact: `Text.js` in React Native adds the press handlers only for `onPress`,
+  // `onLongPress` or `onStartShouldSetResponder`, and only if the `Text` is not disabled.
+  test.each([
+    { name: 'only onPressIn', props: { onPressIn: jest.fn() } },
+    { name: 'only onPressOut', props: { onPressOut: jest.fn() } },
+    {
+      name: 'disabled and onStartShouldSetResponder',
+      props: { disabled: true, onStartShouldSetResponder: () => true },
+    },
+  ])('a Text with $name does not take the press from an ancestor', async ({ props }) => {
+    const onPress = jest.fn();
+    await render(
+      <Pressable onPress={onPress}>
+        <Text {...props}>Press me</Text>
+      </Pressable>,
+    );
+
+    await userEvent.setup().press(screen.getByText('Press me'));
+    await fireEvent.press(screen.getByText('Press me'));
+
+    expect(onPress).toHaveBeenCalledTimes(2);
+  });
+
   test('press on Pressable throws when NODE_ENV is not "test", because its press callbacks are not available', async () => {
     process.env = { ...originalEnv, NODE_ENV: 'development' };
     await render(<Pressable testID="pressable" onPress={jest.fn()} />);

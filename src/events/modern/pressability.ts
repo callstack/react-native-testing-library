@@ -4,7 +4,7 @@ import type { TestInstance } from 'test-renderer';
 import { act } from '../../act';
 import { isInstanceMounted } from '../../helpers/component-tree';
 import { ErrorWithStack } from '../../helpers/errors';
-import { isHostTextInput } from '../../helpers/host-component-names';
+import { isHostText, isHostTextInput } from '../../helpers/host-component-names';
 import { getHostProps } from '../../helpers/host-props';
 import { isDisabledHostText } from '../../helpers/text';
 import { getEventHandlerByName, hasPressEventHandler } from '../shared/handler';
@@ -214,9 +214,9 @@ export async function findTouchResponder(
 }
 
 // External fact: React Native asks `onStartShouldSetResponderCapture` from the root to the hit
-// target, then `onStartShouldSetResponder` back to the root. The first `true` gets the touch. A
-// disabled `Pressable` declines it. The Jest preset mocks `Text` and `TextInput`, so their host
-// elements get `onPress*` props instead of responder props.
+// target, then `onStartShouldSetResponder` back to the root. The first `true` gets the touch, and
+// other truthy values do not. A disabled `Pressable` declines it. The Jest preset mocks `Text` and
+// `TextInput`, so their host elements get `onPress*` props instead of responder props.
 function negotiateTouchResponder(
   path: TestInstance[],
   init: CreateEventInit | undefined,
@@ -232,6 +232,11 @@ function negotiateTouchResponder(
   }
 
   for (const node of path) {
+    // External fact: a disabled `Text` does not pass `onStartShouldSetResponder` to its host element.
+    if (isDisabledHostText(node)) {
+      continue;
+    }
+
     const handler = getEventHandlerByName(node.props, 'onStartShouldSetResponder');
     if (handler == null) {
       if (claimsTouchWithoutResponder(node)) {
@@ -249,7 +254,7 @@ function asksForTouch(node: TestInstance, handler: EventHandler, event: Responde
   getEventInternals(event).currentTarget = node;
   const claimsTouch = handler.call(node, event);
   getEventInternals(event).currentTarget = null;
-  return Boolean(claimsTouch);
+  return claimsTouch === true;
 }
 
 // External fact: the root `Svg` of `react-native-svg` has both responder handlers and `onPress` on its
@@ -350,14 +355,18 @@ function getPressabilityConfig(instance: TestInstance): PressabilityConfig | nul
 
 // External fact: on a device, the Pressability config of `TextInput` has no `disabled`, so it
 // always claims the touch. On iOS, `editable={false}` only stops it from getting focus. On Android,
-// the touch goes to its ancestors.
+// the touch goes to its ancestors. A `Text` is pressable only with `onPress` or `onLongPress`, so
+// `onPressIn` and `onPressOut` alone do not claim the touch.
 function claimsTouchWithoutResponder(instance: TestInstance): boolean {
   if (isHostTextInput(instance)) {
     return true;
   }
 
-  if (isDisabledHostText(instance)) {
-    return false;
+  if (isHostText(instance)) {
+    return (
+      getEventHandlerByName(instance.props, 'onPress') != null ||
+      getEventHandlerByName(instance.props, 'onLongPress') != null
+    );
   }
 
   return hasPressEventHandler(instance.props);

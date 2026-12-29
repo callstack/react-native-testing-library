@@ -285,7 +285,8 @@ test('fires a tap from touch events', async () => {
 
    Otherwise, the first element from the one that was hit up to the root that claims the touch becomes the responder:
    - `Pressable` and `Touchable*`, unless disabled. A disabled one declines, so the touch goes on to its ancestors.
-   - Any other host element with a press callback prop, e.g. `Text` or a third-party native component. A disabled `Text` declines.
+   - A `Text` with `onPress` or `onLongPress`, unless disabled. `onPressIn` or `onPressOut` alone don't claim the touch.
+   - Any other host element with a press callback prop, e.g. a third-party native component.
    - Any `TextInput`, even without press callbacks and even when not editable.
    - Any element whose own `onStartShouldSetResponder` returns `true`, e.g. a `PanResponder` or a shape of `react-native-svg`. It has no press callback that `fireEvent` can call, so use [`userEvent.press()`](/docs/api/events/user-event-modern#press), which calls its responder handlers.
 
