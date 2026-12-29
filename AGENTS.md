@@ -27,20 +27,27 @@
 
 ## Reference sources
 
-`refs/` holds upstream sources as shallow git submodules. Search them to see how upstream implements something (event dispatch, renderer internals, query semantics) instead of guessing or fetching from the web.
+When you need to know how upstream implements something (event dispatch, renderer internals, query semantics), read its source instead of guessing. Clone the repo into `refs/` when a task needs it. `refs/` is gitignored, and you may clone into it without asking.
 
-- `refs/react-native/`: [facebook/react-native](https://github.com/facebook/react-native) (core components in `packages/react-native/Libraries/`)
-- `refs/react/`: [facebook/react](https://github.com/facebook/react) (reconciler and RN renderer in `packages/`). RNTL renders through [`test-renderer`](https://github.com/mdjastrzebski/test-renderer), not the deprecated `react-test-renderer` found here.
-- `refs/dom-testing-library/`: [testing-library/dom-testing-library](https://github.com/testing-library/dom-testing-library) (queries, `fireEvent`, `waitFor`)
-- `refs/react-testing-library/`: [testing-library/react-testing-library](https://github.com/testing-library/react-testing-library) (`render`, `act` integration)
-- `refs/expensify-app/`: [Expensify/App](https://github.com/Expensify/App), about 1,000 test files using this library (`tests/ui/`, `tests/unit/`, `tests/perf-test/`). Use it to see real-world API usage and judge the impact of changes. It is on RNTL v13 (see its `package.json`), so syntax differs from v14: `render` and `fireEvent` are sync there.
+```sh
+git clone --depth 1 [--branch <tag>] https://github.com/<owner>/<repo>.git refs/<repo>
+```
+
+| Repo                                                                                                | Tag            | Use it for                                                                                                                                                                                                       |
+| --------------------------------------------------------------------------------------------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`mdjastrzebski/test-renderer`](https://github.com/mdjastrzebski/test-renderer)                     | `v<version>`   | The renderer RNTL runs on: host element tree, reconciler config                                                                                                                                                  |
+| [`facebook/react`](https://github.com/facebook/react)                                               | `v<version>`   | Reconciler, `act`, and RN renderer in `packages/`. Its `react-test-renderer` is deprecated and not used here                                                                                                     |
+| [`facebook/react-native`](https://github.com/facebook/react-native)                                 | `v<version>`   | Core components in `packages/react-native/Libraries/`                                                                                                                                                            |
+| [`testing-library/dom-testing-library`](https://github.com/testing-library/dom-testing-library)     | default branch | Queries, `fireEvent`, `waitFor`                                                                                                                                                                                  |
+| [`testing-library/react-testing-library`](https://github.com/testing-library/react-testing-library) | default branch | `render`, `act` integration                                                                                                                                                                                      |
+| [`Expensify/App`](https://github.com/Expensify/App)                                                 | default branch | Real-world usage in about 1,000 test files (`tests/ui/`, `tests/unit/`, `tests/perf-test/`), to judge the impact of changes. Check its RNTL version in `package.json`: in v13, `render` and `fireEvent` are sync |
 
 Notes:
 
-- `refs/` is read-only. Never edit it or import from it in `src/`.
-- Submodules are pinned to fixed commits and can differ from `node_modules/`. For behavior this library runs against, check `node_modules/`.
-- Refresh with `git submodule update --remote --depth 1`. Moved refs show as modified pointers in `git status`. Bump them in their own PR, never in unrelated work.
-- A fresh clone has empty submodule folders. When you need an upstream source, initialize only that submodule: `git submodule update --init --depth 1 -- refs/<name>`.
+- For `v<version>`, use the version from `devDependencies` in this repo's `package.json`, so the source matches what the tests run against.
+- If `refs/<repo>` already exists, check that it is on the version you need. If not, delete that folder and clone again.
+- Clone only the repos the task needs. `react-native`, `react`, and `App` are large.
+- Treat `refs/` as read-only, and never import from it in `src/`.
 - Tooling ignores `refs/` (Jest, Oxlint, oxfmt, `tsc`). Keep it that way when changing configs.
 
 ## Agent rules

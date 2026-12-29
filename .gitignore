@@ -22,3 +22,6 @@ codemods/**/dist/
 
 # Local PR description draft
 PR.txt
+
+# Upstream sources, cloned on demand (see AGENTS.md)
+refs/
