@@ -107,9 +107,9 @@ The callbacks are called directly, without running Pressability's timers. The to
 - `pressOut`: gets the `responderRelease` event.
 - `press`: gets the same `responderRelease` event.
 
-An element that handles touches with its own responder handlers, like a `PanResponder` or a shape of `react-native-svg`, gets `onResponderGrant` and `onResponderRelease` instead, with the same events.
+An element that handles touches with its own responder handlers, like a `PanResponder` or a shape of `react-native-svg`, gets `onResponderGrant`, `onResponderStart`, `onResponderEnd` and `onResponderRelease` instead, in this order. Each one gets its own event.
 
-Each event's `nativeEvent` is a touch at `0, 0`. `changedTouches` holds the touch, and `touches` holds it in `responderGrant` and is empty in `responderRelease`. `event.target` is the element the touch landed on, and `event.currentTarget` is the element that handles the press.
+Each event's `nativeEvent` is a touch at `0, 0`. `changedTouches` holds the touch, and `touches` holds it when the touch starts and is empty when it ends. `event.target` is the element the touch landed on, and `event.currentTarget` is the element that handles the press.
 
 ## `longPress()` {#longpress}
 
@@ -139,7 +139,7 @@ Without `duration`, the touch is always long enough for `onLongPress`, whatever 
 - `pressOut`: gets the `responderRelease` event.
 - `press`: only when the element has no `onLongPress`, or the touch is too short. Gets the same `responderRelease` event.
 
-An element that handles touches with its own responder handlers gets `onResponderGrant`, then `onResponderRelease`. It can have its own long press timer, so the touch lasts 500 ms by default. Use fake timers, or pass `duration`.
+An element that handles touches with its own responder handlers gets `onResponderGrant` and `onResponderStart`, then `onResponderEnd` and `onResponderRelease`. It can have its own long press timer, so the touch lasts 500 ms by default. Use fake timers, or pass `duration`.
 
 ## `type()` {#type}
 

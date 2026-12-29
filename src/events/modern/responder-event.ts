@@ -12,6 +12,11 @@ const RESPONDER_DISPATCH_CONFIGS = {
     dependencies: ['topTouchStart'],
   },
   responderGrant: { registrationName: 'onResponderGrant', dependencies: [] },
+  responderStart: { registrationName: 'onResponderStart', dependencies: ['topTouchStart'] },
+  responderEnd: {
+    registrationName: 'onResponderEnd',
+    dependencies: ['topTouchCancel', 'topTouchEnd'],
+  },
   responderRelease: {
     registrationName: 'onResponderRelease',
     dependencies: ['topTouchCancel', 'topTouchEnd'],
@@ -105,7 +110,7 @@ function getResponderTypeConfig(type: ResponderEventType): EventTypeConfig {
 }
 
 function isTouchActive(type: ResponderEventType): boolean {
-  return type !== 'responderRelease';
+  return type !== 'responderEnd' && type !== 'responderRelease';
 }
 
 // Ref: https://github.com/facebook/react-native/blob/v0.89.1/packages/react-native/src/private/renderer/events/ResponderTouchHistoryStore.js

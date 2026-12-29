@@ -170,88 +170,88 @@ describe('"on" prefixed event types', () => {
     expect(onOnline).toHaveBeenCalledTimes(1);
     expect(getDeprecationWarnings()).toHaveLength(0);
   });
+});
 
-  describe('legacy', () => {
-    runInLegacyEventSystem();
+describe('legacy event system', () => {
+  runInLegacyEventSystem();
 
-    test('does not call handler props without the "on" prefix', async () => {
-      const press = jest.fn();
-      const testOnlyPress = jest.fn();
-      // @ts-expect-error Intentionally passing such props
-      await render(<View testID="view" press={press} testOnly_press={testOnlyPress} />);
+  test('"on" prefixed event type does not call handler props without the "on" prefix', async () => {
+    const press = jest.fn();
+    const testOnlyPress = jest.fn();
+    // @ts-expect-error Intentionally passing such props
+    await render(<View testID="view" press={press} testOnly_press={testOnlyPress} />);
 
-      await fireEvent(screen.getByTestId('view'), 'onPress', emptyEvent);
+    await fireEvent(screen.getByTestId('view'), 'onPress', emptyEvent);
 
-      expect(press).not.toHaveBeenCalled();
-      expect(testOnlyPress).not.toHaveBeenCalled();
-    });
+    expect(press).not.toHaveBeenCalled();
+    expect(testOnlyPress).not.toHaveBeenCalled();
+  });
 
-    test('prefers an unprefixed handler prop to a testOnly_ prop', async () => {
-      const press = jest.fn();
-      const testOnlyOnPress = jest.fn();
-      // @ts-expect-error Intentionally passing such props
-      await render(<View testID="view" press={press} testOnly_onPress={testOnlyOnPress} />);
+  test('prefers an unprefixed handler prop to a testOnly_ prop', async () => {
+    const press = jest.fn();
+    const testOnlyOnPress = jest.fn();
+    // @ts-expect-error Intentionally passing such props
+    await render(<View testID="view" press={press} testOnly_onPress={testOnlyOnPress} />);
 
-      await fireEvent.press(screen.getByTestId('view'));
+    await fireEvent.press(screen.getByTestId('view'));
 
-      expect(press).toHaveBeenCalledTimes(1);
-      expect(testOnlyOnPress).not.toHaveBeenCalled();
-    });
+    expect(press).toHaveBeenCalledTimes(1);
+    expect(testOnlyOnPress).not.toHaveBeenCalled();
+  });
 
-    test('change event does not change the text that userEvent.type() continues from', async () => {
-      const onChangeText = jest.fn();
-      await render(<TextInput testID="input" onChangeText={onChangeText} />);
-      const input = screen.getByTestId('input');
+  test('change event does not change the text that userEvent.type() continues from', async () => {
+    const onChangeText = jest.fn();
+    await render(<TextInput testID="input" onChangeText={onChangeText} />);
+    const input = screen.getByTestId('input');
 
-      await fireEvent(input, 'change', { nativeEvent: { text: 'abc' } });
-      await userEvent.type(input, 'z');
+    await fireEvent(input, 'change', { nativeEvent: { text: 'abc' } });
+    await userEvent.type(input, 'z');
 
-      expect(onChangeText.mock.calls).toEqual([['z']]);
-    });
+    expect(onChangeText.mock.calls).toEqual([['z']]);
+  });
 
-    test('returns promises that are assignable to Promise<void>', async () => {
-      const onChangeText = jest.fn();
-      const onFocus = jest.fn();
-      await render(<TextInput testID="input" onChangeText={onChangeText} onFocus={onFocus} />);
-      const input = screen.getByTestId('input');
-      const changeText = (text: string): Promise<void> => fireEvent.changeText(input, text);
-      const focus = (): Promise<void> => fireEvent(input, 'focus');
+  test('returns promises that are assignable to Promise<void>', async () => {
+    const onChangeText = jest.fn();
+    const onFocus = jest.fn();
+    await render(<TextInput testID="input" onChangeText={onChangeText} onFocus={onFocus} />);
+    const input = screen.getByTestId('input');
+    const changeText = (text: string): Promise<void> => fireEvent.changeText(input, text);
+    const focus = (): Promise<void> => fireEvent(input, 'focus');
 
-      await changeText('Hello');
-      await focus();
+    await changeText('Hello');
+    await focus();
 
-      expect(onChangeText).toHaveBeenCalledWith('Hello');
-      expect(onFocus).toHaveBeenCalledTimes(1);
-    });
+    expect(onChangeText).toHaveBeenCalledWith('Hello');
+    expect(onFocus).toHaveBeenCalledTimes(1);
+  });
 
-    test('onScroll updates native state', async () => {
-      const onScroll = jest.fn();
-      await render(<ScrollView testID="scroll" onScroll={onScroll} />);
-      const scrollView = screen.getByTestId('scroll');
+  test('onScroll updates native state', async () => {
+    const onScroll = jest.fn();
+    await render(<ScrollView testID="scroll" onScroll={onScroll} />);
+    const scrollView = screen.getByTestId('scroll');
 
-      await fireEvent(scrollView, 'onScroll', verticalScrollEvent);
+    await fireEvent(scrollView, 'onScroll', verticalScrollEvent);
 
-      expect(onScroll.mock.calls).toEqual([[verticalScrollEvent]]);
-      expect(nativeState.contentOffsetForInstance.get(scrollView)).toEqual({ x: 0, y: 200 });
-    });
+    expect(onScroll.mock.calls).toEqual([[verticalScrollEvent]]);
+    expect(nativeState.contentOffsetForInstance.get(scrollView)).toEqual({ x: 0, y: 200 });
+  });
 
-    test.each([
-      ['onLayout', (onLayout: jest.Mock) => <View onLayout={onLayout} />],
-      [
-        'onMomentumScrollEnd',
-        (onMomentumScrollEnd: jest.Mock) => (
-          <ScrollView onMomentumScrollEnd={onMomentumScrollEnd} />
-        ),
-      ],
-    ])('%s bubbles with a warning, as unprefixed direct events do', async (eventType, ui) => {
-      const handler = jest.fn();
-      await render(React.cloneElement(ui(handler), {}, <View testID="child" />));
+  test.each([
+    ['onLayout', (onLayout: jest.Mock) => <View onLayout={onLayout} />],
+    [
+      'onMomentumScrollEnd',
+      (onMomentumScrollEnd: jest.Mock) => <ScrollView onMomentumScrollEnd={onMomentumScrollEnd} />,
+    ],
+  ])('%s bubbles with a warning, as unprefixed direct events do', async (eventType, ui) => {
+    const warnSpy = jest.spyOn(_console, 'warn').mockImplementation(() => {});
+    const handler = jest.fn();
+    await render(React.cloneElement(ui(handler), {}, <View testID="child" />));
 
-      await fireEvent(screen.getByTestId('child'), eventType, emptyEvent);
+    await fireEvent(screen.getByTestId('child'), eventType, emptyEvent);
 
-      expect(handler).toHaveBeenCalledTimes(1);
-      expect(warnSpy).toHaveBeenCalledTimes(1);
-    });
+    expect(handler).toHaveBeenCalledTimes(1);
+    expect(warnSpy).toHaveBeenCalledTimes(1);
+    warnSpy.mockRestore();
   });
 });
 

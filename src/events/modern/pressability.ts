@@ -80,23 +80,47 @@ export async function dispatchPressabilityEvent(
   return { calledEventTypes: calls.map(({ eventType }) => eventType) };
 }
 
-export async function dispatchResponderEvent(
+// External fact: React Native batches updates for all responder events of one touch event. If a
+// handler throws, it still calls the next ones, and then throws the first error.
+export async function dispatchResponderEvents(
   responder: TestInstance,
-  event: ResponderEvent,
+  events: readonly ResponderEvent[],
   hitTarget: TestInstance,
-): Promise<boolean> {
+): Promise<ResponderEvent[]> {
   if (!isInstanceMounted(responder)) {
-    return false;
+    return [];
   }
 
-  const { handlerName } = getEventInternals(event).typeConfig;
-  const callback = getEventHandlerByName(responder.props, handlerName);
-  if (callback == null) {
-    return false;
+  const calls = events.flatMap((event) => {
+    const { handlerName } = getEventInternals(event).typeConfig;
+    const callback = getEventHandlerByName(responder.props, handlerName);
+    return callback != null ? [{ event, callback }] : [];
+  });
+  if (calls.length === 0) {
+    return [];
   }
 
-  await callResponder(responder, [{ callback, currentTarget: responder }], event, hitTarget);
-  return true;
+  const state: DispatchState = { firstError: null };
+  await act(() => {
+    for (const { event, callback } of calls) {
+      getEventInternals(event).target = hitTarget;
+      getEventInternals(event).currentTarget = responder;
+      try {
+        callback.call(responder, event);
+      } catch (error) {
+        state.firstError ??= { error };
+      }
+
+      getEventInternals(event).currentTarget = null;
+    }
+  });
+
+  // External fact: `act()` skips the render of the state updates if its callback throws.
+  if (state.firstError != null) {
+    throw state.firstError.error;
+  }
+
+  return calls.map(({ event }) => event);
 }
 
 type ResponderCall = {
@@ -165,13 +189,37 @@ export type TouchResponder = {
   isCapture?: boolean;
 };
 
+export async function findTouchResponder(
+  path: TestInstance[],
+  init?: CreateEventInit,
+): Promise<TouchResponder | null> {
+  const state: DispatchState & { responder: TouchResponder | null } = {
+    firstError: null,
+    responder: null,
+  };
+  await act(() => {
+    try {
+      state.responder = negotiateTouchResponder(path, init);
+    } catch (error) {
+      state.firstError = { error };
+    }
+  });
+
+  // External fact: `act()` skips the render of the state updates if its callback throws.
+  if (state.firstError != null) {
+    throw state.firstError.error;
+  }
+
+  return state.responder;
+}
+
 // External fact: React Native asks `onStartShouldSetResponderCapture` from the root to the hit
 // target, then `onStartShouldSetResponder` back to the root. The first `true` gets the touch. A
 // disabled `Pressable` declines it. The Jest preset mocks `Text` and `TextInput`, so their host
 // elements get `onPress*` props instead of responder props.
-export function findTouchResponder(
+function negotiateTouchResponder(
   path: TestInstance[],
-  init?: CreateEventInit,
+  init: CreateEventInit | undefined,
 ): TouchResponder | null {
   const event = createResponderEvent('startShouldSetResponder', init);
   getEventInternals(event).target = path[0];
@@ -211,9 +259,12 @@ function getTouchResponderKind(responder: TestInstance): TouchResponderKind {
     return 'pressabilityConfig';
   }
 
-  const hasResponderHandler =
-    getEventHandlerByName(responder.props, 'onResponderGrant') != null ||
-    getEventHandlerByName(responder.props, 'onResponderRelease') != null;
+  const hasResponderHandler = [
+    'onResponderGrant',
+    'onResponderStart',
+    'onResponderEnd',
+    'onResponderRelease',
+  ].some((handlerName) => getEventHandlerByName(responder.props, handlerName) != null);
   return !hasResponderHandler && hasPressEventHandler(responder.props)
     ? 'pressHandlers'
     : 'responderHandlers';

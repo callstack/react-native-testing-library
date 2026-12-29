@@ -170,7 +170,7 @@ async function firePressabilityEvent(
   }
 
   const path = getTouchPath(instance);
-  const responder = findTouchResponder(path, init);
+  const responder = await findTouchResponder(path, init);
   const { calledEventTypes } =
     responder != null
       ? await dispatchPressabilityEvent(responder.instance, [eventType], event, path[0])

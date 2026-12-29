@@ -268,6 +268,141 @@ describe('modern event system', () => {
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
+  test('press() calls onResponderStart and onResponderEnd in the order of a device', async () => {
+    const calls: string[] = [];
+    const log = (name: string) => () => {
+      calls.push(name);
+    };
+    await render(
+      <View
+        testID="responder"
+        onStartShouldSetResponder={() => true}
+        onResponderGrant={log('grant')}
+        onResponderStart={log('start')}
+        onResponderEnd={log('end')}
+        onResponderRelease={log('release')}
+      />,
+    );
+
+    await userEvent.setup().press(screen.getByTestId('responder'));
+
+    // External fact: React Native calls `grant` and `start` for the touch start, and `end` and
+    // `release` for the touch end.
+    expect(calls).toEqual(['grant', 'start', 'end', 'release']);
+  });
+
+  test.each(['press', 'longPress'] as const)(
+    '%s() keeps the number of active touches of a PanResponder correct',
+    async (action) => {
+      const touches: [string, number][] = [];
+      const { panHandlers } = PanResponder.create({
+        onStartShouldSetPanResponder: () => true,
+        onPanResponderStart: (_event, state) => touches.push(['start', state.numberActiveTouches]),
+        onPanResponderEnd: (_event, state) => touches.push(['end', state.numberActiveTouches]),
+        onPanResponderRelease: (_event, state) =>
+          touches.push(['release', state.numberActiveTouches]),
+      });
+      await render(<View testID="pan" {...panHandlers} />);
+
+      await userEvent.setup()[action](screen.getByTestId('pan'));
+
+      expect(touches).toEqual([
+        ['start', 1],
+        ['end', 0],
+        ['release', 0],
+      ]);
+    },
+  );
+
+  test('press() calls onResponderRelease and then throws when onResponderEnd throws', async () => {
+    const onRelease = jest.fn();
+    await render(
+      <View
+        testID="responder"
+        onStartShouldSetResponder={() => true}
+        onResponderEnd={() => {
+          throw new Error('end failed');
+        }}
+        onResponderRelease={onRelease}
+      />,
+    );
+
+    await expect(userEvent.setup().press(screen.getByTestId('responder'))).rejects.toThrow(
+      'end failed',
+    );
+    expect(onRelease).toHaveBeenCalledTimes(1);
+  });
+
+  test.each([
+    ['fireEvent.press()', 'onStartShouldSetResponder'],
+    ['fireEvent.press()', 'onStartShouldSetResponderCapture'],
+    ['userEvent.press()', 'onStartShouldSetResponder'],
+    ['userEvent.press()', 'onStartShouldSetResponderCapture'],
+  ])(
+    '%s applies the state that %s updates when it declines the touch',
+    async (api, handlerName) => {
+      const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
+      function Counter() {
+        const [count, setCount] = React.useState(0);
+        const handler = () => {
+          setCount((value) => value + 1);
+          return false;
+        };
+        return (
+          <View testID="counter" {...{ [handlerName]: handler }}>
+            <Text>Asked: {count}</Text>
+          </View>
+        );
+      }
+      await render(<Counter />);
+      const press = api === 'fireEvent.press()' ? fireEvent.press : userEvent.setup().press;
+
+      await press(screen.getByTestId('counter'));
+
+      expect(screen.getByText('Asked: 1')).toBeOnTheScreen();
+      expect(consoleError).not.toHaveBeenCalled();
+      consoleError.mockRestore();
+    },
+  );
+
+  test('press() throws the error of onStartShouldSetResponder', async () => {
+    await render(
+      <View
+        testID="responder"
+        onStartShouldSetResponder={() => {
+          throw new Error('negotiation failed');
+        }}
+      />,
+    );
+
+    await expect(userEvent.setup().press(screen.getByTestId('responder'))).rejects.toThrow(
+      'negotiation failed',
+    );
+  });
+
+  test('stopPropagation() in the responder negotiation does not keep the touch from a child', async () => {
+    const onPress = jest.fn();
+    await render(
+      <View
+        onStartShouldSetResponderCapture={(event) => {
+          event.stopPropagation();
+          return false;
+        }}
+      >
+        <Pressable onPress={onPress}>
+          <Text>Press me</Text>
+        </Pressable>
+      </View>,
+    );
+
+    await userEvent.setup().press(screen.getByText('Press me'));
+    await fireEvent.press(screen.getByText('Press me'));
+
+    // External fact: since React Native 0.88, only a returned `true` ends the negotiation. See
+    // `negotiateResponder()` in `ReactNativeResponder.js`.
+    expect(onPress).toHaveBeenCalledTimes(2);
+  });
+
   test('press on Pressable throws when NODE_ENV is not "test", because its press callbacks are not available', async () => {
     process.env = { ...originalEnv, NODE_ENV: 'development' };
     await render(<Pressable testID="pressable" onPress={jest.fn()} />);

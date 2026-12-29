@@ -6,7 +6,7 @@ import type { PressabilityEventType } from '../../events/modern/event-types';
 import {
   DEFAULT_LONG_PRESS_DELAY_MS,
   dispatchPressabilityEvent,
-  dispatchResponderEvent,
+  dispatchResponderEvents,
   ensurePressabilityConfigIsAvailable,
   findTouchResponder,
   getLongPressThreshold,
@@ -35,7 +35,7 @@ export async function emitPressEvents(
   options: EmitPressOptions,
 ) {
   const path = getTouchPath(instance);
-  const touchResponder = findTouchResponder(path);
+  const touchResponder = await findTouchResponder(path);
   if (getConfig().eventDiagnostics) {
     const { skippedTargets, displayNoneBlocker, capturingResponder } = getPressDiagnostics(
       instance,
@@ -101,16 +101,18 @@ async function emitResponderEvents(
   ensurePressabilityConfigIsAvailable();
 
   const responder = interaction.target;
-  const dispatch = async (eventType: ResponderEventType) => {
-    const event = createResponderEvent(eventType);
-    const hasCalledHandler = await dispatchResponderEvent(responder, event, hitTarget);
-    interaction.recordEvent(eventType, hasCalledHandler);
+  const dispatch = async (eventTypes: ResponderEventType[]) => {
+    const events = eventTypes.map((eventType) => createResponderEvent(eventType));
+    const handledEvents = await dispatchResponderEvents(responder, events, hitTarget);
+    for (const event of events) {
+      interaction.recordEvent(event.type, handledEvents.includes(event));
+    }
   };
 
   await wait(config);
-  await dispatch('responderGrant');
+  await dispatch(['responderGrant', 'responderStart']);
 
   const defaultDuration = options.type === 'longPress' ? DEFAULT_LONG_PRESS_DELAY_MS : undefined;
   await wait(config, options.duration ?? defaultDuration);
-  await dispatch('responderRelease');
+  await dispatch(['responderEnd', 'responderRelease']);
 }

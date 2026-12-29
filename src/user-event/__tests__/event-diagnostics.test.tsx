@@ -656,7 +656,7 @@ describe('modern event system', () => {
 
     expect(warnSpy).toHaveBeenCalledTimes(1);
     expect(warnSpy.mock.calls[0][0]).toContain(
-      'press() interaction did not call any event handlers. The element has no handler for the "responderGrant" or "responderRelease" events.',
+      'press() interaction did not call any event handlers. The element has no handler for the "responderGrant", "responderStart", "responderEnd" or "responderRelease" events.',
     );
   });
 });

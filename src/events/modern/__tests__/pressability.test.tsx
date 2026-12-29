@@ -35,7 +35,7 @@ async function touch(
   event: SyntheticEvent = createTouchEvent(),
 ) {
   const path = getTouchPath(instance);
-  const responder = findTouchResponder(path);
+  const responder = await findTouchResponder(path);
   return responder != null
     ? (await dispatchPressabilityEvent(responder.instance, [eventType], event, path[0]))
         .calledEventTypes.length > 0
@@ -175,7 +175,7 @@ test('does not call callbacks of Text disabled during the touch', async () => {
   }
   await render(<DisabledOnPressIn />);
   const path = getTouchPath(screen.getByText('Press me'));
-  const responder = (findTouchResponder(path) as TouchResponder).instance;
+  const responder = ((await findTouchResponder(path)) as TouchResponder).instance;
 
   await dispatchPressabilityEvent(responder, ['pressIn'], createTouchEvent(), path[0]);
   const result = await dispatchPressabilityEvent(responder, ['press'], createTouchEvent(), path[0]);
@@ -203,7 +203,7 @@ test('findTouchResponder classifies a responder without Pressability as responde
     </View>,
   );
 
-  expect(findTouchResponder(getTouchPath(screen.getByText('Press me')))).toEqual({
+  expect(await findTouchResponder(getTouchPath(screen.getByText('Press me')))).toEqual({
     instance: screen.getByTestId('pan'),
     kind: 'responderHandlers',
   });
@@ -232,7 +232,7 @@ test('findTouchResponder passes a negotiation event to each element that it asks
   );
   const hitTarget = screen.getByText('Press me');
 
-  findTouchResponder(getTouchPath(hitTarget), { nativeEvent: { pageX: 20 } });
+  await findTouchResponder(getTouchPath(hitTarget), { nativeEvent: { pageX: 20 } });
 
   const touches = [expect.objectContaining({ pageX: 20, timestamp: 456 })];
   expect(calls).toEqual([
@@ -271,7 +271,7 @@ test('findTouchResponder asks the capture phase from the root, before the bubble
     </View>,
   );
 
-  findTouchResponder(getTouchPath(screen.getByTestId('child')));
+  await findTouchResponder(getTouchPath(screen.getByTestId('child')));
 
   expect(calls).toEqual(['parent.capture', 'child.capture', 'child.bubble', 'parent.bubble']);
 });
@@ -293,7 +293,7 @@ test('findTouchResponder gives the touch to the outermost element that captures 
   );
   const hitTarget = screen.getByText('Press me');
 
-  const responder = findTouchResponder(getTouchPath(hitTarget));
+  const responder = await findTouchResponder(getTouchPath(hitTarget));
 
   const outer = screen.getByTestId('outer');
   expect(responder).toEqual({
@@ -345,11 +345,11 @@ test('findTouchResponder classifies Pressable as pressabilityConfig and mocked h
     </Pressable>,
   );
 
-  expect(findTouchResponder(getTouchPath(screen.getByText('Press me')))).toEqual({
+  expect(await findTouchResponder(getTouchPath(screen.getByText('Press me')))).toEqual({
     instance: screen.getByTestId('pressable'),
     kind: 'pressabilityConfig',
   });
-  expect(findTouchResponder(getTouchPath(screen.getByText('Press text')))).toEqual({
+  expect(await findTouchResponder(getTouchPath(screen.getByText('Press text')))).toEqual({
     instance: screen.getByText('Press text'),
     kind: 'pressHandlers',
   });
@@ -397,7 +397,7 @@ test('getPressDiagnostics returns nothing for a press that reaches the responder
 
   const text = screen.getByText('Press me');
 
-  expect(getPressDiagnostics(text, findTouchResponder(getTouchPath(text)))).toEqual({
+  expect(getPressDiagnostics(text, await findTouchResponder(getTouchPath(text)))).toEqual({
     displayNoneBlocker: null,
     skippedTargets: [],
     capturingResponder: null,
