@@ -262,7 +262,10 @@ const user = userEvent.setup(options?: { delay?: number; advanceTimers?: (delay:
 await user.press(element): Promise<void>;
 ```
 
-Full press lifecycle: `pressIn` → `press` → `pressOut`. Minimum 130ms. Use fake timers to speed up.
+Full press lifecycle, in both event systems: `pressIn` → `pressOut` → `press`.
+
+- **Legacy** (default): takes at least 130 ms on `Pressable` and `Touchable*`. Use fake timers to speed up.
+- **Modern**: doesn't wait, so it doesn't need fake timers.
 
 ### `longPress(element, options?)`
 
@@ -270,7 +273,10 @@ Full press lifecycle: `pressIn` → `press` → `pressOut`. Minimum 130ms. Use f
 await user.longPress(element, { duration?: number }): Promise<void>;
 ```
 
-Long press (default 500ms). Emits `pressIn`, `longPress`, `pressOut`.
+Order, in both event systems: `pressIn` → `longPress` → `pressOut`. If the element has no `onLongPress`: `pressIn` → `pressOut` → `press`.
+
+- **Legacy** (default): lasts 500 ms unless you pass `duration`. A `duration` shorter than the long press delay (500 ms, or `delayLongPress`) emits `press`, not `longPress`. Use fake timers to speed up.
+- **Modern**: doesn't wait unless you pass `duration`, and always calls `onLongPress` when there is one.
 
 ### `type(element, text, options?)`
 
