@@ -30,7 +30,11 @@
 When you need to know how upstream implements something (event dispatch, renderer internals, query semantics), read its source instead of guessing. Clone the repo into `refs/` when a task needs it. `refs/` is gitignored, and you may clone into it without asking.
 
 ```sh
-git clone --depth 1 [--branch <tag>] https://github.com/<owner>/<repo>.git refs/<repo>
+# Tagged version, for example refs/react-19.3.1
+git clone --depth 1 --branch v<version> https://github.com/<owner>/<repo>.git refs/<repo>-<version>
+
+# Default branch
+git clone --depth 1 https://github.com/<owner>/<repo>.git refs/<repo>
 ```
 
 | Repo                                                                                                | Tag            | Use it for                                                                                                                                                                                                       |
@@ -45,7 +49,8 @@ git clone --depth 1 [--branch <tag>] https://github.com/<owner>/<repo>.git refs/
 Notes:
 
 - For `v<version>`, use the version from `devDependencies` in this repo's `package.json`, so the source matches what the tests run against.
-- If `refs/<repo>` already exists, check that it is on the version you need. If not, delete that folder and clone again.
+- Reuse a folder that already exists. If you need another version, clone it into its own folder next to the old one. For a newer default branch, add the date: `refs/<repo>-<YYYY-MM-DD>`.
+- Never delete or overwrite a folder in `refs/`. It can hold local changes, and `git status` in this repo does not show them.
 - Clone only the repos the task needs. `react-native`, `react`, and `App` are large.
 - Treat `refs/` as read-only, and never import from it in `src/`.
 - Tooling ignores `refs/` (Jest, Oxlint, oxfmt, `tsc`). Keep it that way when changing configs.
