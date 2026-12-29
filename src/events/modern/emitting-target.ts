@@ -85,9 +85,17 @@ export function getEmittingTarget(
     }
   }
 
-  if (eventType === 'change' && isHostSwitch(target) && target.props.disabled === true) {
+  if (eventType === 'change' && isDisabledSwitch(target)) {
     return { target: null, droppedReason: { kind: 'disabledSwitch' } };
   }
 
   return { target };
+}
+
+// External fact: on Android, `Switch` renders a host `AndroidSwitch`, and passes `enabled` instead of
+// `disabled`.
+function isDisabledSwitch(instance: TestInstance): boolean {
+  return instance.type === 'AndroidSwitch'
+    ? instance.props.enabled === false
+    : isHostSwitch(instance) && instance.props.disabled === true;
 }

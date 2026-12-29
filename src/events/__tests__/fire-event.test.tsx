@@ -6,6 +6,7 @@ import {
   ImageBackground,
   Modal,
   PanResponder,
+  Platform,
   Pressable,
   ScrollView,
   Switch,
@@ -3799,9 +3800,13 @@ describe('display: none', () => {
 });
 
 describe('disabled Switch', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
   test('does not dispatch change (legacy: dispatches change)', async () => {
     // External fact: the native value command of `Switch` logs an error in Jest.
-    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    jest.spyOn(console, 'error').mockImplementation(() => {});
     const onChange = jest.fn();
     const onValueChange = jest.fn();
     await render(
@@ -3813,7 +3818,29 @@ describe('disabled Switch', () => {
     // External fact: on a device, a disabled Switch can't be toggled.
     expect(onChange).toHaveBeenCalledTimes(isModern() ? 0 : 1);
     expect(onValueChange).toHaveBeenCalledTimes(isModern() ? 0 : 1);
-    errorSpy.mockRestore();
+  });
+
+  test('does not dispatch change on Android (legacy: dispatches change)', async () => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    const onChange = jest.fn();
+    await render(<Switch testID="switch" disabled onChange={onChange} />);
+    expect(screen.getByTestId('switch').type).toBe('AndroidSwitch');
+
+    await fireEvent(screen.getByTestId('switch'), 'change', { nativeEvent: { value: true } });
+
+    expect(onChange).toHaveBeenCalledTimes(isModern() ? 0 : 1);
+  });
+
+  test('dispatches change to an enabled Switch on Android', async () => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    const onValueChange = jest.fn();
+    await render(<Switch testID="switch" onValueChange={onValueChange} />);
+
+    await fireEvent(screen.getByTestId('switch'), 'change', { nativeEvent: { value: true } });
+
+    expect(onValueChange).toHaveBeenCalledWith(true);
   });
 });
 
