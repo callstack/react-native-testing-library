@@ -1762,7 +1762,7 @@ describe('fireEvent.layout', () => {
     warnSpy.mockRestore();
   });
 
-  test('warns when non-ScrollView element has no onLayout handler', async () => {
+  test('warns when non-ScrollView element has no onLayout handler (legacy: saves its layout size)', async () => {
     configure({ eventDiagnostics: true });
     const warnSpy = jest.spyOn(_console, 'warn').mockImplementation(() => {});
     await render(<View testID="view" />);
@@ -1770,9 +1770,22 @@ describe('fireEvent.layout', () => {
 
     await fireEvent.layout(view, { width: 100, height: 80 });
 
+    expect(warnSpy).toHaveBeenCalledTimes(isModern() ? 1 : 0);
+    expect(nativeState.layoutSizeForInstance.get(view)).toEqual(
+      isModern() ? undefined : { width: 100, height: 80 },
+    );
+    warnSpy.mockRestore();
+  });
+
+  test('warns when element has no onLayout handler and event has no layout', async () => {
+    configure({ eventDiagnostics: true });
+    const warnSpy = jest.spyOn(_console, 'warn').mockImplementation(() => {});
+    await render(<View testID="view" />);
+
+    await fireEvent(screen.getByTestId('view'), 'layout', { nativeEvent: {} });
+
     expect(warnSpy).toHaveBeenCalledTimes(1);
     expect(warnSpy.mock.calls[0][0]).toContain('No "onLayout" handler found on the element');
-    expect(nativeState.layoutSizeForInstance.get(view)).toBeUndefined();
     warnSpy.mockRestore();
   });
 
@@ -2646,11 +2659,20 @@ test.each([
   ],
   ['fireEvent.scroll()', (instance: TestInstance) => fireEvent.scroll(instance), 'scroll'],
   ['fireEvent.layout()', (instance: TestInstance) => fireEvent.layout(instance), 'layout'],
-])('%s throws without an element', async (_, fire, eventType) => {
-  // @ts-expect-error: checks a value that the types do not permit
-  const error = await getErrorMessage(fire(null));
-  expect(error).toBe(`Unable to fire a "${eventType}" event. Please provide a host element.`);
-});
+])(
+  '%s throws a clear error without an element (legacy: throws a TypeError)',
+  async (_, fire, eventType) => {
+    await render(<View />);
+
+    // @ts-expect-error: checks a value that the types do not permit
+    const error = await getErrorMessage(fire(null));
+    expect(error).toBe(
+      isModern()
+        ? `Unable to fire a "${eventType}" event. Please provide a host element.`
+        : "Cannot read properties of null (reading 'parent')",
+    );
+  },
+);
 
 test('fireEvent throws with non-existent event name (legacy: does nothing)', async () => {
   await render(<Pressable testID="btn" />);

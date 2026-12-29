@@ -1,7 +1,7 @@
 import type { TestInstance } from 'test-renderer';
 
 import { isInstanceMounted } from '../../helpers/component-tree';
-import { isHostTextInput } from '../../helpers/host-component-names';
+import { isHostScrollView, isHostTextInput } from '../../helpers/host-component-names';
 import { ensureInstanceForEvent } from '../shared/assertions';
 import { isActiveTouchEventType, isScrollEventType, isTouchEventType } from '../shared/event-types';
 import { getEventHandlerName } from '../shared/handler';
@@ -123,7 +123,8 @@ async function fireEventInternal(
   const hasUpdatedNativeState =
     changedText != null
       ? updateNativeStateFromEvent(target, 'changeText', changedText)
-      : updateNativeStateFromEvent(target, eventType, event);
+      : hasNativeStateForEvent(target, eventType) &&
+        updateNativeStateFromEvent(target, eventType, event);
   const dispatchOptions =
     changedText != null ? getTextChangeDispatchOptions(changedText) : undefined;
   const hasCalledHandler = await dispatchEvent(target, event, dispatchOptions);
@@ -132,6 +133,10 @@ async function fireEventInternal(
       reportedEventType != null ? getEventHandlerName(reportedEventType) : undefined;
     warnAboutUnhandledEvent(target, getEventInternals(event).typeConfig, handlerName);
   }
+}
+
+function hasNativeStateForEvent(target: TestInstance, eventType: string): boolean {
+  return eventType !== 'layout' || isHostScrollView(target);
 }
 
 function buildNativeEvent(

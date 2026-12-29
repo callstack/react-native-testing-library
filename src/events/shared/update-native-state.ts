@@ -30,7 +30,7 @@ export function updateNativeStateFromEvent(
     }
   }
 
-  if (unprefixedEventType === 'layout' && isHostScrollView(instance)) {
+  if (unprefixedEventType === 'layout') {
     const layoutSize = tryGetLayoutSize(value);
     if (layoutSize) {
       nativeState.layoutSizeForInstance.set(instance, layoutSize);

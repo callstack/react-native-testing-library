@@ -6,7 +6,7 @@ On a device, some component state lives in native views, not in React. Jest has 
 
 - **`TextInput` value** (`valueForInstance`): the text in an uncontrolled `TextInput`. Without it, the input would show no text after `user.type()`.
 - **`ScrollView` content offset** (`contentOffsetForInstance`): the current scroll position. Without it, every `scrollTo()` would start from `0, 0`. Modern `fireEvent` scroll events use it as the default `contentOffset`.
-- **Layout size** (`layoutSizeForInstance`): a `ScrollView`'s width and height from its last `layout` event. Scroll events use it as the default `layoutMeasurement`. Other elements don't save it, so `eventDiagnostics` can warn when their `layout` event calls no handler.
+- **Layout size** (`layoutSizeForInstance`): an element's width and height from its last `layout` event. Scroll events of a `ScrollView` use it as the default `layoutMeasurement`. Modern `fireEvent` saves it only for a `ScrollView`, so `eventDiagnostics` can warn when a `layout` event on another element calls no handler. Legacy `fireEvent` saves it for every element and doesn't warn, as before the modern event system.
 
 ## Key points
 
