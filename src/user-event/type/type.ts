@@ -10,11 +10,10 @@ import {
   buildTextSelectionChangeEvent,
 } from '../../events/create-event';
 import { nativeState } from '../../events/shared/native-state';
-import { isPointerEventEnabled } from '../../events/shared/pointer-events';
 import { ErrorWithStack } from '../../helpers/errors';
 import { isHostTextInput } from '../../helpers/host-component-names';
 import { getTextInputHostProps } from '../../helpers/host-props';
-import { getTextInputValue, isEditableTextInput } from '../../helpers/text-input';
+import { getTextInputValue } from '../../helpers/text-input';
 import type { UserEventConfig, UserEventInstance } from '../setup';
 import {
   Interaction,
@@ -44,8 +43,7 @@ export async function type(
   }
 
   const interaction = new Interaction('type', instance);
-  if (!isEditableTextInput(instance) || !isPointerEventEnabled(instance)) {
-    interaction.skippedTargets.push(instance);
+  if (interaction.skipUnreachableTextInput()) {
     warnAboutUnhandledInteraction(interaction);
     return;
   }

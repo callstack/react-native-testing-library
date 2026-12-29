@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { Pressable, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
+import type { TestInstance } from 'test-renderer';
 
 import { fireEvent, render, screen, userEvent } from '../..';
 import { configure } from '../../config';
@@ -522,6 +523,29 @@ describe('modern event system', () => {
       );
     },
   );
+
+  test.each([
+    { method: 'type', run: (input: TestInstance) => userEvent.type(input, 'a') },
+    { method: 'clear', run: (input: TestInstance) => userEvent.clear(input) },
+    { method: 'paste', run: (input: TestInstance) => userEvent.paste(input, 'a') },
+  ])('warns when display: none hides the TextInput on $method', async ({ method, run }) => {
+    const onPressIn = jest.fn();
+    await render(
+      <View style={{ display: 'none' }}>
+        <TextInput testID="input" defaultValue="Hello" onPressIn={onPressIn} />
+      </View>,
+    );
+    const input = screen.getByTestId('input', { includeHiddenElements: true });
+
+    await run(input);
+
+    expect(onPressIn).not.toHaveBeenCalled();
+    expect(input).toHaveDisplayValue('Hello');
+    expect(warnSpy).toHaveBeenCalledTimes(1);
+    expect(warnSpy.mock.calls[0][0]).toContain(
+      `${method}() interaction did not call any event handlers. The element is hidden by display: none.`,
+    );
+  });
 
   test('warns when display: none hides the pressed element', async () => {
     await render(

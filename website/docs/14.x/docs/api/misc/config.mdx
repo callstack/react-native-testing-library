@@ -46,7 +46,7 @@ Logs a warning when `fireEvent` or `userEvent` doesn't call any handler, so a te
 
 A warning is logged in these cases:
 
-- The element is hidden by `display: 'none'`, on itself or an ancestor (modern event system only, for touch and pointer events, `press` and `userEvent.press()`/`longPress()`). The warning shows the element that sets `display: 'none'`. This takes precedence over the other warnings.
+- The element is hidden by `display: 'none'`, on itself or an ancestor (modern event system only, for touch and pointer events, `press`, and `userEvent.press()`, `longPress()`, `type()`, `clear()` and `paste()`). The warning shows the element that sets `display: 'none'`. This takes precedence over the other warnings.
 - The handler is on a disabled element, e.g. a `Pressable` with `disabled={true}`.
 - The element is a non-editable `TextInput` (`editable={false}`). It blocks most events, including `changeText`, `focus`, `blur`, `press` and `submitEditing`, also when the handler is on one of its ancestors. The warning shows the `TextInput`.
 - The element is blocked by `pointerEvents`, e.g. it is inside a `View` with `pointerEvents="none"`. The warning shows the element that sets `pointerEvents`. This takes precedence over the disabled warning, because the event wouldn't reach the element even if it were enabled.

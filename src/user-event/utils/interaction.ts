@@ -8,11 +8,13 @@ import { buildTouchEvent } from '../../events/legacy/builders/common';
 import { dispatchEvent as dispatchModernEvent } from '../../events/modern/dispatch';
 import { SyntheticEvent } from '../../events/modern/event';
 import type { PressabilityEventType } from '../../events/modern/event-types';
-import { dispatchPressabilityEvent } from '../../events/modern/pressability';
+import { dispatchPressabilityEvent, getDisplayNoneBlocker } from '../../events/modern/pressability';
 import { createPressabilityEvent } from '../../events/modern/responder-event';
 import { getTextChangeDispatchOptions } from '../../events/modern/text-change';
 import { invokeEventHandler } from '../../events/shared/invoke-event-handler';
+import { isPointerEventEnabled } from '../../events/shared/pointer-events';
 import { isInstanceMounted } from '../../helpers/component-tree';
+import { isEditableTextInput } from '../../helpers/text-input';
 import type { TextRange } from '../../types';
 
 export class Interaction {
@@ -29,6 +31,20 @@ export class Interaction {
     public target: TestInstance,
   ) {
     this.wasTargetMountedAtStart = isInstanceMounted(target);
+  }
+
+  skipUnreachableTextInput(): boolean {
+    this.displayNoneBlocker =
+      getConfig().eventSystem === 'modern' ? getDisplayNoneBlocker(this.target) : null;
+    const isReachable =
+      this.displayNoneBlocker == null &&
+      isEditableTextInput(this.target) &&
+      isPointerEventEnabled(this.target);
+    if (!isReachable) {
+      this.skippedTargets.push(this.target);
+    }
+
+    return !isReachable;
   }
 
   async dispatchEvent(eventName: string, event: LegacyEvent | SyntheticEvent) {

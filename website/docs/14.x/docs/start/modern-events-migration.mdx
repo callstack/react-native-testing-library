@@ -165,7 +165,7 @@ await fireEvent.scroll(scrollView, { nativeEvent: { contentOffset: { x: 0, y: 0 
 
 ## 10. Fix events a device wouldn't emit {#migrate-device-checks}
 
-Modern `fireEvent` drops more events that a device wouldn't emit from the element, e.g. `change` on a disabled `Switch`. Both `fireEvent` and `userEvent` drop a press inside a `display: 'none'` view. A test that relied on such an event now calls no handler, and `eventDiagnostics` names the reason. See [Device checks](/docs/api/events/fire-event-modern#device-checks).
+Modern `fireEvent` drops more events that a device wouldn't emit from the element, e.g. `change` on a disabled `Switch`. Both `fireEvent` and `userEvent` drop a press inside a `display: 'none'` view, and `userEvent.type()`, `clear()` and `paste()` do nothing on a `TextInput` inside one. A test that relied on such an event now calls no handler, and `eventDiagnostics` names the reason. See [Device checks](/docs/api/events/fire-event-modern#device-checks).
 
 Don't flip an assertion only to make the test pass. First decide what the test is meant to check.
 

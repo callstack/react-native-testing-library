@@ -166,7 +166,7 @@ test('types the name', async () => {
 Simulates focusing a `TextInput`, typing `text` one character at a time, and leaving the element.
 
 - Supports only host `TextInput` elements. Throws for other elements.
-- Emits no events when the `TextInput` is not editable (`editable={false}` or `readOnly`) or `pointerEvents` blocks it.
+- Emits no events when the `TextInput` is not editable (`editable={false}` or `readOnly`), `pointerEvents` blocks it, or `display: 'none'` hides it or an ancestor.
 - Saves the typed text as the value of an uncontrolled `TextInput`, so `toHaveDisplayValue()` sees it.
 - A character that would exceed `maxLength` emits only `keyPress`.
 
@@ -219,7 +219,7 @@ await user.clear(textInput);
 Simulates clearing the content of a `TextInput`: focusing it, selecting all text, pressing backspace and leaving it.
 
 - Supports only host `TextInput` elements. Throws for other elements.
-- Emits no events when the `TextInput` is not editable (`editable={false}` or `readOnly`) or `pointerEvents` blocks it.
+- Emits no events when the `TextInput` is not editable (`editable={false}` or `readOnly`), `pointerEvents` blocks it, or `display: 'none'` hides it or an ancestor.
 
 ### Sequence of events
 
@@ -261,7 +261,7 @@ Simulates pasting `text` into a `TextInput`, replacing its content.
 
 - Cuts `text` to the `maxLength` of the `TextInput`. The events get the shortened text.
 - Supports only host `TextInput` elements. Throws for other elements.
-- Emits no events when the `TextInput` is not editable (`editable={false}` or `readOnly`) or `pointerEvents` blocks it.
+- Emits no events when the `TextInput` is not editable (`editable={false}` or `readOnly`), `pointerEvents` blocks it, or `display: 'none'` hides it or an ancestor.
 
 ### Sequence of events
 

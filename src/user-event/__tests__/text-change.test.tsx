@@ -58,6 +58,21 @@ describe.each(actions)('$name', ({ text, run }) => {
     expect(onChangeText).toHaveBeenCalledTimes(isModernEventSystem() ? 0 : 1);
   });
 
+  test('calls no handler on an input hidden by display: none (legacy: calls them)', async () => {
+    const onFocus = jest.fn();
+    const onChangeText = jest.fn();
+    await render(
+      <View style={{ display: 'none' }}>
+        <TextInput testID="input" onFocus={onFocus} onChangeText={onChangeText} />
+      </View>,
+    );
+
+    await run(screen.getByTestId('input', { includeHiddenElements: true }));
+
+    expect(onFocus).toHaveBeenCalledTimes(isModernEventSystem() ? 0 : 1);
+    expect(onChangeText.mock.calls).toEqual(isModernEventSystem() ? [] : [[text]]);
+  });
+
   test('calls onChangeText when the input onChange unmounts the input (legacy: does not call it)', async () => {
     const onChangeText = jest.fn();
     function OneTimeInput(props: TextInputProps) {
