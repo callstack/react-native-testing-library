@@ -1,5 +1,7 @@
 # Fire Event API
 
+> **Default** in v14. The modern event system is recommended. [How to switch](./event-systems.md#how-to-enable-the-modern-event-system). If your test file or Jest setup sets `eventSystem: 'modern'` with `configure()`, use the [modern version](./fire-event-modern.md).
+
 ## `fireEvent`
 
 > [!NOTE]
@@ -24,32 +26,27 @@ Some events are direct in React Native: they are delivered only to the host elem
 
 Events with these names bubble without a warning to other handlers, such as an `onLoad` prop of your own composite component.
 
-Unlike User Event, this API does not automatically pass event object to event handler, this is responsibility of the user to construct such object.
+Unlike User Event, `fireEvent(instance, eventType, ...data)` doesn't create an event object. It passes the `data` arguments to the handler as they are, so build the event object yourself when the handler needs one. Convenience helpers such as `fireEvent.press` and `fireEvent.scroll` are different: they create a default event object and accept one optional object to merge into it.
 
-The base `fireEvent(instance, eventType, ...data)` API can pass multiple custom arguments to the handler. Convenience helpers such as `fireEvent.press` and `fireEvent.scroll` are different: they create a default event object and accept one optional object to merge into it.
-
-This function uses async `act` internally to execute all pending React updates during event handling.
+This function uses async `act` internally to execute all pending React updates during event handling. It resolves to the handler's return value.
 
 ```jsx
 import { render, screen, fireEvent } from '@testing-library/react-native';
+import { TextInput } from 'react-native';
 
 test('fire changeText event', async () => {
-  const onEventMock = jest.fn();
-  await render(
-    // MyComponent renders TextInput which has a placeholder 'Enter details'
-    // and with `onChangeText` bound to handleChangeText
-    <MyComponent handleChangeText={onEventMock} />,
-  );
+  const onChangeText = jest.fn();
+  await render(<TextInput placeholder="Enter details" onChangeText={onChangeText} />);
 
-  await fireEvent(screen.getByPlaceholderText('change'), 'onChangeText', 'ab');
-  expect(onEventMock).toHaveBeenCalledWith('ab');
+  await fireEvent(screen.getByPlaceholderText('Enter details'), 'changeText', 'ab');
+  expect(onChangeText).toHaveBeenCalledWith('ab');
 });
 ```
 
 > [!NOTE]
 > `fireEvent` performs checks that should prevent events firing on disabled elements.
 
-An example using `fireEvent` with native events that aren't already aliased by the `fireEvent` api.
+For events without a convenience helper, pass the event type:
 
 ```jsx
 import { fireEvent, render, screen } from '@testing-library/react-native';
@@ -63,16 +60,16 @@ await render(
   </View>,
 );
 
-// you can omit the `on` prefix
+// `'onBlur'` works too, but prefer the event type without the `on` prefix.
 await fireEvent(screen.getByPlaceholderText('my placeholder'), 'blur');
 ```
 
-FireEvent exposes convenience methods for common events like: `press`, `changeText`, `scroll`, `layout`.
+`fireEvent` has convenience helpers for common events: `press`, `changeText`, `scroll` and `layout`.
 
 ### `fireEvent.press`
 
 > [!NOTE]
-> Use the User Event [`press()`](./user-event.md#press) helper instead. It simulates press interactions more realistically, including pressable support.
+> Use the User Event [`press()`](./user-event.md#press) helper instead. It simulates the whole press interaction, including `pressIn` and `pressOut`.
 
 ```tsx
 fireEvent.press: (
@@ -104,7 +101,7 @@ await render(
 );
 
 await fireEvent.press(screen.getByText('Press me'), eventData);
-expect(onPressMock).toHaveBeenCalledWith(expect.objectContaining(eventData));
+expect(onPressMock.mock.calls[0][0]).toMatchObject(eventData);
 ```
 
 ### `fireEvent.changeText`
@@ -119,7 +116,7 @@ fireEvent.changeText: (
 ) => Promise<void>
 ```
 
-Invokes `changeText` event handler on the element or parent element in the tree.
+Invokes the `changeText` handler (`onChangeText`) of the element or the nearest parent that has one.
 
 ```jsx
 import { render, screen, fireEvent } from '@testing-library/react-native';
@@ -140,7 +137,7 @@ await fireEvent.changeText(screen.getByPlaceholderText('Enter data'), CHANGE_TEX
 ### `fireEvent.scroll`
 
 > [!NOTE]
-> Prefer [`user.scrollTo`](./user-event.md#scroll-to) over `fireEvent.scroll` for `ScrollView`, `FlatList`, and `SectionList` components. User Event simulates events more realistically based on React Native runtime behavior.
+> Prefer [`user.scrollTo`](./user-event.md#scrollto) over `fireEvent.scroll` for `ScrollView`, `FlatList`, and `SectionList` components. User Event simulates events more realistically based on React Native runtime behavior.
 
 ```tsx
 fireEvent.scroll: (
@@ -151,7 +148,7 @@ fireEvent.scroll: (
 
 Builds a scroll event object, merges `eventProps` into it, and invokes the `scroll` handler on the element or nearest eligible parent.
 
-The scroll event will include the layout size from the most recent [`fireEvent.layout()`](#layout) call on the same `ScrollView` as its `layoutMeasurement`, unless you pass one in `eventProps`.
+The scroll event will include the layout size from the most recent [`fireEvent.layout()`](#fireeventlayout) call on the same `ScrollView` as its `layoutMeasurement`, unless you pass one in `eventProps`.
 
 #### On a `ScrollView`
 
@@ -194,7 +191,7 @@ Layout events fired with this helper do not bubble: React Native delivers them o
 
 The `layout` values are merged onto a zeroed rectangle (`{ x: 0, y: 0, width: 0, height: 0 }`), so pass only the fields your component reads.
 
-The element's layout size is remembered, so later [scroll events](#scroll) and [`userEvent.scrollTo()`](./user-event.md#scroll-to) calls on the same `ScrollView` use it as their `layoutMeasurement`.
+The element's layout size is remembered, so later [scroll events](#fireeventscroll) and [`userEvent.scrollTo()`](./user-event.md#scrollto) calls on the same `ScrollView` use it as their `layoutMeasurement`.
 
 ```jsx
 import { render, screen, fireEvent } from '@testing-library/react-native';
@@ -209,43 +206,4 @@ await fireEvent.layout(screen.getByTestId('box'), { width: 320, height: 80 });
 
 ## `UNSAFE_invokeHandler`
 
-_Added in v14.3.0_
-
-```ts
-function UNSAFE_invokeHandler(
-  instance: TestInstance,
-  handlerName: string,
-  ...args: unknown[]
-): Promise<unknown>;
-```
-
-Calls the handler prop named `handlerName` with the given arguments, inside async `act`, and resolves to the handler's return value. Use it as an escape hatch for callbacks that no event reaches in a test, for example:
-
-- callbacks that components call from JavaScript with custom arguments, like `onContentSizeChange(width, height)` of `ScrollView` and `FlatList`,
-- props of your own composite components, like `onInputChange(value)` of a date picker,
-- `onHoverIn` and `onHoverOut` of `Pressable`, which React Native doesn't call on iOS and Android by default, but which you might want to test for React Native Web.
-
-> [!WARNING]
-> This API doesn't simulate anything a device does. It doesn't check whether the element is disabled, blocked by `pointerEvents` or non-editable, so a test can pass for behavior that can't happen on a device. Use [User Event](./user-event.md) or [`fireEvent`](#fire-event) when they support your case.
-
-`handlerName` is the exact prop name, e.g. `onContentSizeChange`, not `contentSizeChange`. Any function prop can be called, not only `on*` handlers. The prop is looked up on the given element first, then on the composite components that render it, nearest first, up to the next host element. Handlers of parent host elements are never called. If no function prop with that name is found, or the element is unmounted, it throws.
-
-```jsx
-import { render, screen, UNSAFE_invokeHandler } from '@testing-library/react-native';
-import { FlatList, Text } from 'react-native';
-
-const onContentSizeChangeMock = jest.fn();
-
-await render(
-  <FlatList
-    testID="list"
-    data={['a', 'b']}
-    renderItem={({ item }) => <Text>{item}</Text>}
-    onContentSizeChange={onContentSizeChangeMock}
-  />,
-);
-
-// `FlatList` calls `onContentSizeChange` from JavaScript, so no event reaches it.
-await UNSAFE_invokeHandler(screen.getByTestId('list'), 'onContentSizeChange', 320, 1200);
-expect(onContentSizeChangeMock).toHaveBeenCalledWith(320, 1200);
-```
+For callbacks that no event reaches, use [`UNSAFE_invokeHandler`](./unsafe-invoke-handler.md). It calls a handler prop directly, with any arguments.

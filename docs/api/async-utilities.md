@@ -2,7 +2,7 @@
 
 ## `findBy*` queries
 
-The `findBy*` queries are used to find elements that are not instantly available but will be added as a result of some asynchronous action. Learn more details [here](./queries.md#find-by).
+The `findBy*` queries are used to find elements that are not instantly available but will be added as a result of some asynchronous action. Learn more details [here](./queries.md#findby-queries).
 
 ## `waitFor`
 

@@ -14,13 +14,18 @@ Start with [LLM Guidelines](./guides/llm-guidelines.md) for rules overview, or u
 - [Testing Environment](./guides/testing-environment.md) - How RNTL simulates React Native under tests.
 - [Understanding act](./guides/understanding-act.md) - How act warnings happen and how to resolve them.
 - [Migration to 14.x](./guides/migration-v14.md) - Breaking changes and upgrade steps for RNTL v14.
+- [Migrate to Modern Events](./guides/modern-events-migration.md) - Steps to move existing tests to the modern event system.
 - [API Overview](./api/overview.md) - Top-level API map.
 - [render](./api/render.md) - Rendering components in tests.
 - [screen](./api/screen.md) - Recommended global query surface.
 - [Queries](./api/queries.md) - Query variants and predicates.
 - [Jest Matchers](./api/jest-matchers.md) - Built-in RNTL assertions.
-- [User Event](./api/user-event.md) - Realistic user interactions.
-- [Fire Event](./api/fire-event.md) - Low-level event triggering.
+- [Event Systems](./api/event-systems.md) - Which event API and event system to use, and how to enable the modern one.
+- [User Event](./api/user-event.md) - Realistic user interactions (legacy event system, the default).
+- [User Event (modern)](./api/user-event-modern.md) - Realistic user interactions (modern event system).
+- [Fire Event](./api/fire-event.md) - Low-level event triggering (legacy event system, the default).
+- [Fire Event (modern)](./api/fire-event-modern.md) - Low-level event triggering (modern event system).
+- [UNSAFE_invokeHandler](./api/unsafe-invoke-handler.md) - Calling a handler prop directly, for callbacks that no event reaches.
 - [Async Utilities](./api/async-utilities.md) - Async queries and wait helpers.
 - [renderHook](./api/render-hook.md) - Testing custom hooks.
 - [Configuration](./api/configuration.md) - Runtime configuration options.

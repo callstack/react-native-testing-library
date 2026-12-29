@@ -258,7 +258,7 @@ const user = userEvent.setup(options?: { delay?: number; advanceTimers?: (delay:
 await user.press(element): Promise<void>;
 ```
 
-Full press lifecycle: `pressIn` → `press` → `pressOut`. Minimum 130ms. Use fake timers to speed up.
+Full press lifecycle: `pressIn` → `pressOut` → `press`. Minimum 130ms. Use fake timers to speed up.
 
 ### `longPress(element, options?)`
 

@@ -262,7 +262,10 @@ const user = userEvent.setup(options?: { delay?: number; advanceTimers?: (delay:
 await user.press(element): Promise<void>;
 ```
 
-Full press lifecycle: `pressIn` → `press` → `pressOut`. Minimum 130ms. Use fake timers to speed up.
+Full press lifecycle, in both event systems: `pressIn` → `pressOut` → `press`.
+
+- **Legacy** (default): takes at least 130 ms on `Pressable` and `Touchable*`. Use fake timers to speed up.
+- **Modern**: doesn't wait, so it doesn't need fake timers.
 
 ### `longPress(element, options?)`
 
@@ -270,7 +273,10 @@ Full press lifecycle: `pressIn` → `press` → `pressOut`. Minimum 130ms. Use f
 await user.longPress(element, { duration?: number }): Promise<void>;
 ```
 
-Long press (default 500ms). Emits `pressIn`, `longPress`, `pressOut`.
+Order, in both event systems: `pressIn` → `longPress` → `pressOut`. If the element has no `onLongPress`: `pressIn` → `pressOut` → `press`.
+
+- **Legacy** (default): lasts 500 ms unless you pass `duration`. A `duration` shorter than the long press delay (500 ms, or `delayLongPress`) emits `press`, not `longPress`. Use fake timers to speed up.
+- **Modern**: doesn't wait unless you pass `duration`, and always calls `onLongPress` when there is one.
 
 ### `type(element, text, options?)`
 
@@ -343,6 +349,26 @@ await fireEvent.scroll(element, ...data): Promise<void>;
 ```
 
 There is no `fireEventAsync` in v14. The standard `fireEvent` is already async.
+
+### `UNSAFE_invokeHandler`
+
+_Added in v14.3.0._ Calls a handler prop directly, with any arguments, in both event systems. Use it only for callbacks that no event reaches, such as props of composite components.
+
+```ts
+await UNSAFE_invokeHandler(element, 'onContentSizeChange', 320, 1200);
+```
+
+### Modern event system
+
+_Added in v14.3.0._ Opt-in with `configure({ eventSystem: 'modern' })` in a Jest setup file, or in a single test file, which wins over the setup file. The signatures above describe the legacy event system, the default. In the modern one:
+
+- **One event object**: `fireEvent(element, eventType, { nativeEvent?, timeStamp?, dispatch? })`. Other keys and extra arguments throw. Handlers get a `SyntheticEvent`.
+- **No `on` prefix**: `'focus'`, not `'onFocus'`.
+- **React Native dispatch**: bubbling events reach ancestors, direct events (`layout`, `scroll`) reach only the element.
+- **Host props only**: use `UNSAFE_invokeHandler` for props of composite components, and `fireEvent.changeText()` for `onChangeText`.
+- **Third-party native events** need `dispatch: 'direct'` or `'bubbling'`: `fireEvent(pager, 'pageSelected', { nativeEvent: { position: 1 }, dispatch: 'direct' })`.
+- **No press timers**: `user.press()` doesn't wait 130 ms and `user.longPress()` doesn't wait 500 ms. `longPress()` always calls `onLongPress` when there is one.
+- `fireEvent` resolves to `undefined`.
 
 ---
 
@@ -511,6 +537,7 @@ function configure(
     asyncUtilTimeout: number; // default timeout for waitFor/findBy* (default: 1000ms)
     defaultIncludeHiddenElements: boolean; // default for includeHiddenElements option (default: false)
     eventDiagnostics: boolean; // warn when fireEvent/userEvent calls no handler (default: false)
+    eventSystem: 'legacy' | 'modern'; // event system for fireEvent/userEvent, v14.3.0+ (default: 'legacy')
     defaultDebugOptions: Partial<DebugOptions>;
   }>,
 ): void;
@@ -573,3 +600,5 @@ Use RNTL codemods to automate migration from v13:
 
 - **`rntl-v14-update-deps`** — Updates `react-test-renderer` to `test-renderer` in `package.json`
 - **`rntl-v14-async-functions`** — Adds `await` to `render`, `fireEvent`, `rerender`, `unmount`, `renderHook`, and `act` calls
+
+After the tests pass on v14, recommend enabling the [modern event system](#modern-event-system) (v14.3.0+).

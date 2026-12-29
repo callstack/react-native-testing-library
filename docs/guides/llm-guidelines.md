@@ -88,6 +88,20 @@ const { result, rerender, unmount } = await renderHook(() => useMyHook(), option
 | `toHaveStyle(style)`              | Element has matching style                                                                  |
 | `toHaveProp(name, value?)`        | Element has prop (use semantic matchers when possible)                                      |
 
+## Event System
+
+Since v14.3.0, RNTL has two event systems. Check which one the project uses before writing `fireEvent` or `userEvent` code:
+
+- Search for the `eventSystem` option in any `configure()` call, which can also set other options. Look in the test file itself, then in the Jest setup files (`setupFilesAfterEnv` in the Jest config). The value in the test file wins.
+- **Modern** (`'modern'`): follow [Fire Event (modern)](../api/fire-event-modern.md) and [User Event (modern)](../api/user-event-modern.md).
+- **Legacy** (`'legacy'`, or not set, the v14 default): follow [Fire Event](../api/fire-event.md) and [User Event](../api/user-event.md).
+
+Follow these rules to avoid the most common failures in modern tests:
+
+- **No `on` prefix**: `fireEvent(input, 'focus')`, not `'onFocus'`.
+- **Payloads go in `nativeEvent`**: `fireEvent(view, 'layout', { nativeEvent: { layout } })`. Only `nativeEvent`, `timeStamp` and `dispatch` are allowed, and at most one event object.
+- **Composite props need [`UNSAFE_invokeHandler`](../api/unsafe-invoke-handler.md)**: modern `fireEvent` calls only host element props, so use `UNSAFE_invokeHandler(element, 'onInputChange', value)` for your own component props and JavaScript callbacks like `onContentSizeChange(width, height)`. To change the text of a `TextInput`, use `userEvent.type()` or `fireEvent.changeText()` instead.
+
 ## User Interactions
 
 **Prefer `userEvent`** over `fireEvent` for realistic user interaction simulation. `userEvent` triggers the complete event sequence that real users would produce.
@@ -109,7 +123,7 @@ const user = userEvent.setup();
 
 ### fireEvent (Low-level)
 
-Use only when `userEvent` doesn't support the event or when you need direct control.
+Use only when `userEvent` doesn't support the event or when you need direct control. The table shows legacy signatures; in the modern event system, `fireEvent(element, eventType, event?)` takes one event object (see [Event System](#event-system)).
 
 | Method                                   | Description                                   |
 | ---------------------------------------- | --------------------------------------------- |

@@ -42,7 +42,7 @@ This option is also available as `defaultHidden` alias for compatibility with [R
 
 _Added in v14.1.0_
 
-Logs a warning when `fireEvent` or `userEvent` doesn't call any handler, so a test doesn't silently do nothing. Defaults to `false`. It works in both the legacy and the [modern](#eventsystem-option) event system.
+Logs a warning when `fireEvent` or `userEvent` doesn't call any handler, so a test doesn't silently do nothing. Defaults to `false`. It works in both the legacy and the [modern](#eventsystem-option) event system. For the events the modern event system drops, see [Device checks](./fire-event-modern.md#device-checks).
 
 A warning is logged in these cases:
 
@@ -53,7 +53,7 @@ A warning is logged in these cases:
 - Neither the element nor any of its ancestors has a handler for the event. For direct events like `layout`, which don't bubble, only the element itself is checked.
 - The element was unmounted after the test queried it, e.g. by a re-render, so the event is skipped. Query the element again after the update. This takes precedence over the native state exception below.
 - The element is a disabled `Switch` and the event is `change` (modern event system only).
-- The touch responder has no callback for the fired press event, e.g. `fireEvent.press` on a `Pressable` with only `onLongPress` (modern event system only). No warning is logged when the responder handles touches without Pressability, like a `PanResponder`, or when a responder declines the touch.
+- The element that handles the press has no callback for it, e.g. `fireEvent.press` on a `Pressable` with only `onLongPress` (modern event system only). No warning is logged when that element handles touches without Pressability, like a `PanResponder`, or when an element declines the touch.
 
 A `userEvent` interaction, like `press()` or `type()`, dispatches several events. It warns only when none of them called a handler. For example, `longPress()` on an element that has only `onPress` warns, because `longPress()` doesn't dispatch a `press` event.
 
@@ -65,16 +65,18 @@ configure({ eventDiagnostics: true });
 
 ### `eventSystem` option
 
-Event system used by [`fireEvent`](./fire-event.md), [`userEvent`](./user-event.md) and [`UNSAFE_invokeHandler`](./fire-event.md#unsafe-invoke-handler). Defaults to `'legacy'`.
+_Added in v14.3.0_
 
-- `'legacy'`: the simplified event system RNTL has used from the beginning.
-- `'modern'` (recommended): simulates React Native's event dispatch, with direct and bubbling events and `SyntheticEvent` objects.
+Event system used by `fireEvent` and `userEvent`. Defaults to `'legacy'`. [`UNSAFE_invokeHandler`](./unsafe-invoke-handler.md) works the same in both.
+
+- `'legacy'`: the simplified event system RNTL has used from the beginning. See [Fire Event](./fire-event.md) and [User Event](./user-event.md).
+- `'modern'` (recommended): simulates React Native's event dispatch, with direct and bubbling events and `SyntheticEvent` objects. See [Fire Event (modern)](./fire-event-modern.md) and [User Event (modern)](./user-event-modern.md).
 
 ```ts
 configure({ eventSystem: 'modern' });
 ```
 
-See [Modern Event System](/docs/api/events/modern-event-system) for the differences and how to enable it.
+See [Event Systems](./event-systems.md) for the differences and how to enable it.
 
 ### `defaultDebugOptions` option
 

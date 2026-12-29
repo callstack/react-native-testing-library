@@ -68,6 +68,12 @@ const pages = [
     description: 'Breaking changes and upgrade steps for RNTL v14.',
   },
   {
+    title: 'Migrate to Modern Events',
+    source: 'docs/start/modern-events-migration.mdx',
+    output: 'guides/modern-events-migration.md',
+    description: 'Steps to move existing tests to the modern event system.',
+  },
+  {
     title: 'API Overview',
     source: 'docs/api.md',
     output: 'api/overview.md',
@@ -98,16 +104,40 @@ const pages = [
     description: 'Built-in RNTL assertions.',
   },
   {
+    title: 'Event Systems',
+    source: 'docs/api/events/event-systems.mdx',
+    output: 'api/event-systems.md',
+    description: 'Which event API and event system to use, and how to enable the modern one.',
+  },
+  {
     title: 'User Event',
     source: 'docs/api/events/user-event.mdx',
     output: 'api/user-event.md',
-    description: 'Realistic user interactions.',
+    description: 'Realistic user interactions (legacy event system, the default).',
+  },
+  {
+    title: 'User Event (modern)',
+    source: 'docs/api/events/user-event-modern.mdx',
+    output: 'api/user-event-modern.md',
+    description: 'Realistic user interactions (modern event system).',
   },
   {
     title: 'Fire Event',
     source: 'docs/api/events/fire-event.mdx',
     output: 'api/fire-event.md',
-    description: 'Low-level event triggering.',
+    description: 'Low-level event triggering (legacy event system, the default).',
+  },
+  {
+    title: 'Fire Event (modern)',
+    source: 'docs/api/events/fire-event-modern.mdx',
+    output: 'api/fire-event-modern.md',
+    description: 'Low-level event triggering (modern event system).',
+  },
+  {
+    title: 'UNSAFE_invokeHandler',
+    source: 'docs/api/events/unsafe-invoke-handler.mdx',
+    output: 'api/unsafe-invoke-handler.md',
+    description: 'Calling a handler prop directly, for callbacks that no event reaches.',
   },
   {
     title: 'Async Utilities',
@@ -169,6 +199,7 @@ for (const generatedPath of generatedPaths) {
 fs.mkdirSync(generatedRoot, { recursive: true });
 
 const writtenPages = [];
+const sectionSlugs = new Map(pages.map((page) => [page.output, readSectionSlugs(page.source)]));
 
 for (const page of pages) {
   const sourcePath = path.join(sourceRoot, page.source);
@@ -201,7 +232,8 @@ function normalizeMarkdown(input, output) {
   let markdown = input.replace(/\r\n/g, '\n');
 
   markdown = markdown.replace(/^---\n[\s\S]*?\n---\n+/, '');
-  markdown = markdown.replace(/\{#([^}]+)\}/g, '');
+  markdown = markdown.replace(/\\?\{#([^}]+)\}/g, '');
+  markdown = normalizeEventSystemSwitch(markdown);
   markdown = markdown.replace(/<span style=\{\{[^}]+}}\>(.*?)<\/span>/g, '**$1**');
   markdown = normalizeAdmonitions(markdown);
   markdown = rewriteInternalLinks(markdown, output);
@@ -209,11 +241,57 @@ function normalizeMarkdown(input, output) {
   return `${markdown.trim()}\n`;
 }
 
+/**
+ * Replaces the website's `<EventSystemSwitch api="..." current="..." />` with the sentence it
+ * renders, as a blockquote. Keep the text in sync with `website/theme/components/EventSystemSwitch.tsx`.
+ * Links are website paths, rewritten to package docs by `rewriteInternalLinks()`.
+ */
+function normalizeEventSystemSwitch(markdown) {
+  markdown = markdown.replace(/^import \{ EventSystemSwitch \} from '@theme';\n+/m, '');
+
+  return markdown.replace(
+    /<EventSystemSwitch\s+api="([\w-]+)"\s+current="(legacy|modern)"\s*\/>/g,
+    (match, api, current) => {
+      const overview = '/docs/api/events/event-systems';
+      const enable = `${overview}#enable`;
+      if (current === 'modern') {
+        return (
+          `> **Recommended**, but not yet the default. [Enable it](${enable}) in your Jest setup. ` +
+          `See the [legacy version](/docs/api/events/${api}).`
+        );
+      }
+
+      return (
+        `> **Default** in v14. The modern event system is recommended. [How to switch](${enable}). ` +
+        `If your test file or Jest setup sets \`eventSystem: 'modern'\` with \`configure()\`, use the ` +
+        `[modern version](/docs/api/events/${api}-modern).`
+      );
+    },
+  );
+}
+
 function normalizeAdmonitions(markdown) {
   const lines = markdown.split('\n');
   const result = [];
 
   for (let index = 0; index < lines.length; index += 1) {
+    const details = lines[index].match(/^:::details\s*(.*)$/);
+
+    // Collapsed on the website to reduce clutter; agents get the content inline.
+    if (details) {
+      if (details[1].trim()) {
+        result.push(`**${details[1].trim()}**`);
+      }
+
+      index += 1;
+      while (index < lines.length && lines[index].trim() !== ':::') {
+        result.push(lines[index]);
+        index += 1;
+      }
+
+      continue;
+    }
+
     const start = lines[index].match(/^:::(note|info|warning|tip|danger|caution)\s*(.*)$/);
 
     if (!start) {
@@ -246,10 +324,70 @@ function admonition(kind, title, body) {
   return `> ${label}\n${quotedBody}`;
 }
 
+/**
+ * Maps the section ids of a website page to the ids that GitHub gives the generated headings.
+ * Generated headings have no custom `{#id}`, so links to a custom id need the heading's own slug.
+ */
+function readSectionSlugs(source) {
+  const markdown = fs.readFileSync(path.join(sourceRoot, source), 'utf8').replace(/\r\n/g, '\n');
+  const slugs = new Map();
+  const slugCounts = new Map();
+
+  mapOutsideCodeBlocks(markdown, (text) => {
+    for (const [, heading] of text.matchAll(/^#{1,6} +(.+)$/gm)) {
+      const customId = heading.match(/\\?\{#([^}]+)\}/)?.[1];
+      const baseSlug = toGitHubSlug(heading.replace(/\\?\{#[^}]+\}/, ''));
+      const count = slugCounts.get(baseSlug) ?? 0;
+      slugCounts.set(baseSlug, count + 1);
+
+      const slug = count === 0 ? baseSlug : `${baseSlug}-${count}`;
+      slugs.set(customId ?? slug, slug);
+    }
+
+    return text;
+  });
+
+  return slugs;
+}
+
+function toGitHubSlug(heading) {
+  return heading
+    .replace(/<[^>]+>/g, '')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .trim()
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\p{M}_\s-]/gu, '')
+    .replace(/\s/g, '-');
+}
+
+function mapOutsideCodeBlocks(markdown, transform) {
+  return markdown
+    .split(/(^[ \t>]*```[\s\S]*?^[ \t>]*```[ \t]*$)/m)
+    .map((part, index) => (index % 2 === 0 ? transform(part) : part))
+    .join('');
+}
+
+function resolveSectionHash(hash, targetOutput, output) {
+  if (!hash) {
+    return '';
+  }
+
+  const slug = sectionSlugs.get(targetOutput)?.get(hash.slice(1));
+  if (slug == null) {
+    throw new Error(`Broken section link in ${output}: ${targetOutput} has no section "${hash}"`);
+  }
+
+  return `#${slug}`;
+}
+
 function rewriteInternalLinks(markdown, output) {
   const linkTargets = new Map([
     ['docs/api/events/user-event', 'api/user-event.md'],
+    ['docs/api/events/user-event-modern', 'api/user-event-modern.md'],
     ['docs/api/events/fire-event', 'api/fire-event.md'],
+    ['docs/api/events/fire-event-modern', 'api/fire-event-modern.md'],
+    ['docs/api/events/unsafe-invoke-handler', 'api/unsafe-invoke-handler.md'],
+    ['docs/api/events/event-systems', 'api/event-systems.md'],
     ['docs/api/misc/async', 'api/async-utilities.md'],
     ['docs/api/misc/render-hook', 'api/render-hook.md'],
     ['docs/api/misc/config', 'api/configuration.md'],
@@ -266,6 +404,7 @@ function rewriteInternalLinks(markdown, output) {
     ['docs/guides/llm-guidelines', 'guides/llm-guidelines.md'],
     ['docs/start/quick-start', 'guides/quick-start.md'],
     ['docs/start/migration-v14', 'guides/migration-v14.md'],
+    ['docs/start/modern-events-migration', 'guides/modern-events-migration.md'],
     ['docs/advanced/testing-env', 'guides/testing-environment.md'],
     ['docs/advanced/understanding-act', 'guides/understanding-act.md'],
     ['cookbook/basics/custom-render', 'cookbook/custom-render.md'],
@@ -273,19 +412,23 @@ function rewriteInternalLinks(markdown, output) {
     ['cookbook/advanced/network-requests', 'cookbook/network-requests.md'],
   ]);
 
-  return markdown.replace(/\]\(\/(?:14\.x\/)?([^)#]+)(#[^)]+)?\)/g, (match, target, hash = '') => {
-    const mapped = linkTargets.get(target);
+  return mapOutsideCodeBlocks(markdown, (text) =>
+    text
+      .replace(/\]\((#[^)]+)\)/g, (_, hash) => `](${resolveSectionHash(hash, output, output)})`)
+      .replace(/\]\(\/(?:14\.x\/)?([^)#]+)(#[^)]+)?\)/g, (match, target, hash) => {
+        const mapped = linkTargets.get(target);
 
-    if (!mapped) {
-      return match;
-    }
+        if (!mapped) {
+          return match;
+        }
 
-    const fromDirectory = path.posix.dirname(output);
-    const relative = path.posix.relative(fromDirectory, mapped);
-    const normalized = relative.startsWith('.') ? relative : `./${relative}`;
+        const fromDirectory = path.posix.dirname(output);
+        const relative = path.posix.relative(fromDirectory, mapped);
+        const normalized = relative.startsWith('.') ? relative : `./${relative}`;
 
-    return `](${normalized}${hash})`;
-  });
+        return `](${normalized}${resolveSectionHash(hash, mapped, output)})`;
+      }),
+  );
 }
 
 function buildReadme(pages) {

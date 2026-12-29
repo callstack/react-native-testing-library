@@ -1,5 +1,8 @@
 [
+  { "type": "file", "name": "event-systems", "label": "Event Systems" },
   { "type": "file", "name": "user-event", "label": "User Event" },
+  { "type": "file", "name": "user-event-modern", "label": "User Event (modern)" },
   { "type": "file", "name": "fire-event", "label": "Fire Event" },
-  { "type": "file", "name": "modern-event-system", "label": "Modern Event System" }
+  { "type": "file", "name": "fire-event-modern", "label": "Fire Event (modern)" },
+  { "type": "file", "name": "unsafe-invoke-handler", "label": "UNSAFE_invokeHandler" }
 ]

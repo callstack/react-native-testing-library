@@ -23,6 +23,16 @@ Check `@testing-library/react-native` version in the user's `package.json`:
 
 Use the version-specific reference for render patterns, fireEvent sync/async behavior, screen API, configuration, and dependencies.
 
+**Event system (v14.3.0+):** before you write or change `fireEvent` or `userEvent` code, find which event system the test uses. Search for the `eventSystem` option in any `configure()` call, which can also set other options. The first match wins:
+
+1. The test file itself.
+2. The Jest setup files (`setupFilesAfterEnv` in the Jest config).
+3. No match: `'legacy'`, the default.
+
+If the value is `'modern'`, follow [Modern event system](references/api-reference-v14.md#modern-event-system): `fireEvent` takes different arguments and `press()` doesn't wait. If it is `'legacy'`, follow the Fire Event section of the same file.
+
+The examples below are for v14, where `render`, `fireEvent` and `renderHook` are async. In v13 they are sync, so leave out their `await`.
+
 ## Query Priority
 
 Use in this order: `getByRole` > `getByLabelText` > `getByPlaceholderText` > `getByText` > `getByDisplayValue` > `getByTestId` (last resort).
@@ -52,12 +62,18 @@ await user.paste(textInput, 'pasted text'); // paste into TextInput
 await user.scrollTo(scrollView, { y: 100 }); // scroll
 ```
 
-`fireEvent` — use only when `userEvent` doesn't support the event. See version-specific reference for sync/async behavior:
+`fireEvent` — use only when `userEvent` doesn't support the event. Always `await` it in v14:
+
+```tsx
+await fireEvent.press(element);
+await fireEvent.changeText(textInput, 'new text');
+await fireEvent(element, 'blur');
+```
+
+In v13, `fireEvent` is sync:
 
 ```tsx
 fireEvent.press(element);
-fireEvent.changeText(textInput, 'new text');
-fireEvent(element, 'blur');
 ```
 
 ## Assertions (Jest Matchers)
@@ -111,13 +127,13 @@ For `*ByRole` to match, the element must be an accessibility element:
 
 ```tsx
 // Correct: action first, then wait for result
-fireEvent.press(button);
+await fireEvent.press(button);
 await waitFor(() => {
   expect(screen.getByText('Result')).toBeOnTheScreen();
 });
 
 // Better: use findBy* instead
-fireEvent.press(button);
+await fireEvent.press(button);
 expect(await screen.findByText('Result')).toBeOnTheScreen();
 ```
 
@@ -125,14 +141,14 @@ Options: `waitFor(cb, { timeout: 1000, interval: 50 })`. Works with Jest fake ti
 
 ## Fake Timers
 
-Recommended with `userEvent` (press/longPress involve real durations):
+Recommended with `userEvent` (press/longPress involve real durations, except in the modern event system):
 
 ```tsx
 jest.useFakeTimers();
 
 test('with fake timers', async () => {
   const user = userEvent.setup();
-  render(<Component />);
+  await render(<Component />);
   await user.press(screen.getByRole('button'));
   // ...
 });
@@ -143,6 +159,7 @@ test('with fake timers', async () => {
 Wrap providers using `wrapper` option:
 
 ```tsx
+// v14: returns a promise, so call it with `await`
 function renderWithProviders(ui: React.ReactElement) {
   return render(ui, {
     wrapper: ({ children }) => (
