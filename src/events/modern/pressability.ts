@@ -1,7 +1,6 @@
 import { StyleSheet } from 'react-native';
 import type { TestInstance } from 'test-renderer';
 
-import { act } from '../../act';
 import { isInstanceMounted } from '../../helpers/component-tree';
 import { ErrorWithStack } from '../../helpers/errors';
 import { isHostText, isHostTextInput } from '../../helpers/host-component-names';
@@ -10,7 +9,7 @@ import { isDisabledHostText } from '../../helpers/text';
 import { getEventHandlerByName, hasPressEventHandler } from '../shared/handler';
 import { getPointerEventsBlocker } from '../shared/pointer-events';
 import type { EventHandler } from '../shared/types';
-import { getAncestorPath } from './dispatch';
+import { getAncestorPath, runInEventBatch } from './dispatch';
 import type { CreateEventInit, SyntheticEvent } from './event';
 import { getEventInternals } from './event';
 import type { PressabilityEventType } from './event-types';
@@ -43,117 +42,76 @@ export type PressabilityDispatchResult = {
   calledEventTypes: PressabilityEventType[];
 };
 
-type DispatchState = {
-  firstError: { error: unknown } | null;
-};
-
-// External fact: React Native batches updates for the whole responder event, so `onPress` sees the
-// state from before `onPressOut`. A callback error stops the calls. Pressability calls
-// `onLongPress` from a timer, after the dispatch, so its `currentTarget` is `null`.
 export async function dispatchPressabilityEvent(
   responder: TestInstance,
   eventTypes: readonly PressabilityEventType[],
   event: SyntheticEvent,
   hitTarget: TestInstance,
 ): Promise<PressabilityDispatchResult> {
+  const result: PressabilityDispatchResult = { calledEventTypes: [] };
+  await runInEventBatch([
+    () => {
+      result.calledEventTypes = callPressabilityCallbacks(responder, eventTypes, event, hitTarget);
+    },
+  ]);
+  return result;
+}
+
+// External fact: React Native batches updates for the whole responder event, so `onPress` sees the
+// state from before `onPressOut`. A callback error stops the calls. Pressability calls
+// `onLongPress` from a timer, after the dispatch, so its `currentTarget` is `null`.
+export function callPressabilityCallbacks(
+  responder: TestInstance,
+  eventTypes: readonly PressabilityEventType[],
+  event: SyntheticEvent,
+  hitTarget: TestInstance,
+): PressabilityEventType[] {
   if (!isInstanceMounted(responder)) {
-    return { calledEventTypes: [] };
+    return [];
   }
 
   const calls = eventTypes.flatMap((eventType) => {
     const callback = getPressabilityCallback(responder, eventType);
     return callback != null ? [{ eventType, callback }] : [];
   });
-  if (calls.length === 0) {
-    return { calledEventTypes: [] };
-  }
 
-  await callResponder(
-    responder,
-    calls.map(({ eventType, callback }) => ({
-      callback,
-      currentTarget: eventType === 'longPress' ? null : responder,
-    })),
-    event,
-    hitTarget,
-  );
-  return { calledEventTypes: calls.map(({ eventType }) => eventType) };
-}
-
-// External fact: React Native batches updates for all responder events of one touch event. If a
-// handler throws, it still calls the next ones, and then throws the first error.
-export async function dispatchResponderEvents(
-  responder: TestInstance,
-  events: readonly ResponderEvent[],
-  hitTarget: TestInstance,
-): Promise<ResponderEvent[]> {
-  if (!isInstanceMounted(responder)) {
-    return [];
-  }
-
-  const calls = events.flatMap((event) => {
-    const { handlerName } = getEventInternals(event).typeConfig;
-    const callback = getEventHandlerByName(responder.props, handlerName);
-    return callback != null ? [{ event, callback }] : [];
-  });
-  if (calls.length === 0) {
-    return [];
-  }
-
-  const state: DispatchState = { firstError: null };
-  await act(() => {
-    for (const { event, callback } of calls) {
-      getEventInternals(event).target = hitTarget;
-      getEventInternals(event).currentTarget = responder;
-      try {
-        callback.call(responder, event);
-      } catch (error) {
-        state.firstError ??= { error };
-      }
-
-      getEventInternals(event).currentTarget = null;
+  getEventInternals(event).target = hitTarget;
+  try {
+    for (const { eventType, callback } of calls) {
+      getEventInternals(event).currentTarget = eventType === 'longPress' ? null : responder;
+      callback.call(responder, event);
     }
-  });
-
-  // External fact: `act()` skips the render of the state updates if its callback throws.
-  if (state.firstError != null) {
-    throw state.firstError.error;
-  }
-
-  return calls.map(({ event }) => event);
-}
-
-type ResponderCall = {
-  callback: EventHandler;
-  currentTarget: TestInstance | null;
-};
-
-async function callResponder(
-  responder: TestInstance,
-  calls: ResponderCall[],
-  event: SyntheticEvent,
-  hitTarget: TestInstance,
-): Promise<void> {
-  const state: DispatchState = { firstError: null };
-  await act(() => {
-    getEventInternals(event).target = hitTarget;
-    for (const { callback, currentTarget } of calls) {
-      getEventInternals(event).currentTarget = currentTarget;
-      try {
-        callback.call(responder, event);
-      } catch (error) {
-        state.firstError = { error };
-        break;
-      }
-    }
-
+  } finally {
     getEventInternals(event).currentTarget = null;
-  });
-
-  // External fact: `act()` skips the render of the state updates if its callback throws.
-  if (state.firstError != null) {
-    throw state.firstError.error;
   }
+
+  return calls.map(({ eventType }) => eventType);
+}
+
+export function callResponderHandler(
+  responder: TestInstance,
+  event: ResponderEvent,
+  hitTarget: TestInstance,
+): boolean {
+  if (!isInstanceMounted(responder)) {
+    return false;
+  }
+
+  const { handlerName } = getEventInternals(event).typeConfig;
+  const handler = getEventHandlerByName(responder.props, handlerName);
+  if (handler == null) {
+    return false;
+  }
+
+  getEventInternals(event).target = hitTarget;
+  getEventInternals(event).currentTarget = responder;
+  try {
+    handler.call(responder, event);
+  } finally {
+    getEventInternals(event).currentTarget = null;
+  }
+
+  return true;
 }
 
 export function getTouchPath(target: TestInstance): TestInstance[] {
@@ -193,24 +151,13 @@ export async function findTouchResponder(
   path: TestInstance[],
   init?: CreateEventInit,
 ): Promise<TouchResponder | null> {
-  const state: DispatchState & { responder: TouchResponder | null } = {
-    firstError: null,
-    responder: null,
-  };
-  await act(() => {
-    try {
-      state.responder = negotiateTouchResponder(path, init);
-    } catch (error) {
-      state.firstError = { error };
-    }
-  });
-
-  // External fact: `act()` skips the render of the state updates if its callback throws.
-  if (state.firstError != null) {
-    throw state.firstError.error;
-  }
-
-  return state.responder;
+  const result: { responder: TouchResponder | null } = { responder: null };
+  await runInEventBatch([
+    () => {
+      result.responder = negotiateTouchResponder(path, init);
+    },
+  ]);
+  return result.responder;
 }
 
 // External fact: React Native asks `onStartShouldSetResponderCapture` from the root to the hit

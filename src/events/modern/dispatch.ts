@@ -7,13 +7,51 @@ import type { EventPhase } from './event';
 import { getEventInternals, SyntheticEvent } from './event';
 import type { BubblingEventTypeConfig, DirectEventTypeConfig } from './event-types';
 
-// Ref: https://github.com/facebook/react-native/blob/v0.89.1/packages/react-native/src/private/renderer/events/dispatchNativeEvent.js
-// Ref: https://github.com/facebook/react-native/blob/v0.89.1/packages/react-native/src/private/webapis/dom/events/EventTarget.js
 export async function dispatchEvent(
   target: TestInstance,
   event: SyntheticEvent,
   options?: DispatchOptions,
 ): Promise<boolean> {
+  if (!isInstanceMounted(target)) {
+    return false;
+  }
+
+  const result = { hasCalledHandler: false };
+  await runInEventBatch([
+    () => {
+      result.hasCalledHandler = callEventHandlers(target, event, options);
+    },
+  ]);
+  return result.hasCalledHandler;
+}
+
+// External fact: React Native batches the state updates of one native event. If a step throws, it
+// still runs the next ones, and then throws the first error.
+export async function runInEventBatch(steps: ReadonlyArray<() => void>): Promise<void> {
+  const state: { firstError: { error: unknown } | null } = { firstError: null };
+  await act(() => {
+    for (const step of steps) {
+      try {
+        step();
+      } catch (error) {
+        state.firstError ??= { error };
+      }
+    }
+  });
+
+  // External fact: `act()` skips the render of the state updates if its callback throws.
+  if (state.firstError != null) {
+    throw state.firstError.error;
+  }
+}
+
+// Ref: https://github.com/facebook/react-native/blob/v0.89.1/packages/react-native/src/private/renderer/events/dispatchNativeEvent.js
+// Ref: https://github.com/facebook/react-native/blob/v0.89.1/packages/react-native/src/private/webapis/dom/events/EventTarget.js
+export function callEventHandlers(
+  target: TestInstance,
+  event: SyntheticEvent,
+  options?: DispatchOptions,
+): boolean {
   if (!isInstanceMounted(target)) {
     return false;
   }
@@ -25,19 +63,16 @@ export async function dispatchEvent(
     afterTargetHandler: options?.afterTargetHandler,
   };
 
-  await act(() => {
-    getEventInternals(event).isTrusted = true;
-    getEventInternals(event).target = target;
-    if (config.kind === 'direct') {
-      dispatchDirectEvent(event, target, config, state);
-    } else {
-      dispatchBubblingEvent(event, target, config, state);
-    }
+  getEventInternals(event).isTrusted = true;
+  getEventInternals(event).target = target;
+  if (config.kind === 'direct') {
+    dispatchDirectEvent(event, target, config, state);
+  } else {
+    dispatchBubblingEvent(event, target, config, state);
+  }
 
-    resetEvent(event);
-  });
+  resetEvent(event);
 
-  // External fact: `act()` skips the render of the state updates if its callback throws.
   if (state.firstError != null) {
     throw state.firstError.error;
   }

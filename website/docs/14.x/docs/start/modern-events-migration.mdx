@@ -171,6 +171,8 @@ await fireEvent.scroll(scrollView, { nativeEvent: { contentOffset: { x: 0, y: 0 
 
 Modern `fireEvent` drops more events that a device wouldn't emit from the element, e.g. `change` on a disabled `Switch`. Both `fireEvent` and `userEvent` drop a press inside a `display: 'none'` view, and `userEvent.type()`, `clear()` and `paste()` do nothing on a `TextInput` inside one. A test that relied on such an event now calls no handler, and `eventDiagnostics` names the reason. See [Device checks](/docs/api/events/fire-event-modern#device-checks).
 
+Modern `userEvent.press()` and `longPress()` also emit `touchStart` and `touchEnd`, which the legacy ones don't. These events bubble, so `onTouchStart` and `onTouchEnd` of ancestors are called too. Remove `fireEvent(element, 'touchStart')` and `fireEvent(element, 'touchEnd')` calls that only completed a press, or the handlers run twice. See [Touch events](/docs/api/events/user-event-modern#press-touch-events).
+
 Don't flip an assertion only to make the test pass. First decide what the test is meant to check.
 
 **The element should ignore the event.** The old test passed for something that can't happen on a device, so assert that the handler isn't called:

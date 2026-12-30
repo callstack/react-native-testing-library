@@ -265,7 +265,7 @@ await user.press(element): Promise<void>;
 Full press lifecycle, in both event systems: `pressIn` → `pressOut` → `press`.
 
 - **Legacy** (default): takes at least 130 ms on `Pressable` and `Touchable*`. Use fake timers to speed up.
-- **Modern**: doesn't wait, so it doesn't need fake timers.
+- **Modern**: doesn't wait, so it doesn't need fake timers. Like `longPress()`, also emits `touchStart` and `touchEnd`, which bubble to `onTouchStart` and `onTouchEnd` of ancestors.
 
 ### `longPress(element, options?)`
 

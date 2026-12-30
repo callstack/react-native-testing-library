@@ -96,12 +96,21 @@ The callbacks are called directly, without running Pressability's timers. The to
 ### Sequence of events
 
 - `pressIn`: gets the `responderGrant` event.
+- `touchStart`
 - `pressOut`: gets the `responderRelease` event.
 - `press`: gets the same `responderRelease` event.
+- `touchEnd`
 
-An element that handles touches with its own responder handlers, like a `PanResponder` or a shape of `react-native-svg`, gets `onResponderGrant`, `onResponderStart`, `onResponderEnd` and `onResponderRelease` instead, in this order. Each one gets its own event.
+An element that handles touches with its own responder handlers, like a `PanResponder` or a shape of `react-native-svg`, gets `onResponderGrant`, `onResponderStart`, `onResponderEnd` and `onResponderRelease` instead of the press callbacks, in this order. Each one gets its own event. `touchStart` comes after `onResponderStart`, and `touchEnd` after `onResponderRelease`.
 
-Each event's `nativeEvent` is a touch at `0, 0`. `changedTouches` holds the touch, and `touches` holds it when the touch starts and is empty when it ends. `event.target` is the element the touch landed on, and `event.currentTarget` is the element that handles the press.
+Each event's `nativeEvent` is a touch at `0, 0`. `changedTouches` holds the touch, and `touches` holds it when the touch starts and is empty when it ends. `event.target` is the element the touch landed on, and `event.currentTarget` is the element whose handler is called.
+
+### Touch events
+
+`press()` and `longPress()` also emit `touchStart` and `touchEnd`, which call `onTouchStart` and `onTouchEnd`. As on a device, these are bubbling events from the element the touch landed on:
+
+- Every ancestor with `onTouchStart` or `onTouchEnd` gets them too, e.g. a `View` around the whole screen that dismisses the keyboard. To stop this, call `event.stopPropagation()` in a touch handler of a descendant.
+- They don't depend on which element handles the press. A disabled `Pressable`, or a `View` that doesn't handle presses, gets them as well.
 
 ## `longPress()`
 
@@ -116,7 +125,7 @@ await user.longPress(element);
 
 Simulates a long press on the element. The same element handles it as for [`press()`](#press), and gets `onPressIn`, `onLongPress` and `onPressOut`, in this order.
 
-Without `duration`, the touch is always long enough for `onLongPress`, whatever the element's `delayLongPress`, and the test doesn't wait for it. An element with its own responder handlers is the exception: the touch lasts 500 ms, see [Sequence of events](#sequence-of-events-1).
+Without `duration`, the touch is always long enough for `onLongPress`, whatever the element's `delayLongPress`, and the test doesn't wait for it. An element with its own responder handlers, or with only touch handlers, is the exception: the touch lasts 500 ms, see [Sequence of events](#sequence-of-events-1).
 
 `onPress` is called after `onPressOut`, instead of `onLongPress`, when the element has no `onLongPress`, or when `duration` is too short for a long press.
 
@@ -127,11 +136,15 @@ Without `duration`, the touch is always long enough for `onLongPress`, whatever 
 ### Sequence of events
 
 - `pressIn`: gets the `responderGrant` event.
+- `touchStart`
 - `longPress`: only when the touch is long enough. Gets the same `responderGrant` event, with `event.currentTarget` set to `null`, as Pressability calls it from a timer.
 - `pressOut`: gets the `responderRelease` event.
 - `press`: only when the element has no `onLongPress`, or the touch is too short. Gets the same `responderRelease` event.
+- `touchEnd`
 
-An element that handles touches with its own responder handlers gets `onResponderGrant` and `onResponderStart`, then `onResponderEnd` and `onResponderRelease`. It can have its own long press timer, so the touch lasts 500 ms by default. Use fake timers, or pass `duration`.
+See [Touch events](#touch-events) for the elements that get `touchStart` and `touchEnd`.
+
+An element that handles touches with its own responder handlers gets `onResponderGrant` and `onResponderStart`, then `onResponderEnd` and `onResponderRelease`. It can have its own long press timer, so the touch lasts 500 ms by default. This also applies when no element handles the press, but an element has touch handlers. Use fake timers, or pass `duration`.
 
 ## `type()`
 
