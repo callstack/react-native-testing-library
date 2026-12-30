@@ -17,7 +17,7 @@ If User Event supports a given interaction, prefer it over the Fire Event counte
 ```ts
 userEvent.setup(options?: {
   delay?: number;
-  advanceTimers?: (delay: number) => Promise<void> | void;
+  advanceTimers?: (delay: number) => unknown;
 }): UserEventInstance
 ```
 
@@ -32,7 +32,7 @@ Creates a User Event object instance, which can be used to trigger events.
 ### Options
 
 - `delay` controls the default delay between subsequent events, e.g., keystrokes.
-- `advanceTimers` is a time advancement utility function that should be used for fake timers. The default setup handles both real timers and Jest fake timers.
+- `advanceTimers` is a time advancement utility function that should be used for fake timers. The default setup handles both real timers and fake timers from Jest, Vitest and Bun.
 
 ## `press()`
 

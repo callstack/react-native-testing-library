@@ -34,7 +34,7 @@ export interface UserEventSetupOptions {
    *
    * @example jest.advanceTimersByTime
    */
-  advanceTimers?: (delay: number) => Promise<void> | void;
+  advanceTimers?: (delay: number) => unknown;
 }
 
 function advanceJestTimersIfFake(ms: number) {
@@ -64,7 +64,7 @@ export function setup(options?: UserEventSetupOptions): UserEventInstance {
  */
 export interface UserEventConfig {
   delay: number;
-  advanceTimers: (delay: number) => Promise<void> | void;
+  advanceTimers: (delay: number) => unknown;
 }
 
 function createConfig(
