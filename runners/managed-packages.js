@@ -25,7 +25,9 @@ function getManagedFilesPattern(packages = []) {
   ];
   const directory = `${SEPARATOR}node_modules${SEPARATOR}`;
   const packageRoot = `(?:${names.join('|')}|\\.store${SEPARATOR}(?:${storeNames.join('|')})${STORE_SUFFIX})`;
-  return new RegExp(`${directory}${packageRoot}${SEPARATOR}(?!.*${directory})`);
+  return new RegExp(
+    `${directory}${packageRoot}${SEPARATOR}(?!(?:.*${SEPARATOR})?node_modules${SEPARATOR})`,
+  );
 }
 
 function escapeName(name) {
