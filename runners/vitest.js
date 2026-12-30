@@ -115,6 +115,11 @@ function reactNative({
       };
     },
     configResolved(config) {
+      if (config.test?.pool?.startsWith('vm')) {
+        throw new Error(
+          `React Native Testing Library does not support the \`${config.test.pool}\` pool of Vitest. Use \`forks\` or \`threads\`.`,
+        );
+      }
       // Vitest caches the resolved imports of a file, so a change in the Jest resolver must clear them
       if (jestResolver) {
         config.configFileDependencies.push(projectRequire.resolve(jestResolver));
