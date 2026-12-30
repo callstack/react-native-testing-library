@@ -532,7 +532,10 @@ function automock(value, fn, mocks = new Map()) {
 
 const SKIPPED_KEYS = new Set(['arguments', 'caller', 'constructor', 'length', 'name', 'prototype']);
 
-/** Own and inherited keys, because class methods are not enumerable. */
+/**
+ * Own and inherited keys, because class methods are not enumerable. As in Jest, a mock does not have the
+ * getters, except in an ES module, where Babel exports the values with getters.
+ */
 function getMockableKeys(value) {
   const keys = new Set();
   for (
@@ -541,7 +544,8 @@ function getMockableKeys(value) {
     object = Object.getPrototypeOf(object)
   ) {
     for (const key of Object.getOwnPropertyNames(object)) {
-      if (!SKIPPED_KEYS.has(key)) {
+      const isGetter = Object.getOwnPropertyDescriptor(object, key).get !== undefined;
+      if (!SKIPPED_KEYS.has(key) && (!isGetter || object.__esModule)) {
         keys.add(key);
       }
     }
