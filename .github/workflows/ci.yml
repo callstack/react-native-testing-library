@@ -374,6 +374,9 @@ jobs:
       - name: Build
         run: pnpm build
 
+      - name: Typecheck package
+        run: pnpm exec tsc -p package-tests/runners
+
       - name: Test package
         run: pnpm test:package:vitest
 
