@@ -32,4 +32,4 @@ After changing docs, run `pnpm docs:generate` and commit the result together wit
 - `examples/`: example Expo apps
 - `codemods/`: codemods for upgrading user code
 - `contributing/`: these guides
-- `refs/`: read-only git submodules of upstream sources and the Expensify app. Fetch with `git submodule update --init --depth 1`.
+- `refs/`: upstream sources that coding agents clone on demand (gitignored). See [Reference sources](../AGENTS.md#reference-sources).
