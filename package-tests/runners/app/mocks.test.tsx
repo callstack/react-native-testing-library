@@ -5,10 +5,13 @@ import { getEnvUrl as getEnvUrlInUiLib } from 'condition-ui-lib';
 import dualLib, * as dualLibExports from 'dual-lib';
 import { getEnvUrl as getEnvUrlInEsmLib, getValues } from 'esm-consumer';
 import { getEsmValue, getOtherEsmValue } from 'esm-lib';
+import list from 'list-lib';
+import * as names from 'names-lib';
 import { getEnvUrl as getEnvUrlInPlainLib } from 'plain-consumer';
 import * as plainLib from 'plain-lib';
 import { getPlainValue } from 'plain-lib';
 import * as React from 'react';
+import text from 'text-lib';
 import { Insets } from 'ui-lib';
 
 import { render, screen } from '../../..';
@@ -65,4 +68,10 @@ test('`jest.mock()` with `virtual: true` adds a module that does not exist', () 
   expect(getEnvUrlInUiLib()).toBe('virtual URL');
   expect(getMissing()).toBe('virtual React Native module');
   expect(getConfig()).toBe('virtual config');
+});
+
+test('a mock factory can return a string, an array, or an object with any keys', () => {
+  expect(text).toBe('mocked text');
+  expect(list).toEqual(['mocked item']);
+  expect((names as Record<string, unknown>)['not-an-identifier']).toBe('mocked value');
 });

@@ -75,8 +75,9 @@ function registerModuleHooks(runtime) {
 
 /** Same exports as Babel gives in Jest: an export that the mock does not have is `undefined`. */
 function createMockNamespace(exports) {
-  // Vitest rejects a function
-  const target = typeof exports === 'function' ? { ...exports } : Object(exports);
+  // Vitest rejects a function and an array
+  const isRejected = typeof exports === 'function' || Array.isArray(exports);
+  const target = isRejected ? { ...exports } : Object(exports);
   return new Proxy(target, {
     get: (_, name) => (name === 'default' && !exports?.__esModule ? exports : target[name]),
     has: () => true,

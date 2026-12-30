@@ -11,6 +11,8 @@
     "esm-consumer": "*",
     "esm-lib": "*",
     "helper-lib": "*",
+    "list-lib": "*",
+    "names-lib": "*",
     "plain-consumer": "*",
     "plain-lib": "*",
     "platform-plain-lib": "*",
@@ -22,6 +24,7 @@
     "setup-ui-lib": "*",
     "setup-ui-wrapper": "*",
     "store-condition-lib": "*",
+    "text-lib": "*",
     "ui-lib": "*"
   }
 }

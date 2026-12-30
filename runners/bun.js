@@ -148,7 +148,7 @@ function registerRuntimeFile(filename, runtime) {
 function createFacade(filename, exports) {
   // A mock factory can return any value, also `undefined`
   const names = Object.keys(exports ?? {}).filter(
-    (name) => /^[\w$]+$/.test(name) && name !== 'default',
+    (name) => name !== 'default' && name !== 'module.exports',
   );
   const facade = { exports, values: readExports(filename, exports, names) };
   facades.set(filename, facade);
@@ -159,9 +159,11 @@ function createFacade(filename, exports) {
       `const facade = globalThis.__RNTL_BUN_FACADES__.get(${JSON.stringify(filename)});`,
       'const m = facade.exports;',
       'export default m?.__esModule ? m.default : m;',
-      ...names.map(
-        (name, index) => `let e${index} = facade.values.${name}; export { e${index} as ${name} };`,
-      ),
+      ...names.map((name, index) => {
+        // A mock can have keys that are not identifiers, such as the indexes of an array
+        const key = JSON.stringify(name);
+        return `let e${index} = facade.values[${key}]; export { e${index} as ${key} };`;
+      }),
       names.includes('screen')
         ? `globalThis.__RNTL_SCREEN_LISTENERS__.add(() => { e${names.indexOf('screen')} = m.screen; });`
         : '',
