@@ -22,7 +22,7 @@ const { plugins: snapshotPlugins } = require('pretty-format');
 const { connectTestRunner } = require('./connect.js');
 const { findReactNativePackages, getManagedFilesPattern } = require('./managed-packages.js');
 const { ASSET_PATTERN, isFile } = require('./resolver.js');
-const { installRuntime, RUNTIME_KEY } = require('./runtime.js');
+const { INSTALLATION_KEY, installRuntime } = require('./runtime.js');
 
 // Its exports include `screen`, which changes with each `render()`
 const libraryPattern = new RegExp(
@@ -123,7 +123,7 @@ function registerPlugin(runtime, packages) {
         createFacade(filename, runtime.load(filename)),
       );
       build.onLoad({ filter: libraryPattern }, ({ path: filename }) =>
-        createFacade(filename, runtime.loadCompiled(filename)),
+        createFacade(filename, runtime.loadCompiled(filename), { hasLiveScreen: true }),
       );
     },
   });
@@ -156,7 +156,7 @@ function registerRuntimeFile(filename) {
     name: '@testing-library/react-native/file',
     setup(build) {
       build.onLoad({ filter: new RegExp(`^${escapeRegExp(filename)}$`) }, () =>
-        createFacade(filename, globalThis[RUNTIME_KEY].load(filename)),
+        createFacade(filename, globalThis[INSTALLATION_KEY].runtime.load(filename)),
       );
     },
   });
@@ -172,7 +172,7 @@ function registerRuntimeFile(filename) {
  *   Jest does not fail here.
  * - The library changes its `screen` export. The facade updates it.
  */
-function createFacade(filename, exports) {
+function createFacade(filename, exports, { hasLiveScreen = false } = {}) {
   // A mock factory can return any value, also `undefined`
   const names = Object.keys(exports ?? {}).filter(
     (name) => name !== 'default' && name !== 'module.exports',
@@ -191,7 +191,7 @@ function createFacade(filename, exports) {
         const key = JSON.stringify(name);
         return `let e${index} = facade.values[${key}]; export { e${index} as ${key} };`;
       }),
-      names.includes('screen')
+      hasLiveScreen
         ? `globalThis.__RNTL_BUN_SCREEN_LISTENERS__.add(() => { e${names.indexOf('screen')} = m.screen; });`
         : '',
       `export { m as 'module.exports' };`,
@@ -200,7 +200,7 @@ function createFacade(filename, exports) {
 }
 
 function readExports(filename, exports, names) {
-  if (filename !== path.join(globalThis[RUNTIME_KEY].reactNativeRoot, 'index.js')) {
+  if (filename !== path.join(globalThis[INSTALLATION_KEY].runtime.reactNativeRoot, 'index.js')) {
     return readEach(exports, names, (name, error) => {
       console.error(`Cannot read the export "${name}" of ${filename}, so it is undefined.`, error);
     });

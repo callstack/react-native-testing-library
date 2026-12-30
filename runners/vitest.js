@@ -5,6 +5,7 @@ const path = require('node:path');
 
 const { findReactNativePackages } = require('./managed-packages.js');
 const { ASSET_PATTERN, createResolver } = require('./resolver.js');
+const { RUNTIME_EXPRESSION } = require('./runtime.js');
 
 const SETUP_FILE = path.join(__dirname, 'vitest-setup.mjs');
 const ASSET_PREFIX = '\0react-native-asset:';
@@ -65,7 +66,7 @@ function reactNativeTesting({
         return undefined;
       }
       const filename = JSON.stringify(id.slice(ASSET_PREFIX.length, -'.js'.length));
-      return `export default globalThis[Symbol.for('@testing-library/react-native/runtime')].load(${filename});`;
+      return `export default ${RUNTIME_EXPRESSION}.load(${filename});`;
     },
     // Vite parses JSX only in `.jsx` and `.tsx` files, but React Native projects also use `.js`
     transform(code, id) {

@@ -9,8 +9,9 @@ const { automock, createMockRegistry } = require('./mock-registry.js');
 const { createResolver, findReactNativeRoot, isAsset, isFile } = require('./resolver.js');
 const { createTransform } = require('./transform.js');
 
-const RUNTIME_KEY = Symbol.for('@testing-library/react-native/runtime');
-const setupErrors = new WeakMap();
+const INSTALLATION_KEY = Symbol.for('@testing-library/react-native/installation');
+// For the code that the adapters generate
+const RUNTIME_EXPRESSION = `globalThis[Symbol.for(${JSON.stringify(INSTALLATION_KEY.description)})].runtime`;
 
 /**
  * Loads React Native, and the packages built on it, as CommonJS modules in Node or Bun.
@@ -22,23 +23,24 @@ const setupErrors = new WeakMap();
  * package.
  */
 function installRuntime(options) {
-  const installed = globalThis[RUNTIME_KEY];
+  const installed = globalThis[INSTALLATION_KEY];
   if (installed) {
     // The runner can keep the globals after a failed setup, and then set up the next test file
-    if (setupErrors.has(installed)) {
-      throw setupErrors.get(installed);
+    if (installed.setupFailure) {
+      throw installed.setupFailure.error;
     }
-    return installed;
+    return installed.runtime;
   }
 
   const { runSetupFiles, runtime } = createRuntime(options);
+  const installation = { runtime, setupFailure: undefined };
   // The connected modules and the setup files already use it
-  globalThis[RUNTIME_KEY] = runtime;
+  globalThis[INSTALLATION_KEY] = installation;
   try {
     options.connectModules(runtime);
     runSetupFiles();
   } catch (error) {
-    setupErrors.set(runtime, error);
+    installation.setupFailure = { error };
     throw error;
   }
   return runtime;
@@ -250,4 +252,4 @@ function isProjectFile(filename) {
   return !/[\\/]node_modules[\\/]/.test(filename);
 }
 
-module.exports = { installRuntime, RUNTIME_KEY };
+module.exports = { INSTALLATION_KEY, installRuntime, RUNTIME_EXPRESSION };

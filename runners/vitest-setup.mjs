@@ -8,7 +8,7 @@ import resolverModule from './resolver.js';
 import runtimeModule from './runtime.js';
 
 const { ASSET_PATTERN } = resolverModule;
-const { installRuntime, RUNTIME_KEY } = runtimeModule;
+const { installRuntime, RUNTIME_EXPRESSION } = runtimeModule;
 
 connect.connectTestRunner({
   advanceTimersByTime: (ms) => void vi.advanceTimersByTime(ms),
@@ -61,7 +61,7 @@ function registerModuleHooks(runtime) {
       if (!filename || !(runtime.isManaged(filename) || ASSET_PATTERN.test(filename))) {
         return nextLoad(url, context);
       }
-      const exports = `globalThis[Symbol.for(${JSON.stringify(RUNTIME_KEY.description)})].load(${JSON.stringify(filename)})`;
+      const exports = `${RUNTIME_EXPRESSION}.load(${JSON.stringify(filename)})`;
       return runtime.isMocked(filename) && context.conditions.includes('import')
         ? {
             format: 'module',

@@ -18,6 +18,7 @@
     "platform-plain-lib": "*",
     "platform-ui-lib": "*",
     "react-native": "*",
+    "screen-lib": "*",
     "setup-consumer": "*",
     "setup-esm-consumer": "*",
     "setup-lib": "*",
