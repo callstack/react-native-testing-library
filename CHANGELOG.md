@@ -5,6 +5,12 @@ with v14.
 
 ## Unreleased
 
+### Features
+
+- `userEvent.type()` accepts a `selection` option: `'all'` replaces the whole text, `{ start, end }`
+  replaces a part of it, and `{ start }` types at that position. Unlike `clear()` followed by
+  `type()`, it doesn't blur the `TextInput` between the two steps.
+
 ### Bug fixes
 
 - `userEvent.type()` types and deletes an emoji as one character. Before, it split emoji such as

@@ -87,6 +87,7 @@ type(
     skipPress?: boolean;
     skipBlur?: boolean;
     submitEditing?: boolean;
+    selection?: 'all' | { start: number; end?: number };
   }
 ): Promise<void>
 ```
@@ -103,13 +104,26 @@ Simulates focusing on a `TextInput` element, typing `text` one character at a ti
 This function supports only host `TextInput` elements. Passing other element types will result in throwing an error.
 
 > [!NOTE]
-> This function will add text to the text already present in the text input (as specified by `value` or `defaultValue` props). To replace existing text, use [`clear()`](#clear) helper first.
+> This function will add text to the text already present in the text input (as specified by `value` or `defaultValue` props). To replace existing text, use the `selection: 'all'` option. The [`clear()`](#clear) helper also leaves the element, so `onBlur` handlers run with empty text.
 
 ### Options
 
 - `skipPress` - if true, `pressIn` and `pressOut` events will not be triggered.
 - `skipBlur` - if true, `endEditing` and `blur` events will not be triggered when typing is complete.
 - `submitEditing` - if true, `submitEditing` event will be triggered after typing the text.
+- `selection` - text to select before typing, by default none, with the cursor at the end of the text:
+  - `'all'` - selects the whole text, so the first key replaces it.
+  - `{ start, end }` - selects the text from index `start` up to, but not including, index `end`. The first key replaces it.
+  - `{ start }` - moves the cursor to index `start` without selecting text.
+
+  Indexes are limited to the text length.
+
+```ts
+// Text: 'Hello world'
+await user.type(textInput, 'Bye', { selection: 'all' }); // 'Bye'
+await user.type(textInput, 'there', { selection: { start: 6, end: 11 } }); // 'Hello there'
+await user.type(textInput, ' big', { selection: { start: 5 } }); // 'Hello big world'
+```
 
 ### Sequence of events
 
@@ -124,6 +138,10 @@ Events will not be emitted if the `editable` prop is set to `false` or the `read
 - `pressOut` (optional)
 
 The `pressIn` and `pressOut` events are sent by default but can be skipped by passing the `skipPress: true` option.
+
+**Selecting text** (only with `selection`):
+
+- `selectionChange`
 
 **Typing (for each character)**:
 

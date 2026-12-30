@@ -43,6 +43,7 @@ export async function clear(this: UserEventInstance, instance: TestInstance): Pr
     interaction,
     key: 'Backspace',
     text: emptyText,
+    selection: { start: 0, end: 0 },
   });
 
   await wait(this.config);

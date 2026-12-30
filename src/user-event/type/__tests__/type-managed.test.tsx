@@ -47,7 +47,70 @@ function ManagedTextInput({
   );
 }
 
+function QuantityInput() {
+  const [savedValue, setSavedValue] = React.useState('5');
+  const [draft, setDraft] = React.useState('');
+
+  return (
+    <TextInput
+      testID="input"
+      value={draft}
+      onFocus={() => setDraft(savedValue)}
+      onChangeText={setDraft}
+      onBlur={() => {
+        const newValue = draft || '5';
+        setSavedValue(newValue);
+        setDraft(newValue);
+      }}
+    />
+  );
+}
+
 describe('type() for managed TextInput', () => {
+  test('replaces the text loaded on focus without restoring the default on blur', async () => {
+    await render(<QuantityInput />);
+    const input = screen.getByTestId('input');
+    await userEvent.type(input, '7', { selection: 'all' });
+    expect(input).toHaveDisplayValue('7');
+  });
+
+  test('keeps typing at the cursor when the app formats the text', async () => {
+    const { logEvent } = createEventLogger();
+    const formatInUpperCase = (text: string) => text.toUpperCase();
+    await render(
+      <ManagedTextInput
+        initialValue="abcd"
+        logEvent={logEvent}
+        valueTransformer={formatInUpperCase}
+      />,
+    );
+    const input = screen.getByTestId('input');
+    await userEvent.type(input, 'xy', { selection: { start: 2 } });
+    expect(input).toHaveDisplayValue('ABXYCD');
+  });
+
+  test('keeps the distance of the cursor from the end when the app rejects a key', async () => {
+    const { logEvent } = createEventLogger();
+    const removeDigits = (text: string) => text.replaceAll(/\d/g, '');
+    await render(
+      <ManagedTextInput initialValue="abcd" logEvent={logEvent} valueTransformer={removeDigits} />,
+    );
+    const input = screen.getByTestId('input');
+    await userEvent.type(input, '1x', { selection: { start: 2 } });
+    expect(input).toHaveDisplayValue('abxcd');
+  });
+
+  test('keeps the cursor inside the text when the app shortens it', async () => {
+    const { logEvent } = createEventLogger();
+    const keepLastThree = (text: string) => text.slice(-3);
+    await render(
+      <ManagedTextInput initialValue="abcd" logEvent={logEvent} valueTransformer={keepLastThree} />,
+    );
+    const input = screen.getByTestId('input');
+    await userEvent.type(input, 'xy', { selection: { start: 0 } });
+    expect(input).toHaveDisplayValue('bcd');
+  });
+
   it('supports basic case', async () => {
     jest.spyOn(Date, 'now').mockImplementation(() => 100100100100);
     const { events, logEvent } = createEventLogger();
