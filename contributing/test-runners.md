@@ -10,7 +10,7 @@ The goal is that tests of an app or a library give the same result as in Jest wi
 - Packages with a peer dependency on `react-native`, and `jest.mock()`, `jest.requireActual()` and `jest.requireMock()` in their Jest setup files.
 - `platform`, Jest resolvers, and the matchers.
 
-These items are not in scope: the `jest-expo` preset, a Babel config of the project, Flow in project files, other functions of the `jest` object, and the VM pools of Vitest. If a report needs one of them, document the limit instead of adding code.
+These items are not in scope: the `jest-expo` preset (the guide shows a setup file for Expo instead), a Babel config of the project, Flow in project files, other functions of the `jest` object, and the VM pools of Vitest. If a report needs one of them, document the limit instead of adding code.
 
 The setup can change in a minor release until the beta ends.
 
@@ -32,6 +32,7 @@ The setup can change in a minor release until the beta ends.
 | `pnpm test:dist:vitest` / `pnpm test:dist:bun` | Test the built package. Run `pnpm build` first |
 
 - `dist-tests/runners/app/` is a small app that tests the runtime: mocks, platforms, packages that throw, and parallel compilation with an empty cache.
+- `node dist-tests/examples/run.mjs <basic|cookbook> <vitest|bun>` installs the packed library in a copy of an example app, and runs the tests of the app. For the cookbook, it uses the Expo setup file from the guide. Keep `jest-expo-setup.js` and the guide the same.
 - `pnpm test:dist:vitest` runs the tests two times. Vitest caches transformed files in `node_modules/.vitest-cache`, so the second run finds problems that occur only with a full cache.
 - The tests use the `jest` global. `runners/test-support/` supplies it for Vitest and Bun, and compares with the `.snap` files from Jest. These files are only for this repository and do not ship.
 - Each command runs the tests with both [event systems](testing.md#event-systems), like the two projects in `jest.config.js`. Vitest has projects for this. Bun has a second config file, `bunfig.modern.toml`.

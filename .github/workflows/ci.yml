@@ -443,6 +443,36 @@ jobs:
         env:
           TEST_PLATFORM: android
 
+  test-examples:
+    runs-on: ubuntu-latest
+    name: Test Example → ${{ matrix.app }}, ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [basic, cookbook]
+        runner: [vitest, bun]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+
+      - name: Setup Node.js and deps
+        uses: ./.github/actions/setup-deps
+
+      - name: Setup Bun
+        if: matrix.runner == 'bun'
+        run: npm install --global bun@1.5.0
+
+      - name: Build
+        run: pnpm build
+
+      - name: Test
+        run: node dist-tests/examples/run.mjs ${{ matrix.app }} ${{ matrix.runner }}
+
+      - name: Test → Android
+        run: node dist-tests/examples/run.mjs ${{ matrix.app }} ${{ matrix.runner }}
+        env:
+          TEST_PLATFORM: android
+
   test-codemods:
     runs-on: ubuntu-latest
     name: Test Codemods

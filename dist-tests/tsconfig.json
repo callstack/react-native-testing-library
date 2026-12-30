@@ -8,5 +8,5 @@
     }
   },
   "include": ["./**/*"],
-  "exclude": ["./modern-types/**/*", "./runners/**/*"]
+  "exclude": ["./examples/**/*", "./modern-types/**/*", "./runners/**/*"]
 }
