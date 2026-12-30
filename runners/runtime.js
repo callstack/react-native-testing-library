@@ -425,12 +425,10 @@ function createResolver({ jestResolver, packages, platform, projectRoot }) {
     return typeof main === 'string' ? path.join(directory, main) : undefined;
   }
 
-  /** Finds a file such as `Button.ios.tsx` in the source code of the user. */
+  /** Finds a file such as `Button.ios.tsx` or `Button/index.ios.tsx` in the source code of the user. */
   function resolvePlatformFile(basePath) {
-    const suffix = suffixes.find(
-      (candidate) => !extensions.includes(candidate) && isFile(basePath + candidate),
-    );
-    return suffix && basePath + suffix;
+    const filename = resolveFile(basePath, suffixes);
+    return filename && hasPlatformSuffix(filename) ? filename : undefined;
   }
 
   return {
