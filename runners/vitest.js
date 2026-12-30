@@ -4,10 +4,9 @@ const nodeModule = require('node:module');
 const path = require('node:path');
 
 const { findReactNativePackages } = require('./managed-packages.js');
-const { createResolver } = require('./runtime.js');
+const { ASSET_PATTERN, createResolver } = require('./resolver.js');
 
 const SETUP_FILE = path.join(__dirname, 'vitest-setup.mjs');
-const ASSET_PATTERN = /\.(bmp|gif|jpe?g|mp4|png|psd|svg|webp)$/;
 const ASSET_PREFIX = '\0react-native-asset:';
 const EXTENSIONS = ['.mjs', '.js', '.mts', '.ts', '.jsx', '.tsx', '.json'];
 // The Vitest defaults without `requestAnimationFrame`. The preset of React Native implements it with

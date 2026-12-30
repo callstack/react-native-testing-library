@@ -4,7 +4,7 @@ import {
   findReactNativePackages,
   getManagedFilesPattern,
 } from '../../../runners/managed-packages.js';
-import { createResolver } from '../../../runners/runtime.js';
+import { createResolver } from '../../../runners/resolver.js';
 
 const projectRoot = import.meta.dirname;
 const testFile = path.join(projectRoot, 'resolver.test.ts');

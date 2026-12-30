@@ -18,19 +18,16 @@ connect.connectTestRunner({
   isFakeTimers: () => vi.isFakeTimers(),
 });
 
-if (!globalThis[RUNTIME_KEY]) {
-  installRuntime({
-    connectModules: registerModuleHooks,
-    globals: { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, test },
-    jest: vi,
-    loadProjectFiles: true,
-    ...JSON.parse(process.env.RNTL_RUNTIME_OPTIONS),
-  });
-}
+const runtime = installRuntime({
+  connectModules: registerModuleHooks,
+  globals: { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, test },
+  jest: vi,
+  loadProjectFiles: true,
+  ...JSON.parse(process.env.RNTL_RUNTIME_OPTIONS),
+});
 
 // Vite can select another file than Jest for the same request, such as the ES module of a package, and
 // Node.js does not load the files of the project. So Vitest must find the files of these mocks itself.
-const runtime = globalThis[RUNTIME_KEY];
 for (const { filename, from, request } of runtime.getRunnerMocks()) {
   // `vi.doMock()` resolves the request from the file that calls it
   const callDoMock = vm.runInThisContext(
