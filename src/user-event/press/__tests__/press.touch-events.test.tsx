@@ -48,11 +48,13 @@ describe('modern event system', () => {
 
   test('press() calls the press callbacks before the touch handlers', async () => {
     const { events, logEvent } = createEventLogger();
+    // External fact: the types of React Native 0.86 and older do not have these props.
+    const captureProps = {
+      onTouchStartCapture: logEvent('startCapture'),
+      onTouchEndCapture: logEvent('endCapture'),
+    };
     await render(
-      <View
-        onTouchStartCapture={logEvent('startCapture')}
-        onTouchEndCapture={logEvent('endCapture')}
-      >
+      <View {...captureProps}>
         <Pressable
           testID="pressable"
           onPressIn={logEvent('pressIn')}
