@@ -268,7 +268,17 @@ function installRuntime({
   globalThis[RUNTIME_KEY] = runtime;
   connectModules(runtime);
 
+  const { performance } = globalThis;
   runtime.require(resolvePresetSetup(projectRequire, reactNativeRoot));
+  // The preset replaces `performance`, but `fetch` in Node.js calls this method. In Jest, `fetch` uses the
+  // globals outside of the test environment.
+  if (performance.markResourceTiming) {
+    Object.defineProperty(globalThis.performance, 'markResourceTiming', {
+      configurable: true,
+      value: performance.markResourceTiming.bind(performance),
+      writable: true,
+    });
+  }
   for (const setupFile of jestSetupFiles) {
     const filename = runtime.require.resolve(setupFile);
     // A setup file of the project also gets the `jest` object, so it can mock packages
