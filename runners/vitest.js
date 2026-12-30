@@ -78,6 +78,7 @@ function reactNative({
     config(config) {
       projectRoot = path.resolve(config.root ?? config.test?.root ?? '.');
       projectRequire = nodeModule.createRequire(path.join(projectRoot, 'package.json'));
+      checkVitestVersion(projectRequire);
       const packages = [...findReactNativePackages(projectRoot), ...extraPackages];
       resolver = createResolver({ jestResolver, packages, platform, projectRoot });
 
@@ -126,6 +127,25 @@ function reactNative({
       }
     },
   };
+}
+
+/**
+ * The peer dependency accepts all versions of Vitest, because npm stops the installation in a project
+ * that uses the library with Jest and has an older Vitest for other tests.
+ */
+function checkVitestVersion(projectRequire) {
+  let version;
+  try {
+    ({ version } = projectRequire('vitest/package.json'));
+  } catch {
+    // In a monorepo, Vitest can be in another package than the tests
+    return;
+  }
+  if (Number.parseInt(version, 10) < 4) {
+    throw new Error(
+      `React Native Testing Library needs Vitest 4 or later, but this is ${version}.`,
+    );
+  }
 }
 
 /** Compiles only JSX, with the same Babel plugin and options as the preset of React Native. */

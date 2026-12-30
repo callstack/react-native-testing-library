@@ -77,7 +77,7 @@
     "react": ">=19.0.0",
     "react-native": ">=0.78",
     "test-renderer": "^1.0.0",
-    "vitest": ">=4.0.0"
+    "vitest": "*"
   },
   "peerDependenciesMeta": {
     "jest": {
