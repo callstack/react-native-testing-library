@@ -5,12 +5,12 @@
 <title>User Event interactions (modern) - React Native Testing Library</title>
 <script>{;const saved = localStorage.getItem('rspress-theme-appearance');const preferDark = window.matchMedia('(prefers-color-scheme: dark)').matches;const defaultTheme = 'auto';const theme = saved === 'light' || saved === 'dark' || saved === 'auto' ? saved : defaultTheme;const isDark = theme === 'auto' ? preferDark : theme === 'dark';document.documentElement.classList.toggle('dark', isDark);document.documentElement.classList.toggle('rp-dark', isDark);document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';}</script>
 <link href="/react-native-testing-library/static/css/styles.d37dc8f062.css" rel="stylesheet">
-<link rel="preload" href="/react-native-testing-library/static/js/async/route-17f2cda77a74.80bc52c545.js" as="script">
+<link rel="preload" href="/react-native-testing-library/static/js/async/route-17f2cda77a74.6b3f81af93.js" as="script">
 <script defer src="/react-native-testing-library/static/js/styles.7bb003c8f3.js"></script>
 <script defer src="/react-native-testing-library/static/js/lib-react.0ceb13a37f.js"></script>
 <script defer src="/react-native-testing-library/static/js/lib-router.7e9963b62b.js"></script>
 <script defer src="/react-native-testing-library/static/js/xq.fb387fefd7.js"></script>
-<script defer src="/react-native-testing-library/static/js/index.49ef439118.js"></script>
+<script defer src="/react-native-testing-library/static/js/index.4be9d85f6b.js"></script>
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="generator" content="Rspress v2.2.1">
 <meta property="og:url" content="https://oss.callstack.com/react-native-testing-library/">
@@ -125,6 +125,7 @@ See <a href="/react-native-testing-library/docs/start/modern-events-migration" c
 <span class="line"><span style="color:var(--shiki-foreground)">    skipPress?</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-foreground)"> boolean;</span></span>
 <span class="line"><span style="color:var(--shiki-foreground)">    skipBlur</span><span style="color:var(--shiki-token-keyword)">?:</span><span style="color:var(--shiki-foreground)"> boolean;</span></span>
 <span class="line"><span style="color:var(--shiki-foreground)">    submitEditing</span><span style="color:var(--shiki-token-keyword)">?:</span><span style="color:var(--shiki-foreground)"> boolean;</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">    selection</span><span style="color:var(--shiki-token-keyword)">?:</span><span style="color:var(--shiki-token-string-expression)"> &#x27;all&#x27;</span><span style="color:var(--shiki-token-keyword)"> |</span><span style="color:var(--shiki-foreground)"> { start</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-foreground)"> number; end</span><span style="color:var(--shiki-token-keyword)">?:</span><span style="color:var(--shiki-foreground)"> number };</span></span>
 <span class="line"><span style="color:var(--shiki-foreground)">  }</span></span>
 <span class="line"><span style="color:var(--shiki-foreground)">): </span><span style="color:var(--shiki-token-constant)">Promise</span><span style="color:var(--shiki-token-keyword)">&lt;void&gt;</span><span style="color:var(--shiki-foreground)">;</span></span></code></pre></div><div class="rp-code-button-group"><button class="rp-code-button-group__button rp-code-wrap-button" title="Toggle code wrap" aria-label="Toggle code wrap"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" class="rp-code-button-group__icon rp-code-button-group__icon--wrapped"><path fill="currentColor" d="M21 5H3v2h18zM3 19h7v-2H3zm0-6h15c1 0 2 .43 2 2s-1 2-2 2h-2v-2l-4 3 4 3v-2h2c2.95 0 4-1.27 4-4 0-2.72-1-4-4-4H3z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" class="rp-code-button-group__icon rp-code-button-group__icon--wrap"><path fill="currentColor" d="M16 7H3V5h13zM3 19h13v-2H3zm19-7-4-3v2H3v2h15v2z"></path></svg></button><button class="rp-code-button-group__button rp-code-copy-button" title="Copy code"><svg xmlns="http://www.w3.org/2000/svg" width="272" height="272" viewBox="0 0 272 272" class="rp-code-button-group__icon rp-code-copy-button__icon rp-code-copy-button__icon--copy"><path fill="currentColor" fill-rule="evenodd" d="M45.883 23.368h123.823v22.514H68.396v146.336H45.883zm45.026 45.027H225.99v180.107H90.91zm22.514 22.513v135.08h90.053V90.908z" clip-rule="evenodd"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="271" height="271" viewBox="0 0 271 271" class="rp-code-button-group__icon rp-code-copy-button__icon rp-code-copy-button__icon--success"><path fill="currentColor" d="M112.687 203.223H90.174v-22.514h22.512v-22.514h22.512v22.514h-22.511zm-22.514-22.514H67.66v-22.514h22.513zm-22.514-22.514H45.146v-22.512H67.66zm90.054 0h-22.514v-22.512h22.514zm22.514-22.512h-22.514v-22.514h22.514zm22.513-22.514h-22.513V90.655h22.513zm22.514-22.514H202.74V68.143h22.514z"></path></svg></button></div></div></div>
 <div class="rp-codeblock language-tsx"><div class="rp-codeblock__content"><div class="rp-codeblock__content__scroll-container rp-scrollbar rp-scrollbar--always"><pre class="shiki css-variables" style="background-color:var(--shiki-background);color:var(--shiki-foreground)" tabindex="0" data-lang="tsx"><code><span class="line"><span style="color:var(--shiki-token-keyword)">import</span><span style="color:var(--shiki-foreground)"> { TextInput } </span><span style="color:var(--shiki-token-keyword)">from</span><span style="color:var(--shiki-token-string-expression)"> &#x27;react-native&#x27;</span><span style="color:var(--shiki-foreground)">;</span></span>
@@ -148,13 +149,32 @@ See <a href="/react-native-testing-library/docs/start/modern-events-migration" c
 <li>A character that would exceed <code>maxLength</code> emits only <code>keyPress</code>.</li>
 </ul>
 <div class="rp-callout rp-callout--note"><div class="rp-callout__title">Note</div><div class="rp-callout__content"><p>
-This function adds text to the text already in the input (from <code>value</code>, <code>defaultValue</code> or earlier typing). To replace it, call <a href="#clear" class="rp-link"><code>clear()</code></a> first.</p></div></div>
+This function adds text to the text already in the input (from <code>value</code>, <code>defaultValue</code> or earlier typing). To replace it, use the <code>selection: &#x27;all&#x27;</code> option. <a href="#clear" class="rp-link"><code>clear()</code></a> also leaves the element, so <code>onBlur</code> handlers run with empty text.</p></div></div>
 <h3 class="rp-toc-include" id="type-options"><a href="#type-options" class="rp-header-anchor rp-link" aria-hidden="true" tabindex="-1">#</a>Options</h3>
 <ul>
-<li><code>skipPress</code>: if <code>true</code>, <code>pressIn</code> and <code>pressOut</code> are not emitted.</li>
-<li><code>skipBlur</code>: if <code>true</code>, <code>endEditing</code> and <code>blur</code> are not emitted when typing is complete.</li>
-<li><code>submitEditing</code>: if <code>true</code>, <code>submitEditing</code> is emitted after typing the text.</li>
+<li>
+<p><code>skipPress</code>: if <code>true</code>, <code>pressIn</code> and <code>pressOut</code> are not emitted.</p>
+</li>
+<li>
+<p><code>skipBlur</code>: if <code>true</code>, <code>endEditing</code> and <code>blur</code> are not emitted when typing is complete.</p>
+</li>
+<li>
+<p><code>submitEditing</code>: if <code>true</code>, <code>submitEditing</code> is emitted after typing the text.</p>
+</li>
+<li>
+<p><code>selection</code>: text to select before typing, by default none, with the cursor at the end of the text:</p>
+<ul>
+<li><code>&#x27;all&#x27;</code>: selects the whole text, so the first key replaces it.</li>
+<li><code>{ start, end }</code>: selects the text from index <code>start</code> up to, but not including, index <code>end</code>. The first key replaces it.</li>
+<li><code>{ start }</code>: moves the cursor to index <code>start</code> without selecting text.</li>
 </ul>
+<p>Indexes are limited to the text length. An index inside an emoji moves to the edge of the emoji.</p>
+</li>
+</ul>
+<div class="rp-codeblock language-ts"><div class="rp-codeblock__content"><div class="rp-codeblock__content__scroll-container rp-scrollbar rp-scrollbar--always"><pre class="shiki css-variables" style="background-color:var(--shiki-background);color:var(--shiki-foreground)" tabindex="0" data-lang="ts"><code><span class="line"><span style="color:var(--shiki-token-comment)">// Each call starts with the text &#x27;Hello world&#x27;</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">await</span><span style="color:var(--shiki-token-constant)"> user</span><span style="color:var(--shiki-token-function)">.type</span><span style="color:var(--shiki-foreground)">(textInput</span><span style="color:var(--shiki-token-punctuation)">,</span><span style="color:var(--shiki-token-string-expression)"> &#x27;Bye&#x27;</span><span style="color:var(--shiki-token-punctuation)">,</span><span style="color:var(--shiki-foreground)"> { selection</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-string-expression)"> &#x27;all&#x27;</span><span style="color:var(--shiki-foreground)"> }); </span><span style="color:var(--shiki-token-comment)">// &#x27;Bye&#x27;</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">await</span><span style="color:var(--shiki-token-constant)"> user</span><span style="color:var(--shiki-token-function)">.type</span><span style="color:var(--shiki-foreground)">(textInput</span><span style="color:var(--shiki-token-punctuation)">,</span><span style="color:var(--shiki-token-string-expression)"> &#x27;there&#x27;</span><span style="color:var(--shiki-token-punctuation)">,</span><span style="color:var(--shiki-foreground)"> { selection</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-foreground)"> { start</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-constant)"> 6</span><span style="color:var(--shiki-token-punctuation)">,</span><span style="color:var(--shiki-foreground)"> end</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-constant)"> 11</span><span style="color:var(--shiki-foreground)"> } }); </span><span style="color:var(--shiki-token-comment)">// &#x27;Hello there&#x27;</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">await</span><span style="color:var(--shiki-token-constant)"> user</span><span style="color:var(--shiki-token-function)">.type</span><span style="color:var(--shiki-foreground)">(textInput</span><span style="color:var(--shiki-token-punctuation)">,</span><span style="color:var(--shiki-token-string-expression)"> &#x27; big&#x27;</span><span style="color:var(--shiki-token-punctuation)">,</span><span style="color:var(--shiki-foreground)"> { selection</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-foreground)"> { start</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-constant)"> 5</span><span style="color:var(--shiki-foreground)"> } }); </span><span style="color:var(--shiki-token-comment)">// &#x27;Hello big world&#x27;</span></span></code></pre></div><div class="rp-code-button-group"><button class="rp-code-button-group__button rp-code-wrap-button" title="Toggle code wrap" aria-label="Toggle code wrap"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" class="rp-code-button-group__icon rp-code-button-group__icon--wrapped"><path fill="currentColor" d="M21 5H3v2h18zM3 19h7v-2H3zm0-6h15c1 0 2 .43 2 2s-1 2-2 2h-2v-2l-4 3 4 3v-2h2c2.95 0 4-1.27 4-4 0-2.72-1-4-4-4H3z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" class="rp-code-button-group__icon rp-code-button-group__icon--wrap"><path fill="currentColor" d="M16 7H3V5h13zM3 19h13v-2H3zm19-7-4-3v2H3v2h15v2z"></path></svg></button><button class="rp-code-button-group__button rp-code-copy-button" title="Copy code"><svg xmlns="http://www.w3.org/2000/svg" width="272" height="272" viewBox="0 0 272 272" class="rp-code-button-group__icon rp-code-copy-button__icon rp-code-copy-button__icon--copy"><path fill="currentColor" fill-rule="evenodd" d="M45.883 23.368h123.823v22.514H68.396v146.336H45.883zm45.026 45.027H225.99v180.107H90.91zm22.514 22.513v135.08h90.053V90.908z" clip-rule="evenodd"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="271" height="271" viewBox="0 0 271 271" class="rp-code-button-group__icon rp-code-copy-button__icon rp-code-copy-button__icon--success"><path fill="currentColor" d="M112.687 203.223H90.174v-22.514h22.512v-22.514h22.512v22.514h-22.511zm-22.514-22.514H67.66v-22.514h22.513zm-22.514-22.514H45.146v-22.512H67.66zm90.054 0h-22.514v-22.512h22.514zm22.514-22.512h-22.514v-22.514h22.514zm22.513-22.514h-22.513V90.655h22.513zm22.514-22.514H202.74V68.143h22.514z"></path></svg></button></div></div></div>
 <h3 class="rp-toc-include" id="type-sequence"><a href="#type-sequence" class="rp-header-anchor rp-link" aria-hidden="true" tabindex="-1">#</a>Sequence of events</h3>
 <p>The sequence depends on the <code>multiline</code> prop and the options.</p>
 <p>Events marked <em>bubbling</em> also reach handlers of the ancestors of the <code>TextInput</code>. The others reach only the <code>TextInput</code>.</p>
@@ -164,12 +184,16 @@ This function adds text to the text already in the input (from <code>value</code
 <li><code>focus</code> (bubbling): <code>nativeEvent</code> is <code>{ target: 0 }</code>.</li>
 <li><code>pressOut</code> (unless <code>skipPress</code>): calls the <code>TextInput</code>&#x27;s own <code>onPressOut</code> with the same <code>responderRelease</code> event as <a href="#press-sequence" class="rp-link"><code>press()</code></a>.</li>
 </ul>
+<p><strong>Selecting text</strong> (only with <code>selection</code>):</p>
+<ul>
+<li><code>selectionChange</code> (direct): <code>nativeEvent</code> is <code>{ selection: { start, end } }</code>, with the selected range.</li>
+</ul>
 <p><strong>Typing (for each character)</strong>:</p>
 <ul>
 <li><code>keyPress</code> (bubbling): <code>nativeEvent</code> is <code>{ key }</code>.</li>
 <li><code>change</code> (bubbling): <code>nativeEvent</code> is <code>{ text, target: 0, eventCount: 0, selection }</code>, with the full new text.</li>
 <li><code>changeText</code>: calls <code>onChangeText(text)</code> with the full new text, right after the input&#x27;s own <code>onChange</code> and before the <code>onChange</code> of its ancestors. It isn&#x27;t called when a capture handler stops propagation before the input, or when the input&#x27;s <code>onChange</code> throws.</li>
-<li><code>selectionChange</code> (direct): <code>nativeEvent</code> is <code>{ selection: { start, end } }</code>, with the cursor at the end of the text.</li>
+<li><code>selectionChange</code> (direct): <code>nativeEvent</code> is <code>{ selection: { start, end } }</code>, with the cursor after the last change.</li>
 <li><code>contentSizeChange</code> (direct, only <code>multiline</code>): <code>nativeEvent</code> is <code>{ contentSize: { width, height }, target: 0 }</code>.</li>
 </ul>
 <p><strong>Leaving the element</strong>:</p>
