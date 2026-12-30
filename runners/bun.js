@@ -31,7 +31,7 @@ const libraryPattern = new RegExp(
 const MOCK_NAMESPACE = 'rntl-mock';
 const facades = (globalThis.__RNTL_BUN_FACADES__ ??= new Map());
 
-function setupReactNative({
+function setupReactNativeTesting({
   jestResolver,
   jestSetupFiles = [],
   packages: extraPackages = [],
@@ -204,4 +204,4 @@ function escapeRegExp(text) {
   return text.replaceAll(/[\\^$.*+?()[\]{}|]/g, '\\$&');
 }
 
-module.exports = { setupReactNative };
+module.exports = { setupReactNativeTesting };

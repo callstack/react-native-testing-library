@@ -1,11 +1,11 @@
 import { defineConfig } from 'vitest/config';
 
-import { reactNative } from './vitest.js';
+import { reactNativeTesting } from './vitest.js';
 
 const setupFiles = ['./runners/test-support/jest-global-vitest.ts', './jest-setup.ts'];
 
 export default defineConfig({
-  plugins: [reactNative()],
+  plugins: [reactNativeTesting()],
   test: {
     // The same two projects as in `jest.config.js`
     projects: [

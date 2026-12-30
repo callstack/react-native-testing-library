@@ -22,11 +22,11 @@ Use the same version of `react-native`, `@react-native/babel-preset` and `@react
 Add the plugin to your Vitest config:
 
 ```ts title=vitest.config.ts
-import { reactNative } from '@testing-library/react-native/vitest';
+import { reactNativeTesting } from '@testing-library/react-native/vitest';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
-  plugins: [reactNative()],
+  plugins: [reactNativeTesting()],
 });
 ```
 
@@ -37,9 +37,9 @@ If you run Vitest with `--configLoader native`, import from `@testing-library/re
 Create a setup file:
 
 ```ts title=bun-setup.ts
-import { setupReactNative } from '@testing-library/react-native/bun';
+import { setupReactNativeTesting } from '@testing-library/react-native/bun';
 
-setupReactNative();
+setupReactNativeTesting();
 ```
 
 Then load it before your tests:
@@ -72,7 +72,7 @@ The [Jest matchers](/docs/api/jest-matchers) and automatic cleanup work without 
 
 ## Options
 
-`reactNative()` and `setupReactNative()` have the same options:
+`reactNativeTesting()` and `setupReactNativeTesting()` have the same options:
 
 - `platform`: `'ios'` (default) or `'android'`. It sets `Platform.OS` and selects files such as `Button.android.tsx`.
 - `jestSetupFiles`: Jest setup files of React Native packages, or your own files that call `jest.mock()`.
@@ -82,7 +82,7 @@ The [Jest matchers](/docs/api/jest-matchers) and automatic cleanup work without 
 For example, this is the setup for React Native Reanimated and React Native Gesture Handler:
 
 ```ts
-reactNative({
+reactNativeTesting({
   jestResolver: 'react-native-reanimated/jest/resolver',
   jestSetupFiles: ['react-native-gesture-handler/jestSetup'],
 });

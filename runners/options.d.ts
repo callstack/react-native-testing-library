@@ -1,4 +1,4 @@
-export type ReactNativeOptions = {
+export type ReactNativeTestingOptions = {
   /**
    * Jest resolver of a package that needs one, such as `react-native-reanimated/jest/resolver`.
    */

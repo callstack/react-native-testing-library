@@ -1,3 +1,3 @@
-import { setupReactNative } from '../../bun';
+import { setupReactNativeTesting } from '../../bun';
 
-setupReactNative();
+setupReactNativeTesting();

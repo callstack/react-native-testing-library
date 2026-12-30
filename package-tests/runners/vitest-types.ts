@@ -1,7 +1,7 @@
 import { expect, vi } from 'vitest';
 
 import { userEvent } from '../..';
-import { reactNative } from '../../vitest';
+import { reactNativeTesting } from '../../vitest';
 
 const element: unknown = null;
 
@@ -11,10 +11,10 @@ void expect(Promise.resolve(element)).resolves.toBeOnTheScreen();
 // @ts-expect-error Not a matcher
 expect(element).toBeUnknown();
 
-reactNative();
-reactNative({ jestSetupFiles: ['./jest-setup.js'], platform: 'android' });
+reactNativeTesting();
+reactNativeTesting({ jestSetupFiles: ['./jest-setup.js'], platform: 'android' });
 // @ts-expect-error Not a platform
-reactNative({ platform: 'web' });
+reactNativeTesting({ platform: 'web' });
 
 userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
 userEvent.setup({ advanceTimers: vi.advanceTimersByTimeAsync });

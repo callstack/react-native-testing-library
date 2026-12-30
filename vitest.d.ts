@@ -1,16 +1,16 @@
 import type { Plugin } from 'vitest/config';
 
 import type { JestNativeMatchers } from './dist/matchers/types';
-import type { ReactNativeOptions } from './runners/options';
+import type { ReactNativeTestingOptions } from './runners/options';
 
-export type { ReactNativeOptions };
+export type { ReactNativeTestingOptions };
 
 /**
  * Vitest plugin that runs React Native tests, with the mocks from the Jest preset of React Native.
  *
  * @beta
  */
-export function reactNative(options?: ReactNativeOptions): Plugin;
+export function reactNativeTesting(options?: ReactNativeTestingOptions): Plugin;
 
 declare module 'vitest' {
   interface Matchers<

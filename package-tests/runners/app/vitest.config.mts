@@ -1,10 +1,10 @@
 import { defineConfig } from 'vitest/config';
 
-import { reactNative } from '../../../vitest.js';
+import { reactNativeTesting } from '../../../vitest.js';
 
 export default defineConfig({
   plugins: [
-    reactNative({
+    reactNativeTesting({
       jestSetupFiles: ['./jest-setup.js', './jest-setup-imports.ts', './jest-setup-globals.ts'],
       platform: process.env.TEST_PLATFORM as 'android' | undefined,
     }),

@@ -23,7 +23,7 @@ const FAKE_TIMERS = [
   'Date',
 ];
 
-function reactNative({
+function reactNativeTesting({
   jestResolver,
   jestSetupFiles = [],
   packages: extraPackages = [],
@@ -187,4 +187,4 @@ class ExternalFilesPattern extends RegExp {
   }
 }
 
-module.exports = { reactNative };
+module.exports = { reactNativeTesting };

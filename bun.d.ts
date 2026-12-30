@@ -1,7 +1,7 @@
 import type { JestNativeMatchers } from './dist/matchers/types';
-import type { ReactNativeOptions } from './runners/options';
+import type { ReactNativeTestingOptions } from './runners/options';
 
-export type { ReactNativeOptions };
+export type { ReactNativeTestingOptions };
 
 /**
  * Prepares Bun to run React Native tests, with the mocks from the Jest preset of React Native. Call it
@@ -9,7 +9,7 @@ export type { ReactNativeOptions };
  *
  * @beta
  */
-export function setupReactNative(options?: ReactNativeOptions): void;
+export function setupReactNativeTesting(options?: ReactNativeTestingOptions): void;
 
 declare module 'bun:test' {
   interface Matchers<T = unknown> extends JestNativeMatchers<void> {}
