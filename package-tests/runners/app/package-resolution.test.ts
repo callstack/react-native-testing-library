@@ -1,6 +1,7 @@
 import * as conditionLib from 'condition-lib';
 import { context } from 'condition-lib/context';
 import { storage } from 'condition-lib/features/storage';
+import { entry as nodeFirstEntry } from 'condition-lib/node-first';
 import {
   conditionLib as conditionLibOfUiLib,
   entry as uiLibEntry,
@@ -10,6 +11,7 @@ import {
   conditionLib as conditionLibOfPlainLib,
   getButton,
   getContext,
+  getNodeFirstEntry,
   getStorage,
 } from 'plain-consumer';
 import { button as plainButton } from 'platform-plain-lib/Button';
@@ -29,6 +31,11 @@ test('imports in packages use the `react-native` condition of package exports', 
   expect(conditionLibOfUiLib.entry).toBe('react-native');
   expect(conditionLibOfPlainLib.entry).toBe('react-native');
   expect(getStorage()).toBe('react-native');
+});
+
+test('the `node` condition wins if the package lists it first, as in Jest 30', () => {
+  expect(nodeFirstEntry).toBe('default');
+  expect(getNodeFirstEntry()).toBe('default');
 });
 
 test('the app and the packages share one copy of a package with a `react-native` condition', () => {

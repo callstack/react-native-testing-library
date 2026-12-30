@@ -1,7 +1,8 @@
 'use strict';
 
-// The conditions that Jest uses with the preset of React Native. There is no `node` condition.
-const CONDITIONS = new Set(['require', 'react-native', 'default']);
+// The conditions that Jest 30 uses for `require` with the preset of React Native. If a package lists
+// `node` before `react-native`, Jest selects the `node` file.
+const CONDITIONS = new Set(['require', 'node', 'react-native', 'default']);
 
 /**
  * Finds the target of a subpath, such as `.` or `./button`, in the `exports` of a package.
