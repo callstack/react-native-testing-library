@@ -6,7 +6,7 @@ const {
 module.exports = {
   ...baseConfig,
   roots: ['<rootDir>/package-tests'],
-  testPathIgnorePatterns: [],
+  testPathIgnorePatterns: ['package-tests/runners/'],
   setupFilesAfterEnv: [],
   // Run the package code as published. Babel would hide syntax that breaks for users.
   transformIgnorePatterns: [

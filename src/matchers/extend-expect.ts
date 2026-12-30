@@ -1,3 +1,4 @@
+import { getTestRunner } from '../helpers/test-runner';
 import { toBeBusy } from './to-be-busy';
 import { toBeChecked } from './to-be-checked';
 import { toBeDisabled, toBeEnabled } from './to-be-disabled';
@@ -17,7 +18,7 @@ import { toHaveTextContent } from './to-have-text-content';
 
 export type * from './types';
 
-expect.extend({
+(getTestRunner()?.expect ?? expect).extend({
   toBeOnTheScreen,
   toBeChecked,
   toBeCollapsed,

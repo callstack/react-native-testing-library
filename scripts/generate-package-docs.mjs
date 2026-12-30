@@ -44,6 +44,12 @@ const pages = [
     description: 'Common anti-patterns and preferred alternatives.',
   },
   {
+    title: 'Vitest and Bun',
+    source: 'docs/guides/vitest-and-bun.mdx',
+    output: 'guides/vitest-and-bun.md',
+    description: 'Beta setup for Vitest and `bun test`.',
+  },
+  {
     title: 'Troubleshooting',
     source: 'docs/guides/troubleshooting.mdx',
     output: 'guides/troubleshooting.md',

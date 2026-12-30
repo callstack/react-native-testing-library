@@ -1,0 +1,96 @@
+# Vitest and Bun
+
+:::warning Beta
+
+Support for Vitest and Bun is in beta. The setup can change in a minor release. For full support, use Jest with the React Native preset.
+
+:::
+
+RNTL can run your tests in [Vitest](https://vitest.dev/) and [`bun test`](https://bun.com/docs/test). It loads React Native with the same mocks as the React Native Jest preset, so you don't need Jest.
+
+## Requirements
+
+- Vitest 4 or later with Node.js 22.15 or later, or Bun 1.5 or later.
+- `vite`, if you use Vitest and your package manager does not install peer dependencies.
+- `@babel/core` and `@react-native/babel-preset`. New React Native projects already have them. In Expo projects, install them.
+- `@react-native/jest-preset` for React Native 0.85 or later. The mocks are in this package. Older versions have them in `react-native`.
+
+Use the same version of `react-native`, `@react-native/babel-preset` and `@react-native/jest-preset`.
+
+## Set up Vitest
+
+Add the plugin to your Vitest config:
+
+```ts title=vitest.config.ts
+import { reactNative } from '@testing-library/react-native/vitest';
+import { defineConfig } from 'vitest/config';
+
+export default defineConfig({
+  plugins: [reactNative()],
+});
+```
+
+If you run Vitest with `--configLoader native`, import from `@testing-library/react-native/vitest.js`.
+
+## Set up Bun
+
+Create a setup file:
+
+```ts title=bun-setup.ts
+import { setupReactNative } from '@testing-library/react-native/bun';
+
+setupReactNative();
+```
+
+Then load it before your tests:
+
+```toml title=bunfig.toml
+[test]
+preload = ["./bun-setup.ts"]
+```
+
+Run the tests with `bun test --parallel` or `bun test --isolate`. Both give each test file its own globals, as Jest does. Without them, a mock or a fake timer that one file does not restore stays active in the next files and can stop their tests.
+
+## Write a test
+
+Tests are the same as in Jest, but the mock functions come from your test runner:
+
+```tsx
+import { render, screen, userEvent } from '@testing-library/react-native';
+import { expect, test, vi } from 'vitest'; // or `import { expect, mock, test } from 'bun:test'`
+
+test('calls onPress', async () => {
+  const onPress = vi.fn(); // or `mock()`
+  await render(<SaveButton onPress={onPress} />);
+
+  await userEvent.press(screen.getByRole('button', { name: 'Save' }));
+  expect(onPress).toHaveBeenCalled();
+});
+```
+
+The [Jest matchers](/docs/api/jest-matchers) and automatic cleanup work without more setup. TypeScript gets the matcher types from the file that imports `@testing-library/react-native/vitest` or `@testing-library/react-native/bun`, so include that file in your `tsconfig.json`.
+
+## Options
+
+`reactNative()` and `setupReactNative()` have the same options:
+
+- `platform`: `'ios'` (default) or `'android'`. It sets `Platform.OS` and selects files such as `Button.android.tsx`.
+- `jestSetupFiles`: Jest setup files of React Native packages, or your own files that call `jest.mock()`.
+- `jestResolver`: Jest resolver of a package that needs one.
+- `packages`: more packages to load as React Native packages. RNTL finds each installed package with a peer dependency on `react-native`, so you rarely need this option.
+
+For example, this is the setup for React Native Reanimated and React Native Gesture Handler:
+
+```ts
+reactNative({
+  jestResolver: 'react-native-reanimated/jest/resolver',
+  jestSetupFiles: ['react-native-gesture-handler/jestSetup'],
+});
+```
+
+## Limitations
+
+- Mock the modules that packages import in a file from `jestSetupFiles`, with `jest.mock()`. These mocks apply to your own code and to React Native packages. `vi.mock()` and `mock.module()` in a test file change only what your own code imports. Vitest has the same limitation for all packages in `node_modules`.
+- In `jestSetupFiles`, the `jest` object has the functions of your test runner, and `mock()`, `requireActual()` and `requireMock()`. Other Jest functions are not available.
+- Your test runner compiles your own code, not Babel. Flow syntax and the Babel plugins from your config do not work there.
+- The `jest-expo` preset is not supported. Expo projects can use the setup on this page, but packages that need the native modules of Expo, such as `expo-constants`, throw an error when a test imports them. Mock these packages in a file from `jestSetupFiles`.

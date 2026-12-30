@@ -1,0 +1,10 @@
+{
+  "name": "runners-app",
+  "private": true,
+  "dependencies": {
+    "broken-lib": "*",
+    "plain-lib": "*",
+    "react-native": "*",
+    "ui-lib": "*"
+  }
+}

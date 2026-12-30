@@ -31,6 +31,7 @@ Detailed guides live in [`contributing/`](contributing/). They are written for b
 - [Event dispatch](contributing/event-dispatch.md): how `fireEvent` and `userEvent` find handlers and which events they send
 - [Accessibility model](contributing/accessibility.md): hidden elements, roles, accessible names, and state used by queries and matchers
 - [Async, `act`, and timers](contributing/async-and-timers.md): `act` environment, fake timer detection, `waitFor`, `userEvent` delays, and cleanup
+- [Vitest and Bun](contributing/test-runners.md): how these test runners load React Native, and their tests
 - [Example app regeneration](contributing/example-apps.md): upgrading the Expo apps in `examples/`
 - [Dependency updates](contributing/deps-update.md): update groups, version caps, and their end conditions
 - [Git, releases, and PR workflow](contributing/git-workflow.md): commit message convention, pull requests, releases

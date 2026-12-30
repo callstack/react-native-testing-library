@@ -21,6 +21,7 @@
   - [Event dispatch (`fireEvent` vs `userEvent`)](contributing/event-dispatch.md)
   - [Accessibility model](contributing/accessibility.md)
   - [Async, `act`, and timers](contributing/async-and-timers.md)
+  - [Vitest and Bun](contributing/test-runners.md)
   - [Example app regeneration](contributing/example-apps.md)
   - [Dependency updates](contributing/deps-update.md)
   - [Git, releases, and PR workflow](contributing/git-workflow.md)

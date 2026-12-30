@@ -1,10 +1,11 @@
-/* globals jest */
 import { act } from './act';
 import { addToCleanupQueue, removeFromCleanupQueue } from './cleanup';
 import { getConfig } from './config';
 import { flushMicroTasks } from './flush-micro-tasks';
 import { copyStackTraceIfNeeded, ErrorWithStack } from './helpers/errors';
 import {
+  advanceTimersByTime,
+  advanceTimersByTimeAsync,
   clearTimeout,
   getJestFakeTimersType,
   jestFakeTimersAreEnabled,
@@ -215,8 +216,8 @@ function waitForInternal<T>(
 function advanceFakeTimersByInterval(fakeTimersType: 'modern' | 'legacy', interval: number) {
   return act(() =>
     fakeTimersType === 'modern'
-      ? jest.advanceTimersByTimeAsync(interval)
-      : jest.advanceTimersByTime(interval),
+      ? advanceTimersByTimeAsync(interval)
+      : advanceTimersByTime(interval),
   );
 }
 

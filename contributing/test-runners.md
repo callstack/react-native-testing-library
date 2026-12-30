@@ -1,0 +1,24 @@
+# Vitest and Bun
+
+RNTL supports Vitest and Bun as test runners. This support is in beta. The code is in `runners/`. It is plain JavaScript that ships without a build.
+
+## Key concepts
+
+- **`runtime.js`** does the work that Jest does for the React Native preset. It loads React Native, and the packages that depend on it, as CommonJS modules: it strips Flow with Babel, resolves `.ios.js` files, and applies `jest.mock()` calls. It runs `jest/setup.js` from the React Native preset, so this repository has no copy of the mocks. Compiled files are cached in `node_modules/.cache/@testing-library/react-native`.
+- **`managed-packages.js`** selects the packages that the runtime loads: React Native, `@react-native/*`, and each package with a peer dependency on `react-native`. The test runner loads all other files.
+- **`vitest.js`** and **`bun.js`** connect the runtime to the module system of the runner.
+- **`connect.js`** gives the library the timers, `expect` and hooks of the runner. The library reads them in `src/helpers/test-runner.ts`. In Jest nothing sets them, so the library uses the Jest globals.
+
+## Tests
+
+| Command                                              | What it does                                   |
+| ---------------------------------------------------- | ---------------------------------------------- |
+| `pnpm test:vitest` / `pnpm test:bun`                 | Run the tests in `src/`                        |
+| `pnpm test:package:vitest` / `pnpm test:package:bun` | Test the built package. Run `pnpm build` first |
+
+- `package-tests/runners/app/` is a small app that tests the runtime: mocks, platforms, packages that throw, and parallel compilation with an empty cache.
+- The tests use the `jest` global. `runners/test-support/` supplies it for Vitest and Bun, and compares with the `.snap` files from Jest. These files are only for this repository and do not ship.
+- Each command runs the tests with both [event systems](testing.md#event-systems), like the two projects in `jest.config.js`. Vitest has projects for this. Bun has a second config file, `bunfig.modern.toml`.
+- Two test files apply only to Jest. `vitest.config.mts` and the `bunfig` files exclude them.
+- `src/__tests__/auto-cleanup-skip.test.tsx` needs isolated test files, so it fails with plain `bun test`.
+- CI runs the tests with the newest and the oldest supported React Native version, because the mocks and the location of the preset changed between them.

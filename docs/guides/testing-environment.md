@@ -38,7 +38,7 @@ It's worth noting that the React Testing Library (web one) works a bit different
 
 ## React Native mocks
 
-RNTL supports running with the official React Native mocks set up by the `react-native` Jest preset. These mock native modules and also replace the JavaScript of core components like `View`, `Text`, `TextInput` and `Image` with simplified versions.
+RNTL supports running with the official React Native mocks set up by the React Native Jest preset. The beta [Vitest and Bun](/docs/guides/vitest-and-bun) setup uses the same mocks. These mock native modules and also replace the JavaScript of core components like `View`, `Text`, `TextInput` and `Image` with simplified versions.
 
 Running without these mocks, i.e. with the real JavaScript of React Native components, may work but is not supported. This includes [`vitest-native`](https://vitest-native.danfry.dev/guide/engines) with `engine: 'native'`.
 

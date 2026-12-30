@@ -1,0 +1,1 @@
+exports.getPlainValue = () => 'actual value';

@@ -327,6 +327,119 @@ jobs:
       - name: Test
         run: pnpm test:package
 
+  test-vitest:
+    runs-on: ubuntu-latest
+    name: Test → Vitest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+
+      - name: Setup Node.js and deps
+        uses: ./.github/actions/setup-deps
+
+      - name: Test
+        run: pnpm test:vitest
+
+      - name: Build
+        run: pnpm build
+
+      - name: Test package
+        run: pnpm test:package:vitest
+
+      - name: Test package → Android
+        run: pnpm test:package:vitest
+        env:
+          TEST_PLATFORM: android
+
+  test-vitest-rn-0-78:
+    runs-on: ubuntu-latest
+    name: Test → Vitest 4, RN 0.78
+    steps:
+      - name: Checkout
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+
+      - name: Setup Node.js and deps
+        uses: ./.github/actions/setup-deps
+        with:
+          react-version: 19.0.0
+          react-native-version: ~0.78.3
+          test-renderer-version: ~1.0.0
+
+      - name: Switch to Vitest 4
+        run: pnpm add -D vitest@4
+
+      - name: Test
+        run: pnpm test:vitest
+
+      - name: Build
+        run: pnpm build
+
+      - name: Test package
+        run: pnpm test:package:vitest
+
+      - name: Test package → Android
+        run: pnpm test:package:vitest
+        env:
+          TEST_PLATFORM: android
+
+  test-bun:
+    runs-on: ubuntu-latest
+    name: Test → Bun
+    steps:
+      - name: Checkout
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+
+      - name: Setup Node.js and deps
+        uses: ./.github/actions/setup-deps
+
+      - name: Setup Bun
+        run: npm install --global bun@1.5.0
+
+      - name: Test
+        run: pnpm test:bun
+
+      - name: Build
+        run: pnpm build
+
+      - name: Test package
+        run: pnpm test:package:bun
+
+      - name: Test package → Android
+        run: pnpm test:package:bun
+        env:
+          TEST_PLATFORM: android
+
+  test-bun-rn-0-78:
+    runs-on: ubuntu-latest
+    name: Test → Bun, RN 0.78
+    steps:
+      - name: Checkout
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+
+      - name: Setup Node.js and deps
+        uses: ./.github/actions/setup-deps
+        with:
+          react-version: 19.0.0
+          react-native-version: ~0.78.3
+          test-renderer-version: ~1.0.0
+
+      - name: Setup Bun
+        run: npm install --global bun@1.5.0
+
+      - name: Test
+        run: pnpm test:bun
+
+      - name: Build
+        run: pnpm build
+
+      - name: Test package
+        run: pnpm test:package:bun
+
+      - name: Test package → Android
+        run: pnpm test:package:bun
+        env:
+          TEST_PLATFORM: android
+
   test-codemods:
     runs-on: ubuntu-latest
     name: Test Codemods

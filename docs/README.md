@@ -10,6 +10,7 @@ Start with [LLM Guidelines](./guides/llm-guidelines.md) for rules overview, or u
 - [Quick Start](./guides/quick-start.md) - Installation and setup basics.
 - [How to Query](./guides/how-to-query.md) - Query priority and selection guidance.
 - [Common Mistakes](./guides/common-mistakes.md) - Common anti-patterns and preferred alternatives.
+- [Vitest and Bun](./guides/vitest-and-bun.md) - Beta setup for Vitest and `bun test`.
 - [Troubleshooting](./guides/troubleshooting.md) - Common integration and runtime issues.
 - [Testing Environment](./guides/testing-environment.md) - How RNTL simulates React Native under tests.
 - [Understanding act](./guides/understanding-act.md) - How act warnings happen and how to resolve them.

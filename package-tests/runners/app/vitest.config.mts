@@ -1,0 +1,19 @@
+import { defineConfig } from 'vitest/config';
+
+import { reactNative } from '../../../vitest.js';
+
+export default defineConfig({
+  plugins: [
+    reactNative({
+      jestSetupFiles: ['./jest-setup.js'],
+      platform: process.env.TEST_PLATFORM as 'android' | undefined,
+    }),
+  ],
+  test: {
+    exclude: ['*.bun.test.ts'],
+    globals: true,
+    include: ['*.test.{ts,tsx}'],
+    // Threads share a process id, so they show problems with parallel writes to the cache
+    pool: 'threads',
+  },
+});
