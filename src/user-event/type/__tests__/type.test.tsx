@@ -443,6 +443,44 @@ describe('type()', () => {
     expect(input).toHaveDisplayValue('a');
   });
 
+  test.each(['❤️', '👍🏽', '🇵🇱', '👨‍👩‍👧', '1️⃣'])(
+    'types and deletes %s as one character',
+    async (emoji) => {
+      const onKeyPress = jest.fn();
+      const onChangeText = jest.fn();
+      await renderTextInputWithToolkit({ defaultValue: 'a', onKeyPress, onChangeText });
+
+      await userEvent.type(screen.getByTestId('input'), `${emoji}{Backspace}`);
+
+      expect(onKeyPress.mock.calls.map(([event]) => event.nativeEvent.key)).toEqual([
+        emoji,
+        'Backspace',
+      ]);
+      expect(onChangeText.mock.calls).toEqual([[`a${emoji}`], ['a']]);
+    },
+  );
+
+  test('rejects a whole emoji sequence if only a part of it fits', async () => {
+    await renderTextInputWithToolkit({ maxLength: 3 });
+    const input = screen.getByTestId('input');
+    await userEvent.type(input, 'a👍🏽');
+    expect(input).toHaveDisplayValue('a');
+  });
+
+  test('deletes only the last flag of adjacent flags', async () => {
+    await renderTextInputWithToolkit({ defaultValue: '🇵🇱🇺🇸' });
+    const input = screen.getByTestId('input');
+    await userEvent.type(input, '{Backspace}');
+    expect(input).toHaveDisplayValue('🇵🇱');
+  });
+
+  test('deletes only the last mark of a Thai syllable', async () => {
+    await renderTextInputWithToolkit({ defaultValue: '\u0E17\u0E35\u0E48' });
+    const input = screen.getByTestId('input');
+    await userEvent.type(input, '{Backspace}');
+    expect(input).toHaveDisplayValue('\u0E17\u0E35');
+  });
+
   test('respects the "maxLength" prop', async () => {
     const { events } = await renderTextInputWithToolkit({ maxLength: 2 });
 

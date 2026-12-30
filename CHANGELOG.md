@@ -3,6 +3,14 @@
 All notable changes to React Native Testing Library will be documented in this file, starting
 with v14.
 
+## Unreleased
+
+### Bug fixes
+
+- `userEvent.type()` types and deletes an emoji as one character. Before, it split emoji such as
+  😀 or 👍🏽 into several key presses, called `onChangeText` with a broken character, and could leave
+  a part of the emoji at `maxLength` or after `{Backspace}`.
+
 ## 14.2.0
 
 ### Features
