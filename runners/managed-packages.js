@@ -4,6 +4,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const SEPARATOR = '[\\\\/]';
+// Yarn with `nodeLinker: pnpm` keeps `@scope/name` in `.store/@scope-name-<source>-<hash>/package`. The
+// source is `npm-<version>`, `virtual` for a package with peer dependencies, or another protocol.
+const STORE_SUFFIX = `-(?:npm-[^\\\\/]+|[^-\\\\/]+)-[\\da-f]+${SEPARATOR}package`;
 
 /**
  * Matches the files that the runtime loads: React Native, its `@react-native/*` packages, and
@@ -13,10 +16,20 @@ function getManagedFilesPattern(packages = []) {
   const names = [
     '(?:jest-)?react-native',
     `@react-native(?:-community)?${SEPARATOR}(?!babel-|codegen${SEPARATOR}|metro-)[^\\\\/]+`,
-    ...packages.map((name) => name.replaceAll('.', '\\.').replaceAll('/', SEPARATOR)),
+    ...packages.map((name) => escapeName(name).replaceAll('/', SEPARATOR)),
+  ];
+  const storeNames = [
+    '(?:jest-)?react-native',
+    '@react-native-(?!(?:community-)?(?:babel-|codegen-|metro-))[^\\\\/]+',
+    ...packages.map((name) => escapeName(name).replaceAll('/', '-')),
   ];
   const directory = `${SEPARATOR}node_modules${SEPARATOR}`;
-  return new RegExp(`${directory}(?:${names.join('|')})${SEPARATOR}(?!.*${directory})`);
+  const packageRoot = `(?:${names.join('|')}|\\.store${SEPARATOR}(?:${storeNames.join('|')})${STORE_SUFFIX})`;
+  return new RegExp(`${directory}${packageRoot}${SEPARATOR}(?!.*${directory})`);
+}
+
+function escapeName(name) {
+  return name.replaceAll('.', '\\.');
 }
 
 /**

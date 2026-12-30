@@ -12,8 +12,10 @@ const { hasReactNativeCondition, resolvePackageExports } = require('./package-ex
 
 const RUNTIME_KEY = Symbol.for('@testing-library/react-native/runtime');
 const ASSET_PATTERN = /\.(bmp|gif|jpe?g|mp4|png|psd|svg|webp)$/;
-// Nested `package.json` files, such as `dist/esm/package.json`, do not have the `exports` of the package
-const PACKAGE_ROOT_PATTERN = /^.*[\\/]node_modules[\\/](?:@[^\\/]+[\\/])?[^\\/]+(?=[\\/])/;
+// Nested `package.json` files, such as `dist/esm/package.json`, do not have the `exports` of the package.
+// Yarn with `nodeLinker: pnpm` keeps packages in `.store/<id>/package`.
+const PACKAGE_ROOT_PATTERN =
+  /^.*[\\/]node_modules[\\/](?:\.store[\\/][^\\/]+[\\/]package|(?:@[^\\/]+[\\/])?[^\\/]+)(?=[\\/])/;
 const CACHE_VERSION = 2;
 
 /**

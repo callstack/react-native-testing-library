@@ -20,7 +20,7 @@ const { plugins: snapshotPlugins } = require('pretty-format');
 
 const { connectTestRunner } = require('./connect.js');
 const { findReactNativePackages, getManagedFilesPattern } = require('./managed-packages.js');
-const { installRuntime } = require('./runtime.js');
+const { installRuntime, RUNTIME_KEY } = require('./runtime.js');
 
 // Its exports include `screen`, which changes with each `render()`
 const libraryPattern = new RegExp(
@@ -171,7 +171,7 @@ function createFacade(filename, exports) {
 }
 
 function readExports(filename, exports, names) {
-  if (!/[\\/]node_modules[\\/]react-native[\\/]index\.js$/.test(filename)) {
+  if (filename !== path.join(globalThis[RUNTIME_KEY].reactNativeRoot, 'index.js')) {
     return readEach(exports, names, (name, error) => {
       console.error(`Cannot read the export "${name}" of ${filename}, so it is undefined.`, error);
     });

@@ -2,6 +2,7 @@
   "name": "runners-app",
   "private": true,
   "dependencies": {
+    "@store/ui-lib": "*",
     "automock-lib": "*",
     "broken-lib": "*",
     "condition-lib": "*",
@@ -19,6 +20,7 @@
     "setup-lib": "*",
     "setup-ui-lib": "*",
     "setup-ui-wrapper": "*",
+    "store-condition-lib": "*",
     "ui-lib": "*"
   }
 }
