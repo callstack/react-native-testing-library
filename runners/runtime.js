@@ -11,6 +11,8 @@ const { hasReactNativeCondition, resolvePackageExports } = require('./package-ex
 
 const RUNTIME_KEY = Symbol.for('@testing-library/react-native/runtime');
 const ASSET_PATTERN = /\.(bmp|gif|jpe?g|mp4|png|psd|svg|webp)$/;
+// Nested `package.json` files, such as `dist/esm/package.json`, do not have the `exports` of the package
+const PACKAGE_ROOT_PATTERN = /^.*[\\/]node_modules[\\/](?:@[^\\/]+[\\/])?[^\\/]+(?=[\\/])/;
 const CACHE_VERSION = 1;
 
 /**
@@ -225,6 +227,19 @@ function createResolver({ jestResolver, packages, platform, projectRoot }) {
   /** Managed files, and files of other packages that only a resolver for React Native selects. */
   const isReactNativeFile = (filename) => isManaged(filename) || reactNativeVariants.has(filename);
 
+  /**
+   * Finds out if a file is in an installed package with a `react-native` condition. The answer depends
+   * only on the file, so it is the same for a file that no request resolved in this process.
+   */
+  function isInConditionPackage(filename) {
+    const [packageRoot] = PACKAGE_ROOT_PATTERN.exec(filename) ?? [];
+    return (
+      packageRoot !== undefined &&
+      isFile(path.join(packageRoot, 'package.json')) &&
+      hasReactNativeCondition(getManifest(packageRoot).exports)
+    );
+  }
+
   /** Returns the file to load, or `undefined` for a module that the runner resolves itself. */
   function resolve(request, from) {
     const filename = resolveFilename(request, from);
@@ -354,7 +369,14 @@ function createResolver({ jestResolver, packages, platform, projectRoot }) {
     return suffix && basePath + suffix;
   }
 
-  return { isManaged, isReactNativeFile, resolve, resolveFilename, resolvePlatformFile };
+  return {
+    isInConditionPackage,
+    isManaged,
+    isReactNativeFile,
+    resolve,
+    resolveFilename,
+    resolvePlatformFile,
+  };
 }
 
 function createTransform(projectRequire, projectRoot) {

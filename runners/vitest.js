@@ -35,6 +35,7 @@ function reactNative({
     );
   }
 
+  let projectRoot;
   let resolver;
 
   return {
@@ -59,7 +60,7 @@ function reactNative({
       return `export default globalThis[Symbol.for('@testing-library/react-native/runtime')].load(${filename});`;
     },
     config(config) {
-      const projectRoot = path.resolve(config.root ?? config.test?.root ?? '.');
+      projectRoot = path.resolve(config.root ?? config.test?.root ?? '.');
       const packages = [...findReactNativePackages(projectRoot), ...extraPackages];
       resolver = createResolver({ jestResolver, packages, platform, projectRoot });
 
@@ -96,12 +97,20 @@ function reactNative({
         },
       };
     },
+    configResolved(config) {
+      // Vitest caches the resolved imports of a file, so a change in the Jest resolver must clear them
+      if (jestResolver) {
+        const projectRequire = nodeModule.createRequire(path.join(projectRoot, 'package.json'));
+        config.configFileDependencies.push(projectRequire.resolve(jestResolver));
+      }
+    },
   };
 }
 
 /**
- * Vitest does not load the matching files itself, so Node.js has the only copy of them. This is not a
- * fixed pattern, because the resolver finds the files while the tests run.
+ * Vitest does not load the matching files itself, so Node.js has the only copy of them. The result must
+ * depend only on the file: Vitest does not resolve the imports of a file from its cache again, so in a
+ * repeat run the resolver does not get these requests.
  */
 class ExternalFilesPattern extends RegExp {
   constructor(resolver) {
@@ -113,7 +122,7 @@ class ExternalFilesPattern extends RegExp {
     const filename = path.normalize(id);
     return (
       this.resolver.isManaged(filename) ||
-      (/\.[cm]?js$/.test(filename) && this.resolver.isReactNativeFile(filename))
+      (/\.[cm]?js$/.test(filename) && this.resolver.isInConditionPackage(filename))
     );
   }
 }
