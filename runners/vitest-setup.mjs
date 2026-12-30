@@ -1,5 +1,6 @@
 import { registerHooks } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import vm from 'node:vm';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, test, vi } from 'vitest';
 
 import connect from './connect.js';
@@ -43,11 +44,49 @@ if (!globalThis[RUNTIME_KEY]) {
       if (!filename || !runtime.isManaged(filename)) {
         return nextLoad(url, context);
       }
-      return {
-        format: 'commonjs',
-        shortCircuit: true,
-        source: `module.exports = globalThis[Symbol.for(${JSON.stringify(RUNTIME_KEY.description)})].load(${JSON.stringify(filename)});`,
-      };
+      const exports = `globalThis[Symbol.for(${JSON.stringify(RUNTIME_KEY.description)})].load(${JSON.stringify(filename)})`;
+      return runtime.isMocked(filename) && context.conditions.includes('import')
+        ? {
+            format: 'module',
+            shortCircuit: true,
+            source: createMockModule(exports, runtime.load(filename)),
+          }
+        : { format: 'commonjs', shortCircuit: true, source: `module.exports = ${exports};` };
     },
   });
+}
+
+// Vite can select another file than Jest for the same request, such as the ES module of a package, and
+// Node.js does not load the files of the project. So Vitest must find the files of these mocks itself.
+const runtime = globalThis[RUNTIME_KEY];
+for (const { filename, from, request } of runtime.getRunnerMocks()) {
+  // `vi.doMock()` resolves the request from the file that calls it
+  const callDoMock = vm.runInThisContext(
+    '(function callDoMock(vi, request, factory) { vi.doMock(request, factory); })',
+    { filename: from },
+  );
+  callDoMock(vi, request, () => createMockNamespace(runtime.load(filename)));
+}
+
+/** Same exports as Babel gives in Jest: an export that the mock does not have is `undefined`. */
+function createMockNamespace(exports) {
+  // Vitest rejects a function
+  const target = typeof exports === 'function' ? { ...exports } : Object(exports);
+  return new Proxy(target, {
+    get: (_, name) => (name === 'default' && !exports?.__esModule ? exports : target[name]),
+    has: () => true,
+  });
+}
+
+/** ES modules in packages need the names of the exports, which Node.js cannot find in CommonJS code. */
+function createMockModule(expression, exports) {
+  const names = Object.keys(exports ?? {}).filter((name) => name !== 'default');
+  return [
+    `const m = ${expression};`,
+    'export default m?.__esModule ? m.default : m;',
+    ...names.map((name, index) => {
+      const key = JSON.stringify(name);
+      return `const e${index} = m[${key}]; export { e${index} as ${key} };`;
+    }),
+  ].join('\n');
 }

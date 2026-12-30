@@ -5,6 +5,8 @@
     "broken-lib": "*",
     "condition-lib": "*",
     "condition-ui-lib": "*",
+    "dual-lib": "*",
+    "esm-consumer": "*",
     "plain-consumer": "*",
     "plain-lib": "*",
     "platform-plain-lib": "*",

@@ -6,7 +6,7 @@ RNTL supports Vitest and Bun as test runners. This support is in beta. The code 
 
 - **`runtime.js`** does the work that Jest does for the React Native preset. It loads React Native, and the packages that depend on it, as CommonJS modules: it strips Flow with Babel, resolves `.ios.js` files and the `react-native` condition of package exports, and applies `jest.mock()` calls. It runs `jest/setup.js` from the React Native preset, so this repository has no copy of the mocks. Compiled files are cached in `node_modules/.cache/@testing-library/react-native`.
 - **`managed-packages.js`** selects the packages that the runtime loads: React Native, `@react-native/*`, and each package with a peer dependency on `react-native`. The test runner loads all other files, but the runtime selects the file if a package has a `react-native` condition or platform files, because the runner would select a different file than Jest.
-- **`vitest.js`** and **`bun.js`** connect the runtime to the module system of the runner.
+- **`vitest.js`** and **`bun.js`** connect the runtime to the module system of the runner. In Vitest, `vitest-setup.mjs` also registers the `jest.mock()` calls with `vi.doMock()`, because Vite can select another file for a package than the runtime.
 - **`connect.js`** gives the library the timers, `expect` and hooks of the runner. The library reads them in `src/helpers/test-runner.ts`. In Jest nothing sets them, so the library uses the Jest globals.
 
 ## Tests

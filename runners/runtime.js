@@ -40,6 +40,7 @@ function installRuntime({
   const moduleCache = new Map();
   const mockFactories = new Map();
   const mockCache = new Map();
+  const mockCalls = [];
   const projectSetupFiles = new Set();
 
   function load(filename) {
@@ -150,6 +151,7 @@ function installRuntime({
             factory ?? (() => automock(loadActual(filename), runnerJest.fn)),
           );
           mockCache.delete(filename);
+          mockCalls.push({ filename, from, request });
         } else if (projectSetupFiles.has(from)) {
           throw new Error(
             `Cannot mock "${request}" in ${from}: the module is not installed, or it is a part of Node.js.`,
@@ -164,7 +166,10 @@ function installRuntime({
   const runtime = {
     assetPattern: ASSET_PATTERN,
     getMockedFiles: () => [...mockFactories.keys()].filter((file) => !resolver.isManaged(file)),
+    /** The calls that mock files which the runner loads. The runner can select another file for the request. */
+    getRunnerMocks: () => mockCalls.filter(({ filename }) => !resolver.isManaged(filename)),
     isManaged: (filename) => resolver.isManaged(filename) || mockFactories.has(filename),
+    isMocked: (filename) => mockFactories.has(filename),
     load,
     loadCompiled,
     reactNativeRoot,
