@@ -111,6 +111,8 @@ async function typeKeys(
   }
 
   for (const key of keys) {
+    await waitForRender(config);
+
     const previousText = getTextToEdit(instance);
     const previousSelection = updateSelection(selection, text, previousText);
     const proposed = applyKey(previousText, previousSelection, key);
@@ -121,7 +123,6 @@ async function typeKeys(
     selection = isAccepted ? proposed.selection : previousSelection;
 
     await emitTypingEvents(instance, {
-      config,
       interaction,
       key,
       text,
@@ -137,7 +138,6 @@ async function waitForRender(config: UserEventConfig) {
 }
 
 type EmitTypingEventsContext = {
-  config: UserEventConfig;
   interaction: Interaction;
   key: string;
   text: string;
@@ -147,11 +147,10 @@ type EmitTypingEventsContext = {
 
 export async function emitTypingEvents(
   instance: TestInstance,
-  { config, interaction, key, text, selection, isAccepted }: EmitTypingEventsContext,
+  { interaction, key, text, selection, isAccepted }: EmitTypingEventsContext,
 ) {
   const isMultiline = instance.props.multiline === true;
 
-  await wait(config);
   await interaction.dispatchEvent('keyPress', buildKeyPressEvent(key));
 
   // External fact: at `maxLength`, iOS and React Native Web emit only `keyPress`. Android emits no events.

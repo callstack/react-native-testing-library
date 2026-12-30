@@ -13,6 +13,8 @@ with v14.
 
 ### Bug fixes
 
+- `userEvent.type()` keeps an update that the app makes during the delay before a key, e.g. text
+  formatted in `setTimeout`. Before, the key overwrote the update with the older text.
 - `userEvent.type()` types and deletes an emoji as one character. Before, it split emoji such as
   😀 or 👍🏽 into several key presses, called `onChangeText` with a broken character, and could leave
   a part of the emoji at `maxLength` or after `{Backspace}`.

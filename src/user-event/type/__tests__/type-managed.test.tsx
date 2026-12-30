@@ -114,6 +114,56 @@ describe('type() for managed TextInput', () => {
     expect(input).toHaveDisplayValue('7');
   });
 
+  test.each(['real', 'fake'])(
+    'keeps an update that the app makes during the key delay (%s timers)',
+    async (timers) => {
+      if (timers === 'fake') jest.useFakeTimers();
+
+      function TextInputFormattedLater() {
+        const [value, setValue] = React.useState('1000');
+        return (
+          <TextInput
+            testID="input"
+            value={value}
+            onChangeText={setValue}
+            onSelectionChange={() => {
+              setTimeout(() => setValue((text) => text.replace('1000', '1,000')), 5);
+            }}
+          />
+        );
+      }
+
+      await render(<TextInputFormattedLater />);
+      const user = userEvent.setup({ delay: 10 });
+      const input = screen.getByTestId('input');
+      await user.type(input, '7', { selection: 'all' });
+      expect(input).toHaveDisplayValue('17,000');
+    },
+  );
+
+  test('adds text to an update that the app makes during the key delay', async () => {
+    function TextInputLoadedLater() {
+      const [value, setValue] = React.useState('');
+      return (
+        <TextInput
+          testID="input"
+          value={value}
+          onChangeText={setValue}
+          onFocus={() => {
+            setTimeout(() => setValue('abc'), 15);
+          }}
+        />
+      );
+    }
+
+    jest.useFakeTimers();
+    await render(<TextInputLoadedLater />);
+    const user = userEvent.setup({ delay: 10 });
+    const input = screen.getByTestId('input');
+    await user.type(input, 'X');
+    expect(input).toHaveDisplayValue('abcX');
+  });
+
   test('moves the cursor out of an emoji that the app puts around it', async () => {
     const { logEvent } = createEventLogger();
     const formatEmoji = (text: string) => text.replace('b', '😀');
