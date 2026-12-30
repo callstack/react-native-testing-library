@@ -2,11 +2,13 @@
   "name": "runners-app",
   "private": true,
   "dependencies": {
+    "automock-lib": "*",
     "broken-lib": "*",
     "condition-lib": "*",
     "condition-ui-lib": "*",
     "dual-lib": "*",
     "esm-consumer": "*",
+    "esm-lib": "*",
     "plain-consumer": "*",
     "plain-lib": "*",
     "platform-plain-lib": "*",

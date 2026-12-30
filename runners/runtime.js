@@ -26,6 +26,8 @@ function installRuntime({
   jest: runnerJest,
   jestResolver,
   jestSetupFiles = [],
+  // Node.js cannot load all source files of the project: it does not find `./api.ts` for `./api`
+  loadProjectFiles = false,
   packages = [],
   platform = 'ios',
   projectRoot = process.cwd(),
@@ -42,6 +44,7 @@ function installRuntime({
   const moduleCache = new Map();
   const mockFactories = new Map();
   const mockCache = new Map();
+  const pendingMocks = new Set();
   const mockCalls = [];
   const projectSetupFiles = new Set();
 
@@ -50,9 +53,21 @@ function installRuntime({
       return loadActual(filename);
     }
     if (!mockCache.has(filename)) {
-      mockCache.set(filename, mockFactories.get(filename)());
+      mockCache.set(filename, createMock(filename));
     }
     return mockCache.get(filename);
+  }
+
+  function createMock(filename) {
+    const isNested = pendingMocks.has(filename);
+    pendingMocks.add(filename);
+    try {
+      return mockFactories.get(filename)();
+    } finally {
+      if (!isNested) {
+        pendingMocks.delete(filename);
+      }
+    }
   }
 
   /** Files that the runner must not select itself: see the resolver, and mocked files of any package. */
@@ -63,8 +78,24 @@ function installRuntime({
       : undefined;
   }
 
+  /** Finds a mocked file whose factory still runs, so the request is a circular import in the actual module. */
+  function resolvePendingMock(request, from) {
+    const filename = pendingMocks.size > 0 ? resolver.resolveFilename(request, from) : undefined;
+    return pendingMocks.has(filename) ? filename : undefined;
+  }
+
+  function resolveProjectFile(request, from) {
+    return loadProjectFiles && request.startsWith('.') && isProjectFile(from)
+      ? resolver.resolveFilename(request, from)
+      : undefined;
+  }
+
   function loadActual(filename) {
-    return resolver.isManaged(filename) || isAsset(filename)
+    // The runner has only the mock of a mocked file
+    return resolver.isManaged(filename) ||
+      isAsset(filename) ||
+      mockFactories.has(filename) ||
+      (loadProjectFiles && isProjectFile(filename))
       ? loadModule(filename, transform)
       : nodeModule.createRequire(filename)(filename);
   }
@@ -129,7 +160,7 @@ function installRuntime({
       if (request === '@jest/globals') {
         return { ...globals, jest: createJestObject(from) };
       }
-      const filename = resolve(request, from);
+      const filename = resolve(request, from) ?? resolveProjectFile(request, from);
       return filename ? loadFile(filename) : nativeRequire(request);
     };
     require.resolve = (request) => resolve(request, from) ?? nativeRequire.resolve(request);
@@ -178,6 +209,7 @@ function installRuntime({
     require: createRequire(path.join(projectRoot, 'package.json')),
     requireActual: createRequire(path.join(projectRoot, 'package.json'), loadActual),
     resolve,
+    resolvePendingMock,
     resolvePlatformFile: resolver.resolvePlatformFile,
   };
   globalThis[RUNTIME_KEY] = runtime;
@@ -462,6 +494,10 @@ function getMockableKeys(value) {
     }
   }
   return keys;
+}
+
+function isProjectFile(filename) {
+  return !/[\\/]node_modules[\\/]/.test(filename);
 }
 
 function isAsset(filename) {

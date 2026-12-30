@@ -26,6 +26,8 @@ const { installRuntime } = require('./runtime.js');
 const libraryPattern = new RegExp(
   `^${escapeRegExp(path.resolve(__dirname, '../dist'))}[\\\\/](?:index|pure)\\.js$`,
 );
+// Bun keeps the first module that it gets for a path, so an incomplete mock needs another path
+const PENDING_MOCK_NAMESPACE = 'rntl-pending-mock';
 const facades = (globalThis.__RNTL_BUN_FACADES__ ??= new Map());
 
 function setupReactNative({
@@ -82,6 +84,10 @@ function setupReactNative({
   plugin({
     name: '@testing-library/react-native',
     setup(build) {
+      build.onResolve({ filter: /.*/ }, ({ importer, path: request }) => {
+        const filename = importer && runtime.resolvePendingMock(request, importer);
+        return filename ? { namespace: PENDING_MOCK_NAMESPACE, path: filename } : undefined;
+      });
       // `require` inside the packages must get the same file, or there are two copies of a package
       build.onResolve({ filter: /^[^./]/ }, ({ importer, path: request }) => {
         const filename = importer && runtime.resolve(request, importer);
@@ -98,6 +104,9 @@ function setupReactNative({
         loader: 'js',
       }));
       build.onLoad({ filter: getManagedFilesPattern(packages) }, ({ path: filename }) =>
+        createFacade(filename, runtime.load(filename)),
+      );
+      build.onLoad({ filter: /.*/, namespace: PENDING_MOCK_NAMESPACE }, ({ path: filename }) =>
         createFacade(filename, runtime.load(filename)),
       );
       const mockedFiles = runtime.getMockedFiles();

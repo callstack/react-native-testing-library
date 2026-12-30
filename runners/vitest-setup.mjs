@@ -22,6 +22,7 @@ if (!globalThis[RUNTIME_KEY]) {
   const runtime = installRuntime({
     globals: { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, test },
     jest: vi,
+    loadProjectFiles: true,
     ...JSON.parse(process.env.RNTL_RUNTIME_OPTIONS),
   });
 
