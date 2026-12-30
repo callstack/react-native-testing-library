@@ -16,7 +16,9 @@ const {
   resolvePackageImports,
 } = require('./package-exports.js');
 
-const ASSET_PATTERN = /\.(bmp|gif|jpe?g|mp4|png|psd|svg|webp)$/;
+// The images of the React Native preset, and the other media files and fonts that Metro bundles
+const ASSET_PATTERN =
+  /\.(aac|aiff|bmp|caf|gif|jpe?g|m4a|m4v|mov|mp3|mp4|mpe?g|otf|png|psd|svg|ttf|wav|webm|webp|xml)$/;
 // Nested `package.json` files, such as `dist/esm/package.json`, do not have the `exports` of the package.
 // Yarn with `nodeLinker: pnpm` keeps packages in `.store/<id>/package`.
 const PACKAGE_ROOT_PATTERN =

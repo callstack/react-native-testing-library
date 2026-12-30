@@ -23,7 +23,10 @@ jest.mock('@react-native/missing', () => () => 'virtual React Native module', { 
 jest.mock('./generated/config', () => ({ __esModule: true, default: 'virtual config' }), {
   virtual: true,
 });
-jest.mock('text-lib', () => 'mocked text');
-jest.mock('list-lib', () => ['mocked item']);
+jest.doMock('text-lib', () => 'mocked text');
+jest.doMock(
+  require.resolve('./index', { paths: [require('path').dirname(require.resolve('list-lib'))] }),
+  () => ['mocked item'],
+);
 jest.mock('names-lib', () => ({ 'not-an-identifier': 'mocked value' }));
 require('./setup-helpers/mocks');

@@ -166,7 +166,9 @@ function createRuntime({
       const filename = resolve(request, from) ?? resolveProjectFile(request, from);
       return filename ? loadFile(filename) : nativeRequire(request);
     };
-    require.resolve = (request) => resolve(request, from) ?? nativeRequire.resolve(request);
+    require.resolve = (request, options) =>
+      (options?.paths ? undefined : resolve(request, from)) ??
+      nativeRequire.resolve(request, options);
     return require;
   }
 
@@ -174,28 +176,30 @@ function createRuntime({
   function createJestObject(from) {
     const require = createRequire(from);
     const requireActual = createRequire(from, loadActual);
+    const mock = (request, factory, options) => {
+      const filename = mocks.add({
+        createDefaultMock: (file) => automock(loadActual(file), runnerJest.fn),
+        factory,
+        from,
+        isVirtual: options?.virtual,
+        request,
+      });
+      if (filename) {
+        onMock?.(filename);
+      } else if (projectSetupFiles.has(from)) {
+        throw new Error(
+          `Cannot mock "${request}" in ${from}: the module is not installed, or it is a part of Node.js.`,
+        );
+      }
+      return jest;
+    };
     const jest = {
       ...runnerJest,
+      doMock: mock,
+      mock,
       now: () => Date.now(),
       requireActual,
       requireMock: require,
-      mock(request, factory, options) {
-        const filename = mocks.add({
-          createDefaultMock: (file) => automock(loadActual(file), runnerJest.fn),
-          factory,
-          from,
-          isVirtual: options?.virtual,
-          request,
-        });
-        if (filename) {
-          onMock?.(filename);
-        } else if (projectSetupFiles.has(from)) {
-          throw new Error(
-            `Cannot mock "${request}" in ${from}: the module is not installed, or it is a part of Node.js.`,
-          );
-        }
-        return jest;
-      },
     };
     return jest;
   }
