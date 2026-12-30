@@ -101,7 +101,7 @@ async function typeKeys(
   { config, interaction, selectionOption }: TypeKeysContext,
 ) {
   if (selectionOption !== undefined) {
-    await waitForRender(config);
+    await waitForPendingUpdates(config);
   }
 
   let text = getTextToEdit(instance);
@@ -111,7 +111,7 @@ async function typeKeys(
   }
 
   for (const key of keys) {
-    await waitForRender(config);
+    await waitForPendingUpdates(config);
 
     const previousText = getTextToEdit(instance);
     const previousSelection = updateSelection(selection, text, previousText);
@@ -132,8 +132,10 @@ async function typeKeys(
   }
 }
 
-async function waitForRender(config: UserEventConfig) {
+async function waitForPendingUpdates(config: UserEventConfig) {
   await wait(config);
+  // External fact: React renders a state update from a timer in a later task. With fake timers, that
+  // task has not run yet. `act()` renders the update now.
   await act(() => undefined);
 }
 
