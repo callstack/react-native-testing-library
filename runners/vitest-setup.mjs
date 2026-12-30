@@ -4,8 +4,10 @@ import vm from 'node:vm';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, test, vi } from 'vitest';
 
 import connect from './connect.js';
+import resolverModule from './resolver.js';
 import runtimeModule from './runtime.js';
 
+const { ASSET_PATTERN } = resolverModule;
 const { installRuntime, RUNTIME_KEY } = runtimeModule;
 
 connect.connectTestRunner({
@@ -22,7 +24,8 @@ const runtime = installRuntime({
   connectModules: registerModuleHooks,
   globals: { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, test },
   jest: vi,
-  loadProjectFiles: true,
+  // Node.js cannot load all source files of the project: it does not find `./api.ts` for `./api`
+  shouldLoadProjectFile: () => true,
   ...JSON.parse(process.env.RNTL_RUNTIME_OPTIONS),
 });
 
@@ -55,7 +58,7 @@ function registerModuleHooks(runtime) {
     load(url, context, nextLoad) {
       const filename = url.startsWith('file:') ? fileURLToPath(url) : undefined;
       // Vite handles only an `import` of an asset
-      if (!filename || !(runtime.isManaged(filename) || runtime.assetPattern.test(filename))) {
+      if (!filename || !(runtime.isManaged(filename) || ASSET_PATTERN.test(filename))) {
         return nextLoad(url, context);
       }
       const exports = `globalThis[Symbol.for(${JSON.stringify(RUNTIME_KEY.description)})].load(${JSON.stringify(filename)})`;

@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import vm from 'node:vm';
 import { beforeEach, expect, vi } from 'vitest';
@@ -7,10 +8,9 @@ import { withReplaceProperty } from './replace-property';
 import { print } from './snapshot-format';
 
 // The test suite of this repository uses the `jest` global. Users do not need this file.
-const { requireActual } = (globalThis as Record<symbol, any>)[
-  Symbol.for('@testing-library/react-native/runtime')
-];
-Object.assign(globalThis, { jest: { ...withReplaceProperty(vi), requireActual } });
+Object.assign(globalThis, {
+  jest: { ...withReplaceProperty(vi), requireActual: createRequire(import.meta.url) },
+});
 
 // Compares with the `.snap` files from Jest. Vitest uses other names and another format for its files.
 const counters = new Map<string, number>();

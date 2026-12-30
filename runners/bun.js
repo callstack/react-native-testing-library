@@ -1,5 +1,6 @@
 'use strict';
 
+const fs = require('node:fs');
 const path = require('node:path');
 
 const { plugin, semver } = require('bun');
@@ -20,6 +21,7 @@ const { plugins: snapshotPlugins } = require('pretty-format');
 
 const { connectTestRunner } = require('./connect.js');
 const { findReactNativePackages, getManagedFilesPattern } = require('./managed-packages.js');
+const { ASSET_PATTERN, isFile } = require('./resolver.js');
 const { installRuntime, RUNTIME_KEY } = require('./runtime.js');
 
 // Its exports include `screen`, which changes with each `render()`
@@ -30,6 +32,7 @@ const libraryPattern = new RegExp(
 // an incomplete mock needs another path, and a virtual mock has no file
 const MOCK_NAMESPACE = 'rntl-mock';
 const facades = (globalThis.__RNTL_BUN_FACADES__ ??= new Map());
+const screenListeners = (globalThis.__RNTL_BUN_SCREEN_LISTENERS__ ??= new Set());
 
 function setupReactNativeTesting({
   jestResolver,
@@ -70,6 +73,7 @@ function setupReactNativeTesting({
     beforeAll,
     expect,
     isFakeTimers: () => jest.isFakeTimers(),
+    onScreenChange: () => screenListeners.forEach((listener) => listener()),
   });
 
   const packages = [...findReactNativePackages(process.cwd()), ...extraPackages];
@@ -79,9 +83,10 @@ function setupReactNativeTesting({
     jest,
     jestResolver,
     jestSetupFiles,
-    onRuntimeFile: registerRuntimeFile,
+    onMock: registerRuntimeFile,
     packages,
     platform,
+    shouldLoadProjectFile: createMockHelperCheck(),
   });
 }
 
@@ -107,7 +112,7 @@ function registerPlugin(runtime, packages) {
           : runtime.resolvePlatformFile(path.join(path.dirname(importer), request));
         return filename ? { path: filename } : undefined;
       });
-      build.onLoad({ filter: runtime.assetPattern }, ({ path: filename }) => ({
+      build.onLoad({ filter: ASSET_PATTERN }, ({ path: filename }) => ({
         contents: `const m = ${JSON.stringify(runtime.load(filename))}; export { m as default, m as 'module.exports' };`,
         loader: 'js',
       }));
@@ -124,12 +129,34 @@ function registerPlugin(runtime, packages) {
   });
 }
 
-function registerRuntimeFile(filename, runtime) {
+/**
+ * Bun loads most project files that a setup file imports. But in a helper that calls `jest.mock()`, it
+ * applies its own `jest.mock()`, and cannot `require()` the helper if it also has `import`.
+ */
+function createMockHelperCheck() {
+  const mockHelpers = new Set();
+
+  return (filename) => {
+    if (!mockHelpers.has(filename) && callsJestMock(filename)) {
+      mockHelpers.add(filename);
+      // The tests that import the helper must get the same copy
+      registerRuntimeFile(filename);
+    }
+    return mockHelpers.has(filename);
+  };
+}
+
+function callsJestMock(filename) {
+  return isFile(filename) && /\bjest\.mock\(/.test(fs.readFileSync(filename, 'utf8'));
+}
+
+/** Makes Bun get a file from the runtime, although Bun can load the file itself. */
+function registerRuntimeFile(filename) {
   plugin({
     name: '@testing-library/react-native/file',
     setup(build) {
       build.onLoad({ filter: new RegExp(`^${escapeRegExp(filename)}$`) }, () =>
-        createFacade(filename, runtime.load(filename)),
+        createFacade(filename, globalThis[RUNTIME_KEY].load(filename)),
       );
     },
   });
@@ -165,7 +192,7 @@ function createFacade(filename, exports) {
         return `let e${index} = facade.values[${key}]; export { e${index} as ${key} };`;
       }),
       names.includes('screen')
-        ? `globalThis.__RNTL_SCREEN_LISTENERS__.add(() => { e${names.indexOf('screen')} = m.screen; });`
+        ? `globalThis.__RNTL_BUN_SCREEN_LISTENERS__.add(() => { e${names.indexOf('screen')} = m.screen; });`
         : '',
       `export { m as 'module.exports' };`,
     ].join('\n'),

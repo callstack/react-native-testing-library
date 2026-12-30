@@ -6,16 +6,11 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const { automock, createMockRegistry } = require('./mock-registry.js');
-const {
-  ASSET_PATTERN,
-  createResolver,
-  findReactNativeRoot,
-  isAsset,
-  isFile,
-} = require('./resolver.js');
+const { createResolver, findReactNativeRoot, isAsset, isFile } = require('./resolver.js');
 const { createTransform } = require('./transform.js');
 
 const RUNTIME_KEY = Symbol.for('@testing-library/react-native/runtime');
+const setupErrors = new WeakMap();
 
 /**
  * Loads React Native, and the packages built on it, as CommonJS modules in Node or Bun.
@@ -30,20 +25,20 @@ function installRuntime(options) {
   const installed = globalThis[RUNTIME_KEY];
   if (installed) {
     // The runner can keep the globals after a failed setup, and then set up the next test file
-    if (installed.setupFailure) {
-      throw installed.setupFailure.error;
+    if (setupErrors.has(installed)) {
+      throw setupErrors.get(installed);
     }
     return installed;
   }
 
-  const runtime = createRuntime(options);
+  const { runSetupFiles, runtime } = createRuntime(options);
   // The connected modules and the setup files already use it
   globalThis[RUNTIME_KEY] = runtime;
   try {
     options.connectModules(runtime);
-    runtime.runSetupFiles();
+    runSetupFiles();
   } catch (error) {
-    runtime.setupFailure = { error };
+    setupErrors.set(runtime, error);
     throw error;
   }
   return runtime;
@@ -54,13 +49,13 @@ function createRuntime({
   jest: runnerJest,
   jestResolver,
   jestSetupFiles = [],
-  // Node.js cannot load all source files of the project: it does not find `./api.ts` for `./api`
-  loadProjectFiles = false,
-  // Tells the runner about a file that it can load itself, but must get from the runtime
-  onRuntimeFile,
+  // Tells the runner about a mocked file, which it can also load itself
+  onMock,
   packages = [],
   platform = 'ios',
   projectRoot = process.cwd(),
+  // Selects the project files that the runner cannot load when a setup file imports them
+  shouldLoadProjectFile,
 }) {
   const projectRequire = nodeModule.createRequire(path.join(projectRoot, 'package.json'));
   const reactNativeRoot = findReactNativeRoot(projectRoot);
@@ -69,7 +64,6 @@ function createRuntime({
 
   const moduleCache = new Map();
   const mocks = createMockRegistry({ projectRoot, resolver });
-  const mockHelpers = new Set();
   const projectSetupFiles = new Set();
 
   function load(filename) {
@@ -84,30 +78,17 @@ function createRuntime({
       : undefined;
   }
 
-  /**
-   * Relative imports of a project file that the runtime loads itself. Bun loads most of these files,
-   * but in a helper of a setup file it applies its own `jest.mock()`, and cannot `require()` the
-   * helper if it also has `import`.
-   */
+  /** Finds a relative import of a project file that the runner cannot load for a setup file. */
   function resolveProjectFile(request, from) {
     if (!request.startsWith('.') || !isProjectFile(from)) {
       return undefined;
     }
     const filename = resolver.resolveFilename(request, from);
-    if (loadProjectFiles) {
-      return filename;
-    }
-    if (
-      filename &&
-      !mockHelpers.has(filename) &&
-      isProjectFile(filename) &&
-      callsJestMock(filename)
-    ) {
-      mockHelpers.add(filename);
-      // The tests that import the helper must get the same copy
-      onRuntimeFile(filename, runtime);
-    }
-    return mockHelpers.has(filename) ? filename : undefined;
+    return filename && canLoadProjectFile(filename) ? filename : undefined;
+  }
+
+  function canLoadProjectFile(filename) {
+    return isProjectFile(filename) && shouldLoadProjectFile(filename);
   }
 
   function loadActual(filename) {
@@ -115,8 +96,7 @@ function createRuntime({
     return resolver.isManaged(filename) ||
       isAsset(filename) ||
       mocks.has(filename) ||
-      mockHelpers.has(filename) ||
-      (loadProjectFiles && isProjectFile(filename))
+      canLoadProjectFile(filename)
       ? loadModule(filename, transform)
       : nodeModule.createRequire(filename)(filename);
   }
@@ -206,7 +186,7 @@ function createRuntime({
           request,
         });
         if (filename) {
-          onRuntimeFile?.(filename, runtime);
+          onMock?.(filename);
         } else if (projectSetupFiles.has(from)) {
           throw new Error(
             `Cannot mock "${request}" in ${from}: the module is not installed, or it is a part of Node.js.`,
@@ -219,8 +199,9 @@ function createRuntime({
   }
 
   function runSetupFiles() {
+    const require = createRequire(path.join(projectRoot, 'package.json'));
     const { performance } = globalThis;
-    runtime.require(resolvePresetSetup(projectRequire, reactNativeRoot));
+    require(resolvePresetSetup(projectRequire, reactNativeRoot));
     // The preset replaces `performance`, but `fetch` in Node.js calls this method. In Jest, `fetch` uses the
     // globals outside of the test environment.
     if (performance.markResourceTiming) {
@@ -231,7 +212,7 @@ function createRuntime({
       });
     }
     for (const setupFile of jestSetupFiles) {
-      const filename = runtime.require.resolve(setupFile);
+      const filename = require.resolve(setupFile);
       // A setup file of the project also gets the `jest` object, so it can mock packages
       projectSetupFiles.add(filename);
       loadModule(filename, transform);
@@ -239,22 +220,18 @@ function createRuntime({
   }
 
   const runtime = {
-    assetPattern: ASSET_PATTERN,
     getRunnerMocks: mocks.getRunnerCalls,
     isManaged: (filename) => resolver.isManaged(filename) || mocks.has(filename),
     isMocked: (filename) => mocks.has(filename),
     load,
     loadCompiled,
     reactNativeRoot,
-    require: createRequire(path.join(projectRoot, 'package.json')),
-    requireActual: createRequire(path.join(projectRoot, 'package.json'), loadActual),
     resolve,
     resolvePendingMock: mocks.resolvePending,
     resolvePlatformFile: resolver.resolvePlatformFile,
     resolveVirtualMock: mocks.resolveVirtual,
-    runSetupFiles,
   };
-  return runtime;
+  return { runSetupFiles, runtime };
 }
 
 function resolvePresetSetup(projectRequire, reactNativeRoot) {
@@ -271,10 +248,6 @@ function resolvePresetSetup(projectRequire, reactNativeRoot) {
 
 function isProjectFile(filename) {
   return !/[\\/]node_modules[\\/]/.test(filename);
-}
-
-function callsJestMock(filename) {
-  return isFile(filename) && /\bjest\.mock\(/.test(fs.readFileSync(filename, 'utf8'));
 }
 
 module.exports = { installRuntime, RUNTIME_KEY };
