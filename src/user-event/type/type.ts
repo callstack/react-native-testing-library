@@ -103,6 +103,8 @@ async function typeKeys(
   let selection = resolveSelection(text, selectionOption);
   if (selectionOption !== undefined) {
     await interaction.dispatchEvent('selectionChange', buildTextSelectionChangeEvent(selection));
+    text = getTextInputValue(instance);
+    selection = resolveSelection(text, selectionOption);
   }
 
   for (const key of keys) {

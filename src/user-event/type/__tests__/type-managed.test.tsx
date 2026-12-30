@@ -74,6 +74,25 @@ describe('type() for managed TextInput', () => {
     expect(input).toHaveDisplayValue('7');
   });
 
+  test('replaces the whole text when the app changes it during selection', async () => {
+    function TextInputFormattedOnSelection() {
+      const [value, setValue] = React.useState('1000');
+      return (
+        <TextInput
+          testID="input"
+          value={value}
+          onChangeText={setValue}
+          onSelectionChange={() => setValue((text) => text.replace('1000', '1,000'))}
+        />
+      );
+    }
+
+    await render(<TextInputFormattedOnSelection />);
+    const input = screen.getByTestId('input');
+    await userEvent.type(input, '7', { selection: 'all' });
+    expect(input).toHaveDisplayValue('7');
+  });
+
   test('keeps typing at the cursor when the app formats the text', async () => {
     const { logEvent } = createEventLogger();
     const formatInUpperCase = (text: string) => text.toUpperCase();
