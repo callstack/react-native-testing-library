@@ -13,6 +13,8 @@ function connectTestRunner({ afterAll, afterEach, beforeAll, ...testRunner }) {
   globalThis.__RNTL_SCREEN_LISTENERS__ ??= new Set();
   globalThis.__RNTL_TEST_RUNNER__ = {
     ...testRunner,
+    // A test can fake only `Date`, so check `setTimeout` as the library does in Jest
+    isFakeTimers: () => testRunner.isFakeTimers() && globalThis.setTimeout.clock !== undefined,
     onScreenChange: () => {
       for (const listener of globalThis.__RNTL_SCREEN_LISTENERS__) {
         listener();
