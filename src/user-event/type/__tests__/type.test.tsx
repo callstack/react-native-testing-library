@@ -584,6 +584,14 @@ describe('type()', () => {
     ]);
   });
 
+  test('types into a TextInput with a number as its value', async () => {
+    const onChangeText = jest.fn();
+    // @ts-expect-error: JavaScript apps can pass a number
+    await renderTextInputWithToolkit({ value: 5, onChangeText });
+    await userEvent.type(screen.getByTestId('input'), '1');
+    expect(onChangeText).toHaveBeenCalledWith('51');
+  });
+
   test('replaces selected text at "maxLength"', async () => {
     const { events } = await renderTextInputWithToolkit({ defaultValue: 'abcd', maxLength: 4 });
     const input = screen.getByTestId('input');

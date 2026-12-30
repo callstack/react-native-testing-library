@@ -99,16 +99,16 @@ async function typeKeys(
   keys: string[],
   { config, interaction, selectionOption }: TypeKeysContext,
 ) {
-  let text = getTextInputValue(instance);
+  let text = getTextToEdit(instance);
   let selection = resolveSelection(text, selectionOption);
   if (selectionOption !== undefined) {
     await interaction.dispatchEvent('selectionChange', buildTextSelectionChangeEvent(selection));
-    text = getTextInputValue(instance);
+    text = getTextToEdit(instance);
     selection = resolveSelection(text, selectionOption);
   }
 
   for (const key of keys) {
-    const previousText = getTextInputValue(instance);
+    const previousText = getTextToEdit(instance);
     const previousSelection = keepDistanceFromEnd(selection, text, previousText);
     const proposed = applyKey(previousText, previousSelection, key);
     const isAccepted =
@@ -164,6 +164,11 @@ export async function emitTypingEvents(
     const contentSize = estimateTextContentSize(text);
     await interaction.dispatchEvent('contentSizeChange', buildContentSizeChangeEvent(contentSize));
   }
+}
+
+function getTextToEdit(instance: TestInstance) {
+  const value: unknown = getTextInputValue(instance);
+  return String(value);
 }
 
 function applyKey(text: string, { start, end }: TextRange, key: string) {
