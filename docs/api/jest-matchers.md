@@ -30,7 +30,7 @@ expect(element).toHaveTextContent(
 )
 ```
 
-Checks if an element has the specified text content. Accepts `string` or `RegExp`, with optional [text match options](./queries.md#text-match-options) like `exact` and `normalizer`.
+Checks if an element has the specified text content. Accepts `string` or `RegExp`, with optional [text match options](./queries.md#options-1) like `exact` and `normalizer`.
 
 ### `toContainElement()`
 
@@ -64,7 +64,7 @@ expect(element).toHaveDisplayValue(
 )
 ```
 
-Checks if a `TextInput` has the specified display value. Accepts `string` or `RegExp`, with optional [text match options](./queries.md#text-match-options) like `exact` and `normalizer`.
+Checks if a `TextInput` has the specified display value. Accepts `string` or `RegExp`, with optional [text match options](./queries.md#options-1) like `exact` and `normalizer`.
 
 ### `toHaveAccessibilityValue()`
 
@@ -185,7 +185,7 @@ expect(element).toHaveAccessibleName(
 )
 ```
 
-Checks if an element has the specified [accessible name](./accessibility.md#accessible-name). Accepts `string` or `RegExp`, with optional [text match options](./queries.md#text-match-options) like `exact` and `normalizer`.
+Checks if an element has the specified [accessible name](./accessibility.md#accessible-name). Accepts `string` or `RegExp`, with optional [text match options](./queries.md#options-1) like `exact` and `normalizer`.
 
 See [Accessible name](./accessibility.md#accessible-name) for how the accessible name is derived from an element's label props and text content.
 

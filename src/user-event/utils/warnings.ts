@@ -1,12 +1,11 @@
 import { getConfig } from '../../config';
-import type { EventWarning } from '../../events';
+import type { EventWarning } from '../../events/shared/warnings';
 import {
   formatDisabledTargets,
-  getPointerEventsBlockedTargets,
+  getPressBlockedReason,
   logEventWarning,
   UNMOUNTED_ELEMENT_HINT,
-} from '../../events';
-import { computeAriaDisabled } from '../../helpers/accessibility';
+} from '../../events/shared/warnings';
 import type { Interaction } from './interaction';
 
 export function warnAboutUnhandledInteraction(interaction: Interaction) {
@@ -41,25 +40,42 @@ function getUnhandledInteractionWarning({
   target,
   eventNames,
   skippedTargets,
+  displayNoneBlocker,
+  capturingResponder,
 }: Interaction): EventWarning | null {
   const summary = `${name}() interaction did not call any event handlers.`;
 
-  const blocked = getPointerEventsBlockedTargets(skippedTargets);
-  if (blocked != null) {
-    return {
-      message:
-        blocked.elements.length === 1
-          ? `${summary} The element is blocked by pointerEvents.`
-          : `${summary} The elements are blocked by pointerEvents.`,
-      ...blocked,
-    };
+  const blockedReason = getPressBlockedReason(skippedTargets, displayNoneBlocker);
+  switch (blockedReason?.kind) {
+    case 'displayNone':
+      return {
+        message: `${summary} The element is hidden by display: none.`,
+        elements: [target],
+        displayNoneBlockers: [blockedReason.displayNoneBlocker],
+      };
+    case 'pointerEvents':
+      return {
+        message:
+          blockedReason.elements.length === 1
+            ? `${summary} The element is blocked by pointerEvents.`
+            : `${summary} The elements are blocked by pointerEvents.`,
+        elements: blockedReason.elements,
+        pointerEventsBlockers: blockedReason.pointerEventsBlockers,
+      };
+    case 'disabled':
+      return {
+        message: `${summary} Cannot interact with ${formatDisabledTargets(blockedReason.elements)}.`,
+        elements: blockedReason.elements,
+      };
+    case undefined:
+      break;
   }
 
-  const disabledTargets = skippedTargets.filter(computeAriaDisabled);
-  if (disabledTargets.length > 0) {
+  if (capturingResponder != null) {
     return {
-      message: `${summary} Cannot interact with ${formatDisabledTargets(disabledTargets)}.`,
-      elements: disabledTargets,
+      message: `${summary} An ancestor captured the touch with "onStartShouldSetResponderCapture".`,
+      elements: skippedTargets,
+      touchCapturers: [capturingResponder],
     };
   }
 

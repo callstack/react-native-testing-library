@@ -8,6 +8,7 @@ import {
   TouchableHighlight,
   TouchableOpacity,
 } from '../../../test-utils/deprecated-components';
+import { isModernEventSystem } from '../../../test-utils/event-system';
 import { createEventLogger, getEventsNames } from '../../../test-utils/events';
 
 const TYPICAL_PRESS_ORDER = 'pressIn, pressOut, press';
@@ -269,7 +270,7 @@ describe('userEvent.press with real timers', () => {
     expect(events).toEqual([]);
   });
 
-  test('does not call onPressIn and onPressOut on non editable TextInput', async () => {
+  test('calls onPressIn and onPressOut on non editable TextInput (legacy: calls nothing)', async () => {
     const { events, logEvent } = createEventLogger();
 
     await render(
@@ -281,7 +282,8 @@ describe('userEvent.press with real timers', () => {
       />,
     );
     await userEvent.press(screen.getByPlaceholderText('email'));
-    expect(events).toEqual([]);
+    // External fact: on iOS, `editable={false}` only stops TextInput from focusing.
+    expect(getEventsNames(events)).toEqual(isModernEventSystem() ? ['pressIn', 'pressOut'] : []);
   });
 
   test('does not call onPressIn and onPressOut on TextInput with pointer events disabled', async () => {

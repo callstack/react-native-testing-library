@@ -3,6 +3,7 @@ import type { TextInputProps } from 'react-native';
 import { TextInput, View } from 'react-native';
 
 import { render, screen, userEvent } from '../..';
+import { isModernEventSystem } from '../../test-utils/event-system';
 import { createEventLogger, getEventsNames, lastEventPayload } from '../../test-utils/events';
 
 beforeEach(() => {
@@ -39,7 +40,7 @@ async function renderTextInputWithToolkit(props: TextInputProps = {}) {
 }
 
 describe('paste()', () => {
-  it('paste on empty text input', async () => {
+  test('paste on empty text input', async () => {
     jest.spyOn(Date, 'now').mockImplementation(() => 100100100100);
     const { textInput, events } = await renderTextInputWithToolkit();
 
@@ -59,7 +60,7 @@ describe('paste()', () => {
     expect(events).toMatchSnapshot();
   });
 
-  it('paste on filled text input', async () => {
+  test('paste on filled text input', async () => {
     jest.spyOn(Date, 'now').mockImplementation(() => 100100100100);
     const { textInput, events } = await renderTextInputWithToolkit({
       value: 'Hello!',
@@ -81,7 +82,7 @@ describe('paste()', () => {
     expect(events).toMatchSnapshot();
   });
 
-  it.each(['modern', 'legacy'])('works with %s fake timers', async (type) => {
+  test.each(['modern', 'legacy'])('works with %s fake timers', async (type) => {
     jest.useFakeTimers({ legacyFakeTimers: type === 'legacy' });
     const { textInput, events } = await renderTextInputWithToolkit({
       value: 'Hello!',
@@ -101,7 +102,7 @@ describe('paste()', () => {
     ]);
   });
 
-  it('supports defaultValue prop', async () => {
+  test('supports defaultValue prop', async () => {
     const { textInput, events } = await renderTextInputWithToolkit({
       defaultValue: 'Hello Default!',
     });
@@ -122,7 +123,7 @@ describe('paste()', () => {
     expect(events).toMatchSnapshot('defaultValue: "Hello Default!"');
   });
 
-  it('does respect editable prop', async () => {
+  test('does respect editable prop', async () => {
     const { textInput } = await renderTextInputWithToolkit({
       value: 'Hello!',
       editable: false,
@@ -134,7 +135,7 @@ describe('paste()', () => {
     expect(textInput).toHaveDisplayValue('Hello!');
   });
 
-  it('does respect pointer-events prop', async () => {
+  test('does respect pointer-events prop', async () => {
     const { textInput } = await renderTextInputWithToolkit({
       value: 'Hello!',
       pointerEvents: 'none',
@@ -146,7 +147,7 @@ describe('paste()', () => {
     expect(textInput).toHaveDisplayValue('Hello!');
   });
 
-  it('supports multiline', async () => {
+  test('supports multiline', async () => {
     const { textInput, events } = await renderTextInputWithToolkit({
       value: 'Hello World!\nHow are you?',
       multiline: true,
@@ -169,7 +170,7 @@ describe('paste()', () => {
     expect(events).toMatchSnapshot('value: "Hello World!\nHow are you?" multiline: true,');
   });
 
-  it('works when not all events have handlers', async () => {
+  test('works when not all events have handlers', async () => {
     const { events, logEvent } = createEventLogger();
     await render(
       <TextInput
@@ -187,7 +188,7 @@ describe('paste()', () => {
     expect(events).toMatchSnapshot();
   });
 
-  it('does NOT work on View', async () => {
+  test('does NOT work on View', async () => {
     await render(<View testID="input" />);
 
     const user = userEvent.setup();
@@ -199,22 +200,22 @@ describe('paste()', () => {
   });
 
   const ViewWithTextInputHandlers = View as React.ComponentType<
-    TextInputProps & { onTextInput?: () => void }
+    TextInputProps & { onTextInput?: (event: unknown) => void }
   >;
 
-  it('does NOT bubble up', async () => {
-    const parentHandler = jest.fn();
+  test('bubbles up only native bubbling events (legacy: bubbles none)', async () => {
+    const { events, logEvent } = createEventLogger();
     await render(
       <ViewWithTextInputHandlers
-        onChangeText={parentHandler}
-        onChange={parentHandler}
-        onKeyPress={parentHandler}
-        onTextInput={parentHandler}
-        onFocus={parentHandler}
-        onBlur={parentHandler}
-        onEndEditing={parentHandler}
-        onPressIn={parentHandler}
-        onPressOut={parentHandler}
+        onChangeText={logEvent('changeText')}
+        onChange={logEvent('change')}
+        onKeyPress={logEvent('keyPress')}
+        onTextInput={logEvent('textInput')}
+        onFocus={logEvent('focus')}
+        onBlur={logEvent('blur')}
+        onEndEditing={logEvent('endEditing')}
+        onPressIn={logEvent('pressIn')}
+        onPressOut={logEvent('pressOut')}
       >
         <TextInput testID="input" />
       </ViewWithTextInputHandlers>,
@@ -222,7 +223,9 @@ describe('paste()', () => {
 
     const user = userEvent.setup();
     await user.paste(screen.getByTestId('input'), 'Hi!');
-    expect(parentHandler).not.toHaveBeenCalled();
+    // External fact: React Native bubbles these events to the parent.
+    const modernEvents = ['focus', 'change', 'endEditing', 'blur'];
+    expect(getEventsNames(events)).toEqual(isModernEventSystem() ? modernEvents : []);
   });
 
   it('truncates pasted text to the "maxLength" prop', async () => {

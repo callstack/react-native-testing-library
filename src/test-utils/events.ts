@@ -1,18 +1,15 @@
-export interface EventEntry {
-  name: string;
-  payload: unknown;
+export class EventEntry {
+  constructor(
+    readonly name: string,
+    readonly payload: unknown,
+  ) {}
 }
 
 export function createEventLogger() {
   const events: EventEntry[] = [];
   const logEvent = (name: string) => {
     return (event: unknown) => {
-      const eventEntry: EventEntry = {
-        name,
-        payload: event,
-      };
-
-      events.push(eventEntry);
+      events.push(new EventEntry(name, event));
     };
   };
 
@@ -21,6 +18,16 @@ export function createEventLogger() {
 
 export function getEventsNames(events: EventEntry[]) {
   return events.map((event) => event.name);
+}
+
+export type TouchEventPayload = {
+  nativeEvent: Record<string, unknown>;
+  dispatchConfig?: object;
+};
+
+export function getTouchEventPayloads(events: EventEntry[]): TouchEventPayload[] {
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the press events in the tests always have a payload with `nativeEvent`
+  return events.map((event) => event.payload as TouchEventPayload);
 }
 
 export function lastEventPayload(events: EventEntry[], name: string) {

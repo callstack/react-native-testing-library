@@ -4,7 +4,14 @@ import { TextInput, View } from 'react-native';
 
 import { userEvent } from '../..';
 import { render, screen } from '../../..';
-import { createEventLogger, getEventsNames, lastEventPayload } from '../../../test-utils/events';
+import { SyntheticEvent } from '../../../events/modern/event';
+import { isModernEventSystem } from '../../../test-utils/event-system';
+import {
+  createEventLogger,
+  getEventsNames,
+  getTouchEventPayloads,
+  lastEventPayload,
+} from '../../../test-utils/events';
 
 beforeEach(() => {
   jest.useRealTimers();
@@ -37,7 +44,7 @@ async function renderTextInputWithToolkit(props: TextInputProps = {}) {
 }
 
 describe('type()', () => {
-  it('supports basic case', async () => {
+  test('supports basic case', async () => {
     jest.spyOn(Date, 'now').mockImplementation(() => 100100100100);
     const { events } = await renderTextInputWithToolkit();
 
@@ -67,7 +74,7 @@ describe('type()', () => {
     expect(events).toMatchSnapshot('input: "abc"');
   });
 
-  it('includes caret selection in the change event nativeEvent', async () => {
+  test('includes caret selection in the change event nativeEvent', async () => {
     const { events } = await renderTextInputWithToolkit();
 
     const user = userEvent.setup();
@@ -116,7 +123,7 @@ describe('type()', () => {
     expect(screen.getByTestId('masked-input').props.value).toBe('abc');
   });
 
-  it.each(['modern', 'legacy'])('works with %s fake timers', async (type) => {
+  test.each(['modern', 'legacy'])('works with %s fake timers', async (type) => {
     jest.useFakeTimers({ legacyFakeTimers: type === 'legacy' });
     const { events } = await renderTextInputWithToolkit();
 
@@ -144,7 +151,7 @@ describe('type()', () => {
     ]);
   });
 
-  it('supports defaultValue prop', async () => {
+  test('supports defaultValue prop', async () => {
     const { events } = await renderTextInputWithToolkit({
       defaultValue: 'xxx',
     });
@@ -171,7 +178,7 @@ describe('type()', () => {
     expect(events).toMatchSnapshot('input: "ab", defaultValue: "xxx"');
   });
 
-  it('does respect editable prop', async () => {
+  test('does respect editable prop', async () => {
     const { events } = await renderTextInputWithToolkit({
       editable: false,
     });
@@ -182,7 +189,7 @@ describe('type()', () => {
     expect(getEventsNames(events)).toEqual([]);
   });
 
-  it('does respect readOnly prop', async () => {
+  test('does respect readOnly prop', async () => {
     const { events } = await renderTextInputWithToolkit({
       readOnly: true,
     });
@@ -193,7 +200,7 @@ describe('type()', () => {
     expect(getEventsNames(events)).toEqual([]);
   });
 
-  it('supports backspace', async () => {
+  test('supports backspace', async () => {
     const { events } = await renderTextInputWithToolkit({
       defaultValue: 'xxx',
     });
@@ -220,7 +227,7 @@ describe('type()', () => {
     expect(events).toMatchSnapshot('input: "{Backspace}a", defaultValue: "xxx"');
   });
 
-  it('supports multiline', async () => {
+  test('supports multiline', async () => {
     const { events } = await renderTextInputWithToolkit({
       multiline: true,
     });
@@ -275,7 +282,7 @@ describe('type()', () => {
     });
   });
 
-  it('triggers submit event with `submitEditing: true`', async () => {
+  test('triggers submit event with `submitEditing: true`', async () => {
     const { events } = await renderTextInputWithToolkit();
 
     const user = userEvent.setup();
@@ -303,7 +310,7 @@ describe('type()', () => {
     });
   });
 
-  it('works when not all events have handlers', async () => {
+  test('works when not all events have handlers', async () => {
     const { events, logEvent } = createEventLogger();
     await render(
       <TextInput
@@ -326,7 +333,7 @@ describe('type()', () => {
     expect(events).toMatchSnapshot('input: "abc"');
   });
 
-  it('does NOT work on View', async () => {
+  test('does NOT work on View', async () => {
     await render(<View testID="input" />);
 
     const user = userEvent.setup();
@@ -338,22 +345,22 @@ describe('type()', () => {
   });
 
   const ViewWithTextInputHandlers = View as React.ComponentType<
-    TextInputProps & { onTextInput?: () => void }
+    TextInputProps & { onTextInput?: (event: unknown) => void }
   >;
 
-  it('does NOT bubble up', async () => {
-    const parentHandler = jest.fn();
+  test('bubbles up only native bubbling events (legacy: bubbles none)', async () => {
+    const { events, logEvent } = createEventLogger();
     await render(
       <ViewWithTextInputHandlers
-        onChangeText={parentHandler}
-        onChange={parentHandler}
-        onKeyPress={parentHandler}
-        onTextInput={parentHandler}
-        onFocus={parentHandler}
-        onBlur={parentHandler}
-        onEndEditing={parentHandler}
-        onPressIn={parentHandler}
-        onPressOut={parentHandler}
+        onChangeText={logEvent('changeText')}
+        onChange={logEvent('change')}
+        onKeyPress={logEvent('keyPress')}
+        onTextInput={logEvent('textInput')}
+        onFocus={logEvent('focus')}
+        onBlur={logEvent('blur')}
+        onEndEditing={logEvent('endEditing')}
+        onPressIn={logEvent('pressIn')}
+        onPressOut={logEvent('pressOut')}
       >
         <TextInput testID="input" />
       </ViewWithTextInputHandlers>,
@@ -361,10 +368,22 @@ describe('type()', () => {
 
     const user = userEvent.setup();
     await user.type(screen.getByTestId('input'), 'abc');
-    expect(parentHandler).not.toHaveBeenCalled();
+    // External fact: React Native bubbles these events to the parent.
+    const modernEvents = [
+      'focus',
+      'keyPress',
+      'change',
+      'keyPress',
+      'change',
+      'keyPress',
+      'change',
+      'endEditing',
+      'blur',
+    ];
+    expect(getEventsNames(events)).toEqual(isModernEventSystem() ? modernEvents : []);
   });
 
-  it('supports direct access', async () => {
+  test('supports direct access', async () => {
     const { events, logEvent } = createEventLogger();
     await render(
       <TextInput
@@ -403,7 +422,7 @@ describe('type()', () => {
     expect(handleKeyPress).toHaveBeenCalledTimes(3);
   });
 
-  it('respects the "maxLength" prop', async () => {
+  test('respects the "maxLength" prop', async () => {
     const { events } = await renderTextInputWithToolkit({ maxLength: 2 });
 
     const user = userEvent.setup();
@@ -432,7 +451,7 @@ describe('type()', () => {
     });
   });
 
-  it('unmanaged text inputs preserve their native state', async () => {
+  test('unmanaged text inputs preserve their native state', async () => {
     await render(<TextInput testID="input" />);
 
     const user = userEvent.setup();
@@ -446,7 +465,7 @@ describe('type()', () => {
     expect(input).toHaveDisplayValue('Hello World');
   });
 
-  it('skips blur and endEditing events when `skipBlur: true`', async () => {
+  test('skips blur and endEditing events when `skipBlur: true`', async () => {
     const { events } = await renderTextInputWithToolkit();
 
     const user = userEvent.setup();
@@ -472,5 +491,40 @@ describe('type()', () => {
     expect(lastEventPayload(events, 'selectionChange')).toMatchObject({
       nativeEvent: { selection: { start: 1, end: 1 } },
     });
+  });
+
+  test('passes a SyntheticEvent with the touch to onPressIn and onPressOut (legacy: a stub event)', async () => {
+    const { events, logEvent } = createEventLogger();
+    const currentTargets: unknown[] = [];
+    const logPressEvent = (name: string) => (event: { currentTarget: unknown }) => {
+      currentTargets.push(event.currentTarget);
+      logEvent(name)(event);
+    };
+
+    await render(
+      <TextInput
+        testID="input"
+        onPressIn={logPressEvent('pressIn')}
+        onPressOut={logPressEvent('pressOut')}
+      />,
+    );
+
+    const input = screen.getByTestId('input');
+    await userEvent.type(input, 'a');
+    const [pressInEvent, pressOutEvent] = getTouchEventPayloads(events);
+    expect(pressInEvent instanceof SyntheticEvent).toBe(isModernEventSystem());
+    expect(pressOutEvent instanceof SyntheticEvent).toBe(isModernEventSystem());
+    if (!isModernEventSystem()) return;
+
+    const touch = expect.objectContaining({ pageX: 0, pageY: 0 });
+    expect(pressInEvent).toMatchObject({
+      type: 'responderGrant',
+      nativeEvent: { changedTouches: [touch], touches: [touch] },
+    });
+    expect(pressOutEvent).toMatchObject({
+      type: 'responderRelease',
+      nativeEvent: { changedTouches: [touch], touches: [] },
+    });
+    expect(currentTargets.map((target) => target === input)).toEqual([true, true]);
   });
 });

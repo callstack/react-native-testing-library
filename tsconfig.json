@@ -15,5 +15,6 @@
     "types": ["jest", "node"],
     "outDir": "dist"
   },
-  "include": ["src/**/*"]
+  "include": ["src/**/*"],
+  "exclude": ["src/modern-types/**/*"]
 }

@@ -1,77 +1,112 @@
 import type { TestInstance } from 'test-renderer';
 
-import { act } from '../act';
-import { isInstanceMounted } from '../helpers/component-tree';
-import { isHostScrollView } from '../helpers/host-component-names';
-import { buildLayoutEvent, buildTouchEvent } from './builders/common';
-import { mergeEventProps } from './builders/merge';
-import { buildScrollEvent } from './builders/scroll';
-import { normalizeEventType } from './handler';
-import { nativeState } from './native-state';
-import { findEventHandler } from './propagation';
-import type { EventProps, EventType, LayoutRectangle } from './types';
-import { updateNativeStateFromEvent } from './update-native-state';
-import { warnAboutUnhandledEvent, warnAboutUnmountedElement } from './warnings';
+import type { EventSystem } from '../config';
+import { getConfig } from '../config';
+import { normalizeModernFireEventArgs } from './fire-event-args';
+import { fireEvent as legacyFireEvent } from './legacy/fire-event';
+import type { CustomEventDispatch, KnownEventType } from './modern/event-types';
+import type { FireEventData } from './modern/fire-event';
+import { fireEvent as modernFireEvent } from './modern/fire-event';
+import type { Register } from './register';
+import type { EventProps, EventType, LayoutRectangle } from './shared/types';
 
-async function fireEvent(instance: TestInstance, eventType: EventType, ...data: unknown[]) {
-  return await fireEventInternal(instance, { type: eventType, data, bubbles: true });
+type RegisteredEventSystem = Register extends { eventSystem: infer S extends EventSystem }
+  ? S
+  : 'legacy';
+
+type LegacyFireEvent = {
+  (instance: TestInstance, eventType: EventType, ...data: unknown[]): Promise<undefined>;
+  changeText: (instance: TestInstance, text: string) => Promise<undefined>;
+  press: (instance: TestInstance, eventProps?: EventProps) => Promise<void>;
+  scroll: (instance: TestInstance, eventProps?: EventProps) => Promise<void>;
+  layout: (instance: TestInstance, layout?: Partial<LayoutRectangle>) => Promise<void>;
+};
+
+type KnownEventName = KnownEventType | `on${Capitalize<KnownEventType>}`;
+
+type CustomFireEventData = FireEventData & { dispatch: CustomEventDispatch };
+
+type ChangeTextHint = 'Use fireEvent.changeText() or userEvent.type() instead.';
+
+type ModernFireEventArgs<T extends string> = [T] extends [KnownEventName]
+  ? [event?: FireEventData]
+  : [T] extends ['changeText' | 'onChangeText']
+    ? [event: ChangeTextHint | CustomFireEventData]
+    : [event: CustomFireEventData];
+
+type ModernFireEvent = {
+  <T extends KnownEventName | (string & {})>(
+    instance: TestInstance,
+    eventType: T,
+    ...args: ModernFireEventArgs<T>
+  ): Promise<void>;
+  changeText: (instance: TestInstance, text: string) => Promise<void>;
+  press: (instance: TestInstance, event?: FireEventData) => Promise<void>;
+  scroll: (instance: TestInstance, event?: FireEventData) => Promise<void>;
+  layout: (instance: TestInstance, layout?: Partial<LayoutRectangle>) => Promise<void>;
+};
+
+export type FireEvent = RegisteredEventSystem extends 'modern' ? ModernFireEvent : LegacyFireEvent;
+
+async function fireEventImpl(
+  instance: TestInstance,
+  eventType: EventType,
+  ...data: unknown[]
+): Promise<undefined> {
+  if (isModern()) {
+    const args = normalizeModernFireEventArgs(instance, eventType, data, fireEventImpl);
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- modern `fireEvent` validates the event at runtime
+    await modernFireEvent(instance, args.eventType, args.event as FireEventData | undefined);
+    return undefined;
+  }
+
+  return await legacyFireEvent(instance, eventType, ...data);
 }
 
-fireEvent.changeText = async (instance: TestInstance, text: string) =>
-  await fireEvent(instance, 'changeText', text);
+fireEventImpl.changeText = async (instance: TestInstance, text: string): Promise<undefined> => {
+  if (isModern()) {
+    await modernFireEvent.changeText(instance, text);
+    return undefined;
+  }
 
-fireEvent.press = async (instance: TestInstance, eventProps?: EventProps) => {
-  await fireEvent(instance, 'press', mergeEventProps(buildTouchEvent(), eventProps));
+  return await legacyFireEvent.changeText(instance, text);
 };
 
-fireEvent.scroll = async (instance: TestInstance, eventProps?: EventProps) => {
-  const layoutMeasurement = isHostScrollView(instance)
-    ? nativeState.layoutSizeForInstance.get(instance)
-    : undefined;
-  const event = buildScrollEvent(undefined, { layoutMeasurement });
-  await fireEvent(instance, 'scroll', mergeEventProps(event, eventProps));
-};
-
-fireEvent.layout = async (instance: TestInstance, layout?: Partial<LayoutRectangle>) => {
-  await fireEventInternal(instance, {
-    type: 'layout',
-    data: [buildLayoutEvent(layout)],
-    // External fact: React Native sends layout events only to the measured element.
-    bubbles: false,
-  });
-};
-
-type FireEventOptions = {
-  type: EventType;
-  data: unknown[];
-  bubbles: boolean;
-};
-
-async function fireEventInternal(instance: TestInstance, options: FireEventOptions) {
-  const { type, data, bubbles } = options;
-  if (!isInstanceMounted(instance)) {
-    warnAboutUnmountedElement(instance, type);
+fireEventImpl.press = async (instance: TestInstance, eventProps?: EventProps): Promise<void> => {
+  if (isModern()) {
+    await modernFireEvent.press(instance, eventProps);
     return;
   }
 
-  const hasUpdatedNativeState = updateNativeStateFromEvent(
-    instance,
-    normalizeEventType(type),
-    data[0],
-  );
+  await legacyFireEvent.press(instance, eventProps);
+};
 
-  const { handler, skippedTargets } = findEventHandler(instance, type, { bubbles });
-  if (!handler) {
-    warnAboutUnhandledEvent(instance, type, { skippedTargets, hasUpdatedNativeState });
+fireEventImpl.scroll = async (instance: TestInstance, eventProps?: EventProps): Promise<void> => {
+  if (isModern()) {
+    await modernFireEvent.scroll(instance, eventProps);
     return;
   }
 
-  let returnValue;
-  await act(() => {
-    returnValue = handler(...data);
-  });
+  await legacyFireEvent.scroll(instance, eventProps);
+};
 
-  return returnValue;
+fireEventImpl.layout = async (
+  instance: TestInstance,
+  layout?: Partial<LayoutRectangle>,
+): Promise<void> => {
+  if (isModern()) {
+    await modernFireEvent.layout(instance, layout);
+    return;
+  }
+
+  await legacyFireEvent.layout(instance, layout);
+};
+
+function isModern() {
+  return getConfig().eventSystem === 'modern';
 }
+
+// oxlint-disable-next-line typescript/no-unnecessary-type-assertion -- necessary when `modern-types` changes `FireEvent`
+const fireEvent = fireEventImpl as FireEvent;
 
 export { fireEvent };

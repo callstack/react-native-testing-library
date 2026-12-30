@@ -46,9 +46,9 @@ There are several asynchronous utilities you might use in your tests.
 
 ### `findBy*` queries
 
-The most common are the [`findBy*` queries](../api/queries.md#find-by). These are useful when waiting for a matching element to appear. They can be understood as a [`getBy*` queries](../api/queries.md#get-by) used in conjunction with a [`waitFor` function](../api/async-utilities.md#waitfor).
+The most common are the [`findBy*` queries](../api/queries.md#findby-queries). These are useful when waiting for a matching element to appear. They can be understood as a [`getBy*` queries](../api/queries.md#getby-queries) used in conjunction with a [`waitFor` function](../api/async-utilities.md#waitfor).
 
-They accept the same predicates as `getBy*` queries like `findByRole`, `findByTest`, etc. They also have a multiple elements variant called [`findAllBy*`](../api/queries.md#find-all-by).
+They accept the same predicates as `getBy*` queries like `findByRole`, `findByTest`, etc. They also have a multiple elements variant called [`findAllBy*`](../api/queries.md#findallby-queries).
 
 ```typescript
 function findByRole: (

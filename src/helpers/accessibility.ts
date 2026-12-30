@@ -11,6 +11,7 @@ import {
   isHostView,
 } from './host-component-names';
 import { getHostProps, getSwitchHostProps, getTextInputHostProps } from './host-props';
+import { isDisabledHostText } from './text';
 import { getTextContent } from './text-content';
 import { isEditableTextInput } from './text-input';
 
@@ -220,15 +221,11 @@ export function computeAriaDisabled(instance: TestInstance): boolean {
     return true;
   }
 
-  const props = getHostProps(instance);
-
-  // External fact: React Native's `Text` prefers `disabled` over `aria-disabled` and `accessibilityState`.
-  // The Jest preset mocks `Text`, so its host element gets these props unchanged.
   if (isHostText(instance)) {
-    return (
-      (props.disabled ?? props['aria-disabled'] ?? props.accessibilityState?.disabled) === true
-    );
+    return isDisabledHostText(instance);
   }
+
+  const props = getHostProps(instance);
 
   // External fact: on iOS, `Switch` passes `disabled` to its host element instead of `accessibilityState`.
   if (isHostSwitch(instance) && props.disabled === true) {

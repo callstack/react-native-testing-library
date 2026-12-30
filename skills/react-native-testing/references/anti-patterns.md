@@ -1,5 +1,7 @@
 # RNTL Anti-Patterns
 
+The examples are for v14, where `render` and `fireEvent` are async. In v13 they are sync, so leave out their `await`.
+
 ## Table of Contents
 
 - Wrong query variant
@@ -89,13 +91,13 @@ await waitFor(() => {
 });
 
 // GOOD: side-effect outside, assertion inside
-fireEvent.press(screen.getByRole('button'));
+await fireEvent.press(screen.getByRole('button'));
 await waitFor(() => {
   expect(screen.getByText('Result')).toBeOnTheScreen();
 });
 
 // BETTER: use findBy*
-fireEvent.press(screen.getByRole('button'));
+await fireEvent.press(screen.getByRole('button'));
 expect(await screen.findByText('Result')).toBeOnTheScreen();
 
 // BAD: empty waitFor callback
@@ -118,20 +120,20 @@ expect(screen.getByText('Subtitle')).toBeOnTheScreen();
 
 ```tsx
 // BAD: wrapping render in act
-act(() => {
-  render(<Component />);
+await act(async () => {
+  await render(<Component />);
 });
 
 // GOOD: render handles act internally
-render(<Component />);
+await render(<Component />);
 
 // BAD: wrapping fireEvent in act
-act(() => {
-  fireEvent.press(button);
+await act(async () => {
+  await fireEvent.press(button);
 });
 
 // GOOD: fireEvent handles act internally
-fireEvent.press(button);
+await fireEvent.press(button);
 
 // BAD: wrapping userEvent in act
 await act(async () => {
@@ -146,14 +148,14 @@ await user.press(button);
 
 ```tsx
 // BAD: fireEvent.press (only fires onPress, no pressIn/pressOut)
-fireEvent.press(button);
+await fireEvent.press(button);
 
 // GOOD: userEvent.press (full press lifecycle)
 const user = userEvent.setup();
 await user.press(button);
 
 // BAD: fireEvent.changeText (sets text all at once, no focus/blur/keyPress)
-fireEvent.changeText(input, 'Hello');
+await fireEvent.changeText(input, 'Hello');
 
 // GOOD: user.type (char-by-char with full event sequence)
 await user.type(input, 'Hello');
@@ -163,23 +165,23 @@ await user.type(input, 'Hello');
 
 ```tsx
 // BAD: destructuring queries from render
-const { getByText, getByRole } = render(<Component />);
+const { getByText, getByRole } = await render(<Component />);
 getByText('Hello');
 
 // GOOD: use screen object
-render(<Component />);
+await render(<Component />);
 screen.getByText('Hello');
 ```
 
 ## Using UNSAFE_root
 
 ```tsx
-// BAD: traversing the tree manually
+// BAD: traversing the tree manually (v13 only, `UNSAFE_root` was removed in v14)
 const { UNSAFE_root } = render(<Component />);
 const el = UNSAFE_root.findAll((node) => node.props.testID === 'foo')[0];
 
 // GOOD: use proper queries
-render(<Component />);
+await render(<Component />);
 screen.getByTestId('foo');
 ```
 

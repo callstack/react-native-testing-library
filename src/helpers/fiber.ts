@@ -1,4 +1,4 @@
-import type { Fiber } from 'test-renderer';
+import type { Fiber, TestInstance } from 'test-renderer';
 
 // Ref: https://github.com/facebook/react/blob/b618bbb4422693bbb8d387180687b3f510300f42/packages/react-reconciler/src/ReactWorkTags.js
 const HOST_ROOT_TAG = 3;
@@ -75,4 +75,37 @@ function isChildOf(parent: Fiber, fiber: Fiber): boolean {
   }
 
   return false;
+}
+
+export function getCompositeOwnerFibers(instance: TestInstance): Fiber[] {
+  const fibers: Fiber[] = [];
+  let fiber = instance.unstable_fiber ? getCurrentFiber(instance.unstable_fiber).return : null;
+  while (fiber != null) {
+    // External fact: `return` can point to a stale copy of the fiber, which has the props of an
+    // older render.
+    fiber = getCurrentFiber(fiber);
+    if (fiber.return === null || typeof fiber.type === 'string') {
+      break;
+    }
+
+    fibers.push(fiber);
+    fiber = fiber.return;
+  }
+
+  return fibers;
+}
+
+export function getComponentName(type: unknown): string | null {
+  if (typeof type === 'function') {
+    const component = type as { displayName?: string; name?: string };
+    return component.displayName || component.name || null;
+  }
+
+  if (type != null && typeof type === 'object') {
+    // External fact: `memo()` and `forwardRef()` keep the component in `type` or `render`.
+    const wrapper = type as { displayName?: string; type?: unknown; render?: unknown };
+    return wrapper.displayName || getComponentName(wrapper.type ?? wrapper.render);
+  }
+
+  return null;
 }

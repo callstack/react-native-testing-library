@@ -7,5 +7,6 @@
       "@testing-library/react-native/*": ["../*.d.ts"]
     }
   },
-  "include": ["./**/*"]
+  "include": ["./**/*"],
+  "exclude": ["./modern-types/**/*"]
 }

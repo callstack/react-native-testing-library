@@ -5,17 +5,21 @@ import {
   buildContentSizeChangeEvent,
   buildEndEditingEvent,
   buildFocusEvent,
-  buildTextChangeEvent,
   buildTextSelectionChangeEvent,
-  isPointerEventEnabled,
-  nativeState,
-} from '../events';
+} from '../events/create-event';
+import { nativeState } from '../events/shared/native-state';
 import { ErrorWithStack } from '../helpers/errors';
 import { isHostTextInput } from '../helpers/host-component-names';
 import { getTextInputHostProps } from '../helpers/host-props';
-import { getTextInputValue, isEditableTextInput } from '../helpers/text-input';
+import { getTextInputValue } from '../helpers/text-input';
 import type { UserEventInstance } from './setup';
-import { Interaction, estimateTextContentSize, wait, warnAboutUnhandledInteraction } from './utils';
+import {
+  Interaction,
+  estimateTextContentSize,
+  shouldSkipTextInput,
+  wait,
+  warnAboutUnhandledInteraction,
+} from './utils';
 
 const SPLIT_CHARACTER_AT_END = /\p{Surrogate}$/u;
 
@@ -32,8 +36,8 @@ export async function paste(
   }
 
   const interaction = new Interaction('paste', instance);
-  if (!isEditableTextInput(instance) || !isPointerEventEnabled(instance)) {
-    interaction.skippedTargets.push(instance);
+  if (shouldSkipTextInput(instance)) {
+    interaction.recordSkippedTextInput();
     warnAboutUnhandledInteraction(interaction);
     return;
   }
@@ -50,8 +54,7 @@ export async function paste(
   interaction.hasUpdatedNativeState = true;
 
   const rangeAfter = { start: text.length, end: text.length };
-  await interaction.dispatchEvent('change', buildTextChangeEvent(text, rangeAfter));
-  await interaction.dispatchEvent('changeText', text);
+  await interaction.dispatchTextChangeEvent(text, rangeAfter);
   await interaction.dispatchEvent('selectionChange', buildTextSelectionChangeEvent(rangeAfter));
 
   const isMultiline = instance.props.multiline === true;

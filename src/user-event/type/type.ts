@@ -7,20 +7,18 @@ import {
   buildFocusEvent,
   buildKeyPressEvent,
   buildSubmitEditingEvent,
-  buildTextChangeEvent,
   buildTextSelectionChangeEvent,
-  buildTouchEvent,
-  isPointerEventEnabled,
-  nativeState,
-} from '../../events';
+} from '../../events/create-event';
+import { nativeState } from '../../events/shared/native-state';
 import { ErrorWithStack } from '../../helpers/errors';
 import { isHostTextInput } from '../../helpers/host-component-names';
 import { getTextInputHostProps } from '../../helpers/host-props';
-import { getTextInputValue, isEditableTextInput } from '../../helpers/text-input';
+import { getTextInputValue } from '../../helpers/text-input';
 import type { UserEventConfig, UserEventInstance } from '../setup';
 import {
   Interaction,
   estimateTextContentSize,
+  shouldSkipTextInput,
   wait,
   warnAboutUnhandledInteraction,
 } from '../utils';
@@ -46,8 +44,8 @@ export async function type(
   }
 
   const interaction = new Interaction('type', instance);
-  if (!isEditableTextInput(instance) || !isPointerEventEnabled(instance)) {
-    interaction.skippedTargets.push(instance);
+  if (shouldSkipTextInput(instance)) {
+    interaction.recordSkippedTextInput();
     warnAboutUnhandledInteraction(interaction);
     return;
   }
@@ -55,14 +53,14 @@ export async function type(
   const keys = parseKeys(text);
 
   if (!options?.skipPress) {
-    await interaction.dispatchEvent('pressIn', buildTouchEvent());
+    await interaction.dispatchTouchEvent('pressIn');
   }
 
   await interaction.dispatchEvent('focus', buildFocusEvent());
 
   if (!options?.skipPress) {
     await wait(this.config);
-    await interaction.dispatchEvent('pressOut', buildTouchEvent());
+    await interaction.dispatchTouchEvent('pressOut');
   }
 
   for (const key of keys) {
@@ -126,8 +124,7 @@ export async function emitTypingEvents(
     end: text.length,
   };
 
-  await interaction.dispatchEvent('change', buildTextChangeEvent(text, selectionRange));
-  await interaction.dispatchEvent('changeText', text);
+  await interaction.dispatchTextChangeEvent(text, selectionRange);
   await interaction.dispatchEvent('selectionChange', buildTextSelectionChangeEvent(selectionRange));
 
   // External fact: only a multiline `TextInput` emits `contentSizeChange`.

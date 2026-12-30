@@ -4,6 +4,7 @@ import { Pressable, Text } from 'react-native';
 import { userEvent } from '../..';
 import { render, screen } from '../../..';
 import { TouchableHighlight, TouchableOpacity } from '../../../test-utils/deprecated-components';
+import { isModernEventSystem } from '../../../test-utils/event-system';
 import { createEventLogger, getEventsNames } from '../../../test-utils/events';
 
 describe('userEvent.longPress with real timers', () => {
@@ -107,7 +108,7 @@ describe('userEvent.longPress with real timers', () => {
     expect(mockOnPress).not.toHaveBeenCalled();
   });
 
-  test('does not calls onLongPress when duration is lesser than specified delayLongPress', async () => {
+  test('calls onLongPress without a duration whatever the delayLongPress (legacy: holds for 500 ms, so does not reach a longer delayLongPress)', async () => {
     const mockOnLongPress = jest.fn();
     const mockOnPress = jest.fn();
     const user = userEvent.setup();
@@ -119,8 +120,8 @@ describe('userEvent.longPress with real timers', () => {
     );
     await user.longPress(screen.getByText('press me'));
 
-    expect(mockOnLongPress).not.toHaveBeenCalled();
-    expect(mockOnPress).toHaveBeenCalledTimes(1);
+    expect(mockOnLongPress).toHaveBeenCalledTimes(isModernEventSystem() ? 1 : 0);
+    expect(mockOnPress).toHaveBeenCalledTimes(isModernEventSystem() ? 0 : 1);
   });
 
   test('does not calls onPress when onLongPress is called', async () => {

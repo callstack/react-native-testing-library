@@ -5,14 +5,13 @@ import {
   buildEndEditingEvent,
   buildFocusEvent,
   buildTextSelectionChangeEvent,
-  isPointerEventEnabled,
-} from '../events';
+} from '../events/create-event';
 import { ErrorWithStack } from '../helpers/errors';
 import { isHostTextInput } from '../helpers/host-component-names';
-import { getTextInputValue, isEditableTextInput } from '../helpers/text-input';
+import { getTextInputValue } from '../helpers/text-input';
 import type { UserEventInstance } from './setup';
 import { emitTypingEvents } from './type/type';
-import { Interaction, wait, warnAboutUnhandledInteraction } from './utils';
+import { Interaction, shouldSkipTextInput, wait, warnAboutUnhandledInteraction } from './utils';
 
 export async function clear(this: UserEventInstance, instance: TestInstance): Promise<void> {
   if (!isHostTextInput(instance)) {
@@ -23,8 +22,8 @@ export async function clear(this: UserEventInstance, instance: TestInstance): Pr
   }
 
   const interaction = new Interaction('clear', instance);
-  if (!isEditableTextInput(instance) || !isPointerEventEnabled(instance)) {
-    interaction.skippedTargets.push(instance);
+  if (shouldSkipTextInput(instance)) {
+    interaction.recordSkippedTextInput();
     warnAboutUnhandledInteraction(interaction);
     return;
   }

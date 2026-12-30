@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "../..",
+    "paths": {
+      "@testing-library/react-native": ["../../dist/index.d.ts"],
+      "@testing-library/react-native/*": ["../../*.d.ts"]
+    }
+  },
+  "include": ["./**/*"],
+  "exclude": []
+}

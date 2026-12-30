@@ -4,11 +4,11 @@ import { ScrollView, View } from 'react-native';
 
 import { userEvent } from '../..';
 import { fireEvent, render, screen } from '../../..';
-import type { buildScrollEvent } from '../../../events';
+import type { buildScrollNativeEvent } from '../../../events/shared/payloads';
 import type { EventEntry } from '../../../test-utils/events';
 import { createEventLogger } from '../../../test-utils/events';
 
-type ScrollPayload = ReturnType<typeof buildScrollEvent>;
+type ScrollPayload = { nativeEvent: ReturnType<typeof buildScrollNativeEvent> };
 
 function mapEventsToShortForm(events: EventEntry[]) {
   return events.map(({ name, payload }) => {
