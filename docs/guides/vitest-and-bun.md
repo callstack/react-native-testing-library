@@ -109,6 +109,7 @@ This mock changes only what your own code imports.
 ## Limitations
 
 - Mock the modules that packages import in a file from `jestSetupFiles`, with `jest.mock()`. These mocks apply to your own code and to React Native packages. `vi.mock()` and `mock.module()` in a test file change only what your own code imports. Vitest has the same limitation for all packages in `node_modules`.
+- In Vitest, a file from `jestSetupFiles` gets its own copy of the modules in your project. To change the state of such a module before the tests, import it in a file from the `setupFiles` option of Vitest.
 - In `jestSetupFiles`, the `jest` object has the functions of your test runner, and `mock()`, `requireActual()` and `requireMock()`. Other Jest functions are not available.
 - In Bun, a helper with `jest.mock()` works if a file from `jestSetupFiles` imports it with a relative path. If it is imported in another way, `jest.mock()` in it is the function of Bun, which does not apply to React Native packages, and a helper that also has `import` statements can fail with `ERR_REQUIRE_ASYNC_MODULE`.
 - In Vitest, the files of your project that `jestSetupFiles` import load separately from your tests. They do not share module state, such as a store, with the same files that your tests import.
