@@ -2,9 +2,15 @@
 
 # User Event interactions
 
+> **Default** in v14. The modern event system is recommended. [How to switch](/react-native-testing-library/docs/api/events/event-systems.md#enable). If your test file or Jest setup sets `eventSystem: 'modern'` with `configure()`, use the [modern version](/react-native-testing-library/docs/api/events/user-event-modern.md).
+
+
+
 ## Comparison with Fire Event API
 
-Fire Event is our original event simulation API. It can invoke **any event handler** declared on **either host or composite elements**. Suppose the element does not have `onEventName` event handler for the passed `eventType` event, or the element is disabled. In that case, Fire Event will traverse up the component tree, looking for an event handler on both host and composite elements along the way. By default, it will **not pass any event data**, but the user might provide it in the last argument.
+Fire Event is our original event simulation API. It can invoke **any event handler** on **host or composite elements**. If the element is disabled or has no handler for the event, Fire Event walks up the component tree to find one.
+
+Fire Event **passes no event data** unless you provide it as extra arguments. Only the `press`, `scroll` and `layout` helpers create a default event object.
 
 In contrast, User Event provides realistic event simulation for user interactions like `press` or `type`. Each interaction will trigger a **sequence of events** corresponding to React Native runtime behavior. These events will be invoked **only on host elements**, and **will automatically receive event data** corresponding to each event.
 
@@ -49,7 +55,7 @@ await user.press(element);
 
 Simulates a press on any pressable element, e.g. `Pressable`, `TouchableOpacity`, `Text`, `TextInput`, etc. Unlike `fireEvent.press()`, which only calls the `onPress` prop, this function simulates the entire press interaction by reproducing the event sequence emitted by React Native runtime. It triggers additional events like `pressIn` and `pressOut`.
 
-This event will take a minimum of 130 ms to run due to the internal React Native logic. Consider using fake timers to speed up test execution for tests involving `press` and `longPress` interactions.
+In the legacy event system, this event will take a minimum of 130 ms to run due to the internal React Native logic. The [modern event system](/react-native-testing-library/docs/api/events/user-event-modern.md#press) has no such wait. Consider using fake timers to speed up test execution for tests involving `press` and `longPress` interactions.
 
 ## `longPress()`
 
@@ -69,7 +75,7 @@ await user.longPress(element);
 
 Simulates a long press user interaction. In React Native, the `longPress` event is emitted when the press duration exceeds the long press threshold (by default, 500 ms). In other aspects, this action behaves similarly to regular `press` action, e.g., by emitting `pressIn` and `pressOut` events. The press duration is customizable through the options, which is useful when using the `delayLongPress` prop.
 
-This event will, by default, take 500 ms to run. Due to internal React Native logic, it will take at least 130 ms regardless of the duration option passed. Consider using fake timers to speed up test execution for tests involving `press` and `longPress` interactions.
+In the legacy event system, this event will, by default, take 500 ms to run. Due to internal React Native logic, it will take at least 130 ms regardless of the duration option passed. The [modern event system](/react-native-testing-library/docs/api/events/user-event-modern.md#longpress) has neither wait. Consider using fake timers to speed up test execution for tests involving `press` and `longPress` interactions.
 
 ### Options \{#longpress-options}
 
@@ -138,7 +144,7 @@ The `pressIn` and `pressOut` events are sent by default but can be skipped by pa
 - `endEditing`
 - `blur`
 
-The `submitEditing` event is skipped by default. It can sent by setting the `submitEditing: true` option.
+The `submitEditing` event is skipped by default. It can be sent by setting the `submitEditing: true` option.
 The `endEditing` and `blur` events can be skipped by passing the `skipBlur: true` option.
 
 ## `clear()`
@@ -178,6 +184,7 @@ Events will not be emitted if the `editable` prop is set to `false` or the `read
 - `change`
 - `changeText`
 - `selectionChange`
+- `contentSizeChange` (only multiline)
 
 **Leaving the element**:
 
@@ -263,7 +270,7 @@ Scroll interaction should match the `ScrollView` element direction:
 - for a vertical scroll view (default or `horizontal={false}`), you should pass only the `y` option (and optionally also `momentumY`).
 - for a horizontal scroll view (`horizontal={true}`), you should pass only the `x` option (and optionally `momentumX`).
 
-Each scroll interaction consists of a mandatory drag scroll part, which simulates the user dragging the scroll view with his finger (the `y` or `x` option). This may optionally be followed by a momentum scroll movement, which simulates the inertial movement of scroll view content after the user lifts his finger (`momentumY` or `momentumX` options).
+Each scroll interaction consists of a mandatory drag scroll part, which simulates the user dragging the scroll view with a finger (the `y` or `x` option). This may optionally be followed by a momentum scroll movement, which simulates the inertial movement of scroll view content after the user lifts the finger (`momentumY` or `momentumX` options).
 
 ### Options \{#scroll-to-options}
 
@@ -274,9 +281,9 @@ Each scroll interaction consists of a mandatory drag scroll part, which simulate
 - `contentSize` - passed to `ScrollView` events and enabling `FlatList` updates
 - `layoutMeasurement` - passed to `ScrollView` events and enabling `FlatList` updates. Defaults to the size from the last [`fireEvent.layout()`](/react-native-testing-library/docs/api/events/fire-event.md#layout) on the `ScrollView`, if any.
 
-User Event will generate several intermediate scroll steps to simulate user scroll interaction. You should not rely on exact number or values of these scrolls steps as they might be change in the future version.
+User Event will generate several intermediate scroll steps to simulate user scroll interaction. Don't rely on the exact number or values of these scroll steps, as they might change in future versions.
 
-This function will remember where the last scroll ended, so subsequent scroll interaction will starts from that position. The initial scroll position will be assumed to be `{ y: 0, x: 0 }`.
+This function remembers where the last scroll ended, so the next scroll interaction starts from that position. The initial scroll position will be assumed to be `{ y: 0, x: 0 }`.
 
 To simulate a `FlatList` (and other controls based on `VirtualizedList`) scrolling, you should pass the `contentSize` and `layoutMeasurement` options, which enable the underlying logic to update the currently visible window.
 
