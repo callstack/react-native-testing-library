@@ -285,10 +285,11 @@ await user.type(textInput, text: string, options?: {
   skipPress?: boolean;    // skip pressIn/pressOut
   skipBlur?: boolean;     // skip endEditing/blur
   submitEditing?: boolean; // trigger submitEditing
+  selection?: 'all' | { start: number; end?: number }; // text to replace, or cursor position
 }): Promise<void>;
 ```
 
-Character-by-character typing on `TextInput`. Appends to existing text (use `clear()` first to replace).
+Character-by-character typing on `TextInput`. Appends to existing text (use `selection: 'all'` to replace; `clear()` also blurs the input).
 
 Event sequence per character: `keyPress` → `change` → `changeText` → `selectionChange` (+ `contentSizeChange` for multiline).
 

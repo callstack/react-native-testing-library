@@ -110,6 +110,9 @@ export interface UserEventInstance {
    *   triggered.
    * - `submitEditing` - if true, `submitEditing` event will be triggered after
    * typing the text.
+   * - `skipBlur` - if true, `endEditing` and `blur` events will not be triggered.
+   * - `selection` - text to select before typing. The first key replaces it. Use `'all'` for the
+   * whole text, `{ start, end }` for a part of it, or `{ start }` to only move the cursor.
    */
   type: (instance: TestInstance, text: string, options?: TypeOptions) => Promise<void>;
 

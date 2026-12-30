@@ -524,6 +524,115 @@ describe('type()', () => {
     expect(input).toHaveDisplayValue('Hello World');
   });
 
+  test.each([
+    { selection: 'all', keys: '7', expected: '7' },
+    { selection: 'all', keys: '{Backspace}', expected: '' },
+    { selection: 'all', keys: '{Backspace}7', expected: '7' },
+    { selection: { start: 1, end: 3 }, keys: 'XY', expected: 'aXYd' },
+    { selection: { start: 1, end: 3 }, keys: '{Backspace}', expected: 'ad' },
+    { selection: { start: 1, end: 3 }, keys: '{Enter}', expected: 'a\nd' },
+    { selection: { start: 2 }, keys: 'XY', expected: 'abXYcd' },
+    { selection: { start: 2 }, keys: '{Backspace}', expected: 'acd' },
+    { selection: { start: 0 }, keys: '{Backspace}X', expected: 'Xabcd' },
+    { selection: { start: 2, end: Infinity }, keys: 'X', expected: 'abX' },
+    { selection: { start: 9 }, keys: 'X', expected: 'abcdX' },
+    { selection: { start: -1 }, keys: 'X', expected: 'Xabcd' },
+    { selection: { start: 3, end: 1 }, keys: 'X', expected: 'abcXd' },
+  ] as const)('types $keys at selection $selection', async ({ selection, keys, expected }) => {
+    await renderTextInputWithToolkit({ defaultValue: 'abcd' });
+    const input = screen.getByTestId('input');
+    await userEvent.type(input, keys, { selection });
+    expect(input).toHaveDisplayValue(expected);
+  });
+
+  test('emits the selected range, then the cursor position after each key', async () => {
+    const onChange = jest.fn();
+    const onSelectionChange = jest.fn();
+    await renderTextInputWithToolkit({
+      defaultValue: 'abcd',
+      onChange: (event) => onChange(event.nativeEvent),
+      onSelectionChange: (event) => onSelectionChange(event.nativeEvent.selection),
+    });
+
+    await userEvent.type(screen.getByTestId('input'), 'XY', { selection: { start: 1, end: 3 } });
+
+    expect(onSelectionChange.mock.calls).toEqual([
+      [{ start: 1, end: 3 }],
+      [{ start: 2, end: 2 }],
+      [{ start: 3, end: 3 }],
+    ]);
+    expect(onChange.mock.calls).toEqual([
+      [expect.objectContaining({ text: 'aXd', selection: { start: 2, end: 2 } })],
+      [expect.objectContaining({ text: 'aXYd', selection: { start: 3, end: 3 } })],
+    ]);
+  });
+
+  test('selects text after focus and before the first key', async () => {
+    const { events } = await renderTextInputWithToolkit({ defaultValue: 'abcd' });
+    await userEvent.type(screen.getByTestId('input'), 'X', { selection: 'all' });
+    expect(getEventsNames(events)).toEqual([
+      'pressIn',
+      'focus',
+      'pressOut',
+      'selectionChange',
+      'keyPress',
+      'change',
+      'changeText',
+      'selectionChange',
+      'endEditing',
+      'blur',
+    ]);
+  });
+
+  test.each([
+    { selection: { start: 3 }, expected: 'aX👍🏽b' },
+    { selection: { start: 0, end: 2 }, expected: 'Xb' },
+    { selection: { start: 3, end: 6 }, expected: 'aX' },
+  ])('does not split an emoji at selection $selection', async ({ selection, expected }) => {
+    await renderTextInputWithToolkit({ defaultValue: 'a👍🏽b' });
+    const input = screen.getByTestId('input');
+    await userEvent.type(input, 'X', { selection });
+    expect(input).toHaveDisplayValue(expected);
+  });
+
+  test('types into a TextInput with a number as its value', async () => {
+    const onChangeText = jest.fn();
+    // @ts-expect-error: JavaScript apps can pass a number
+    await renderTextInputWithToolkit({ value: 5, onChangeText });
+    await userEvent.type(screen.getByTestId('input'), '1');
+    expect(onChangeText).toHaveBeenCalledWith('51');
+  });
+
+  test('replaces selected text at "maxLength"', async () => {
+    const { events } = await renderTextInputWithToolkit({ defaultValue: 'abcd', maxLength: 4 });
+    const input = screen.getByTestId('input');
+    await userEvent.type(input, 'XYZ', { selection: { start: 1, end: 3 } });
+    expect(input).toHaveDisplayValue('aXYd');
+    expect(events.filter((event) => event.name === 'keyPress')).toHaveLength(3);
+  });
+
+  test('emits only keyPress for Backspace at the start of the text', async () => {
+    const { events } = await renderTextInputWithToolkit({ defaultValue: 'abcd' });
+    await userEvent.type(screen.getByTestId('input'), '{Backspace}', {
+      selection: { start: 0 },
+      skipPress: true,
+    });
+    expect(getEventsNames(events)).toEqual([
+      'focus',
+      'selectionChange',
+      'keyPress',
+      'endEditing',
+      'blur',
+    ]);
+  });
+
+  test('deletes a whole emoji before the cursor', async () => {
+    await renderTextInputWithToolkit({ defaultValue: 'a👍🏽b' });
+    const input = screen.getByTestId('input');
+    await userEvent.type(input, '{Backspace}', { selection: { start: 'a👍🏽'.length } });
+    expect(input).toHaveDisplayValue('ab');
+  });
+
   test('skips blur and endEditing events when `skipBlur: true`', async () => {
     const { events } = await renderTextInputWithToolkit();
 

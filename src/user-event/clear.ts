@@ -38,11 +38,12 @@ export async function clear(this: UserEventInstance, instance: TestInstance): Pr
   await interaction.dispatchEvent('selectionChange', buildTextSelectionChangeEvent(selectionRange));
 
   const emptyText = '';
+  await wait(this.config);
   await emitTypingEvents(instance, {
-    config: this.config,
     interaction,
     key: 'Backspace',
     text: emptyText,
+    selection: { start: 0, end: 0 },
   });
 
   await wait(this.config);

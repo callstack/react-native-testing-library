@@ -1,5 +1,6 @@
 import type { TestInstance } from 'test-renderer';
 
+import { act } from '../../act';
 import {
   buildBlurEvent,
   buildContentSizeChangeEvent,
@@ -14,6 +15,7 @@ import { ErrorWithStack } from '../../helpers/errors';
 import { isHostTextInput } from '../../helpers/host-component-names';
 import { getTextInputHostProps } from '../../helpers/host-props';
 import { getTextInputValue } from '../../helpers/text-input';
+import type { TextRange } from '../../types';
 import type { UserEventConfig, UserEventInstance } from '../setup';
 import {
   Interaction,
@@ -24,11 +26,13 @@ import {
 } from '../utils';
 import { removeLastCharacter } from './characters';
 import { parseKeys } from './parse-keys';
+import { resolveSelection, type SelectionOption, updateSelection } from './selection';
 
 export interface TypeOptions {
   skipPress?: boolean;
   submitEditing?: boolean;
   skipBlur?: boolean;
+  selection?: SelectionOption;
 }
 
 export async function type(
@@ -64,20 +68,11 @@ export async function type(
     await interaction.dispatchTouchEvent('pressOut');
   }
 
-  for (const key of keys) {
-    const previousText = getTextInputValue(instance);
-    const proposedText = applyKey(previousText, key);
-    const isAccepted = isTextChangeAccepted(instance, proposedText);
-    const currentText = isAccepted ? proposedText : previousText;
-
-    await emitTypingEvents(instance, {
-      config: this.config,
-      interaction,
-      key,
-      text: currentText,
-      isAccepted,
-    });
-  }
+  await typeKeys(instance, keys, {
+    config: this.config,
+    interaction,
+    selectionOption: options?.selection,
+  });
 
   const finalText = getTextInputValue(instance);
   await wait(this.config);
@@ -94,21 +89,70 @@ export async function type(
   warnAboutUnhandledInteraction(interaction);
 }
 
-type EmitTypingEventsContext = {
+type TypeKeysContext = {
   config: UserEventConfig;
+  interaction: Interaction;
+  selectionOption?: SelectionOption;
+};
+
+async function typeKeys(
+  instance: TestInstance,
+  keys: string[],
+  { config, interaction, selectionOption }: TypeKeysContext,
+) {
+  if (selectionOption !== undefined) {
+    await waitForPendingUpdates(config);
+  }
+
+  let text = getTextToEdit(instance);
+  let selection = resolveSelection(text, selectionOption);
+  if (selectionOption !== undefined) {
+    await interaction.dispatchEvent('selectionChange', buildTextSelectionChangeEvent(selection));
+  }
+
+  for (const key of keys) {
+    await waitForPendingUpdates(config);
+
+    const previousText = getTextToEdit(instance);
+    const previousSelection = updateSelection(selection, text, previousText);
+    const proposed = applyKey(previousText, previousSelection, key);
+    const isAccepted =
+      !isBackspaceBeforeText(previousText, previousSelection, key) &&
+      isTextChangeAccepted(instance, proposed.text);
+    text = isAccepted ? proposed.text : previousText;
+    selection = isAccepted ? proposed.selection : previousSelection;
+
+    await emitTypingEvents(instance, {
+      interaction,
+      key,
+      text,
+      selection,
+      isAccepted,
+    });
+  }
+}
+
+async function waitForPendingUpdates(config: UserEventConfig) {
+  await wait(config);
+  // External fact: React renders a state update from a timer in a later task. With fake timers, that
+  // task has not run yet. `act()` renders the update now.
+  await act(() => undefined);
+}
+
+type EmitTypingEventsContext = {
   interaction: Interaction;
   key: string;
   text: string;
+  selection: TextRange;
   isAccepted?: boolean;
 };
 
 export async function emitTypingEvents(
   instance: TestInstance,
-  { config, interaction, key, text, isAccepted }: EmitTypingEventsContext,
+  { interaction, key, text, selection, isAccepted }: EmitTypingEventsContext,
 ) {
   const isMultiline = instance.props.multiline === true;
 
-  await wait(config);
   await interaction.dispatchEvent('keyPress', buildKeyPressEvent(key));
 
   // External fact: at `maxLength`, iOS and React Native Web emit only `keyPress`. Android emits no events.
@@ -120,13 +164,8 @@ export async function emitTypingEvents(
   nativeState.valueForInstance.set(instance, text);
   interaction.hasUpdatedNativeState = true;
 
-  const selectionRange = {
-    start: text.length,
-    end: text.length,
-  };
-
-  await interaction.dispatchTextChangeEvent(text, selectionRange);
-  await interaction.dispatchEvent('selectionChange', buildTextSelectionChangeEvent(selectionRange));
+  await interaction.dispatchTextChangeEvent(text, selection);
+  await interaction.dispatchEvent('selectionChange', buildTextSelectionChangeEvent(selection));
 
   // External fact: only a multiline `TextInput` emits `contentSizeChange`.
   // https://reactnative.dev/docs/textinput#oncontentsizechange
@@ -136,16 +175,31 @@ export async function emitTypingEvents(
   }
 }
 
-function applyKey(text: string, key: string) {
+function getTextToEdit(instance: TestInstance) {
+  const value: unknown = getTextInputValue(instance);
+  return String(value);
+}
+
+function applyKey(text: string, { start, end }: TextRange, key: string) {
+  const textBefore = getTextBeforeCursor(text.slice(0, start), key, start !== end);
+  const cursor = textBefore.length;
+  return { text: textBefore + text.slice(end), selection: { start: cursor, end: cursor } };
+}
+
+function getTextBeforeCursor(text: string, key: string, hasSelectedText: boolean) {
   if (key === 'Enter') {
     return `${text}\n`;
   }
 
   if (key === 'Backspace') {
-    return removeLastCharacter(text);
+    return hasSelectedText ? text : removeLastCharacter(text);
   }
 
   return text + key;
+}
+
+function isBackspaceBeforeText(text: string, selection: TextRange, key: string) {
+  return key === 'Backspace' && text !== '' && selection.end === 0;
 }
 
 function isTextChangeAccepted(instance: TestInstance, text: string) {

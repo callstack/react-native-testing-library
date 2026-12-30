@@ -143,6 +143,7 @@ type(
     skipPress?: boolean;
     skipBlur?: boolean;
     submitEditing?: boolean;
+    selection?: 'all' | { start: number; end?: number };
   }
 ): Promise<void>;
 ```
@@ -171,13 +172,26 @@ Simulates focusing a `TextInput`, typing `text` one character at a time, and lea
 - A character that would exceed `maxLength` emits only `keyPress`.
 
 > [!NOTE]
-> This function adds text to the text already in the input (from `value`, `defaultValue` or earlier typing). To replace it, call [`clear()`](#clear) first.
+> This function adds text to the text already in the input (from `value`, `defaultValue` or earlier typing). To replace it, use the `selection: 'all'` option. [`clear()`](#clear) also leaves the element, so `onBlur` handlers run with empty text.
 
 ### Options
 
 - `skipPress`: if `true`, `pressIn` and `pressOut` are not emitted.
 - `skipBlur`: if `true`, `endEditing` and `blur` are not emitted when typing is complete.
 - `submitEditing`: if `true`, `submitEditing` is emitted after typing the text.
+- `selection`: text to select before typing, by default none, with the cursor at the end of the text:
+  - `'all'`: selects the whole text, so the first key replaces it.
+  - `{ start, end }`: selects the text from index `start` up to, but not including, index `end`. The first key replaces it.
+  - `{ start }`: moves the cursor to index `start` without selecting text.
+
+  Indexes are limited to the text length. An index inside an emoji moves to the edge of the emoji.
+
+```ts
+// Each call starts with the text 'Hello world'
+await user.type(textInput, 'Bye', { selection: 'all' }); // 'Bye'
+await user.type(textInput, 'there', { selection: { start: 6, end: 11 } }); // 'Hello there'
+await user.type(textInput, ' big', { selection: { start: 5 } }); // 'Hello big world'
+```
 
 ### Sequence of events
 
@@ -191,12 +205,16 @@ Events marked _bubbling_ also reach handlers of the ancestors of the `TextInput`
 - `focus` (bubbling): `nativeEvent` is `{ target: 0 }`.
 - `pressOut` (unless `skipPress`): calls the `TextInput`'s own `onPressOut` with the same `responderRelease` event as [`press()`](#sequence-of-events).
 
+**Selecting text** (only with `selection`):
+
+- `selectionChange` (direct): `nativeEvent` is `{ selection: { start, end } }`, with the selected range.
+
 **Typing (for each character)**:
 
 - `keyPress` (bubbling): `nativeEvent` is `{ key }`.
 - `change` (bubbling): `nativeEvent` is `{ text, target: 0, eventCount: 0, selection }`, with the full new text.
 - `changeText`: calls `onChangeText(text)` with the full new text, right after the input's own `onChange` and before the `onChange` of its ancestors. It isn't called when a capture handler stops propagation before the input, or when the input's `onChange` throws.
-- `selectionChange` (direct): `nativeEvent` is `{ selection: { start, end } }`, with the cursor at the end of the text.
+- `selectionChange` (direct): `nativeEvent` is `{ selection: { start, end } }`, with the cursor after the last change.
 - `contentSizeChange` (direct, only `multiline`): `nativeEvent` is `{ contentSize: { width, height }, target: 0 }`.
 
 **Leaving the element**:
