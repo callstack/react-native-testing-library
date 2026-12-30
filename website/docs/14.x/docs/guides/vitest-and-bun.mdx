@@ -12,7 +12,7 @@ RNTL can run your tests in [Vitest](https://vitest.dev/) and [`bun test`](https:
 
 - Vitest 4 or later with Node.js 22.15 or later, or Bun 1.5 or later.
 - `vite`, if you use Vitest and your package manager does not install peer dependencies.
-- `@babel/core` and `@react-native/babel-preset`. New React Native projects already have them. In Expo projects, install them.
+- `@babel/core` 7 and `@react-native/babel-preset`. Babel 8 does not work. New React Native projects already have them. In Expo projects, install them.
 - `@react-native/jest-preset` for React Native 0.85 or later. The mocks are in this package. Older versions have them in `react-native`.
 
 Use the same version of `react-native`, `@react-native/babel-preset` and `@react-native/jest-preset`.
@@ -49,7 +49,7 @@ Then load it before your tests:
 preload = ["./bun-setup.ts"]
 ```
 
-Run the tests with `bun test --parallel` or `bun test --isolate`. Both give each test file its own globals, as Jest does. Without them, a mock or a fake timer that one file does not restore stays active in the next files and can stop their tests.
+Run the tests with `bun test --parallel` or `bun test --isolate`. Both give each test file its own globals and modules, as Jest does. Without them, all files share these, so a change that one file does not restore, such as another `Platform.OS`, stays active in the next files.
 
 ## Write a test
 
@@ -88,6 +88,27 @@ reactNative({
 });
 ```
 
+## Mock a part of React Native
+
+To replace one function in a test, use `vi.spyOn()`, for example `vi.spyOn(Alert, 'alert')`. It works in both runners.
+
+In Vitest, `vi.mock('react-native')` can replace an export. Copy the property descriptors, not the values: React Native loads each export when you read it, and some of them need a native module that tests do not have.
+
+```ts
+vi.mock('react-native', async (importOriginal) => {
+  const { default: actual } = await importOriginal<{ default: object }>();
+  return Object.defineProperties(
+    {},
+    {
+      ...Object.getOwnPropertyDescriptors(actual),
+      useWindowDimensions: { value: () => ({ width: 320, height: 480 }) },
+    },
+  );
+});
+```
+
+This mock changes only what your own code imports.
+
 ## Limitations
 
 - Mock the modules that packages import in a file from `jestSetupFiles`, with `jest.mock()`. These mocks apply to your own code and to React Native packages. `vi.mock()` and `mock.module()` in a test file change only what your own code imports. Vitest has the same limitation for all packages in `node_modules`.
@@ -96,5 +117,7 @@ reactNative({
 - In Vitest, the files of your project that `jestSetupFiles` import load separately from your tests. They do not share module state, such as a store, with the same files that your tests import.
 - In Vitest, `jest.requireActual()` of a file in your project loads that file and its relative imports separately from your tests. They do not share module state, such as a store or a context, with the same files that your tests import.
 - In Bun, an import through a `paths` alias from `tsconfig.json` does not select platform files such as `Button.ios.tsx`. Use a relative path for these files.
-- Your test runner compiles your own code, not Babel. Flow syntax and the Babel plugins from your config do not work there.
+- Your test runner compiles your own code, not Babel. Flow syntax and the Babel plugins from your config do not work there. For example, `useAnimatedStyle()` from React Native Reanimated needs its dependency array, because its Babel plugin does not add the dependencies.
+- In Vitest, the `vmThreads` and `vmForks` pools are not supported.
+- With Vitest 4, TypeScript needs `skipLibCheck: true`. The default config of React Native projects has it.
 - The `jest-expo` preset is not supported. Expo projects can use the setup on this page, but packages that need the native modules of Expo, such as `expo-constants`, throw an error when a test imports them. Mock these packages in a file from `jestSetupFiles`.
