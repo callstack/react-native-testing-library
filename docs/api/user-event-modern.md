@@ -187,7 +187,7 @@ Simulates focusing a `TextInput`, typing `text` one character at a time, and lea
   Indexes are limited to the text length.
 
 ```ts
-// Text: 'Hello world'
+// Each call starts with the text 'Hello world'
 await user.type(textInput, 'Bye', { selection: 'all' }); // 'Bye'
 await user.type(textInput, 'there', { selection: { start: 6, end: 11 } }); // 'Hello there'
 await user.type(textInput, ' big', { selection: { start: 5 } }); // 'Hello big world'
