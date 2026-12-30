@@ -35,6 +35,7 @@ function reactNative({
     );
   }
 
+  let projectRequire;
   let projectRoot;
   let resolver;
 
@@ -67,8 +68,16 @@ function reactNative({
       const filename = JSON.stringify(id.slice(ASSET_PREFIX.length, -'.js'.length));
       return `export default globalThis[Symbol.for('@testing-library/react-native/runtime')].load(${filename});`;
     },
+    // Vite parses JSX only in `.jsx` and `.tsx` files, but React Native projects also use `.js`
+    transform(code, id) {
+      const isProjectFile = path.isAbsolute(id) && !id.includes('/node_modules/');
+      return isProjectFile && id.endsWith('.js') && code.includes('<')
+        ? transformJsx(projectRequire, code, id)
+        : undefined;
+    },
     config(config) {
       projectRoot = path.resolve(config.root ?? config.test?.root ?? '.');
+      projectRequire = nodeModule.createRequire(path.join(projectRoot, 'package.json'));
       const packages = [...findReactNativePackages(projectRoot), ...extraPackages];
       resolver = createResolver({ jestResolver, packages, platform, projectRoot });
 
@@ -108,11 +117,29 @@ function reactNative({
     configResolved(config) {
       // Vitest caches the resolved imports of a file, so a change in the Jest resolver must clear them
       if (jestResolver) {
-        const projectRequire = nodeModule.createRequire(path.join(projectRoot, 'package.json'));
         config.configFileDependencies.push(projectRequire.resolve(jestResolver));
       }
     },
   };
+}
+
+/** Compiles only JSX, with the same Babel plugin and options as the preset of React Native. */
+async function transformJsx(projectRequire, source, filename) {
+  const presetRequire = nodeModule.createRequire(
+    projectRequire.resolve('@react-native/babel-preset'),
+  );
+  const { code, map } = await projectRequire('@babel/core').transformAsync(source, {
+    babelrc: false,
+    configFile: false,
+    filename,
+    plugins: [
+      [presetRequire.resolve('@babel/plugin-transform-react-jsx'), { runtime: 'automatic' }],
+    ],
+    sourceMaps: true,
+    // A project file can also be CommonJS, where the plugin must add `require`, not `import`
+    sourceType: 'unambiguous',
+  });
+  return { code, map };
 }
 
 /**
