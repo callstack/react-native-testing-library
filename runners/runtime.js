@@ -7,7 +7,12 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const { hoistMocks } = require('./hoist-mocks.js');
-const { findPackageRoot, getManagedFilesPattern, readManifest } = require('./managed-packages.js');
+const {
+  findManifestRoot,
+  findPackageRoot,
+  getManagedFilesPattern,
+  readManifest,
+} = require('./managed-packages.js');
 const { hasReactNativeCondition, resolvePackageExports } = require('./package-exports.js');
 
 const RUNTIME_KEY = Symbol.for('@testing-library/react-native/runtime');
@@ -499,7 +504,10 @@ function createTransform(projectRequire, projectRoot) {
     // The preset gives different code for each environment
     process.env.BABEL_ENV ?? process.env.NODE_ENV,
   ].join('-');
-  const cacheRoot = path.join(projectRoot, 'node_modules/.cache/@testing-library/react-native');
+  const cacheRoot = path.join(
+    findManifestRoot(projectRoot),
+    'node_modules/.cache/@testing-library/react-native',
+  );
   fs.mkdirSync(cacheRoot, { recursive: true });
   let babel;
 

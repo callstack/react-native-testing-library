@@ -55,9 +55,23 @@ function findReactNativePackages(projectRoot) {
     }
   }
 
-  const manifest = readManifest(projectRoot);
+  const manifest = readManifest(findManifestRoot(projectRoot));
   visit(projectRoot, { ...manifest.dependencies, ...manifest.devDependencies });
   return [...found];
+}
+
+/** Finds the closest folder with a `package.json`: the root of the tests can be a folder such as `src`. */
+function findManifestRoot(projectRoot) {
+  for (let directory = projectRoot; ; directory = path.dirname(directory)) {
+    if (fs.existsSync(path.join(directory, 'package.json'))) {
+      return directory;
+    }
+    if (directory === path.dirname(directory)) {
+      throw new Error(
+        `Cannot find a package.json file in ${projectRoot} or in its parent folders.`,
+      );
+    }
+  }
 }
 
 function findPackageRoot(name, from) {
@@ -77,6 +91,7 @@ function readManifest(directory) {
 }
 
 module.exports = {
+  findManifestRoot,
   findPackageRoot,
   findReactNativePackages,
   getManagedFilesPattern,
