@@ -6,7 +6,8 @@ const nodeModule = require('node:module');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const { getManagedFilesPattern } = require('./managed-packages.js');
+const { findPackageRoot, getManagedFilesPattern, readManifest } = require('./managed-packages.js');
+const { hasReactNativeCondition, resolvePackageExports } = require('./package-exports.js');
 
 const RUNTIME_KEY = Symbol.for('@testing-library/react-native/runtime');
 const ASSET_PATTERN = /\.(bmp|gif|jpe?g|mp4|png|psd|svg|webp)$/;
@@ -51,23 +52,26 @@ function installRuntime({
     return mockCache.get(filename);
   }
 
-  /** Files that `require` must get from this runtime: managed files, and mocked files of any package. */
+  /** Files that the runner must not select itself: see the resolver, and mocked files of any package. */
   function resolve(request, from) {
     const filename = resolver.resolveFilename(request, from);
-    return filename && (resolver.isManaged(filename) || mockFactories.has(filename))
+    return filename && (resolver.isReactNativeFile(filename) || mockFactories.has(filename))
       ? filename
       : undefined;
   }
 
-  /** Loads a file that is not part of a managed package, and does not need Babel. */
-  function loadCompiled(filename) {
-    return loadActual(filename, (file) => fs.readFileSync(file, 'utf8'));
+  function loadActual(filename) {
+    return resolver.isManaged(filename) || isAsset(filename)
+      ? loadModule(filename, transform)
+      : nodeModule.createRequire(filename)(filename);
   }
 
-  function loadActual(filename, getCode) {
-    if (mockFactories.has(filename) && !resolver.isManaged(filename)) {
-      return nodeModule.createRequire(filename)(filename);
-    }
+  /** Loads a file that is not part of a managed package, and does not need Babel. */
+  function loadCompiled(filename) {
+    return loadModule(filename, (file) => fs.readFileSync(file, 'utf8'));
+  }
+
+  function loadModule(filename, getCode) {
     const cached = moduleCache.get(filename);
     if (cached) {
       return cached.exports;
@@ -76,7 +80,7 @@ function installRuntime({
     const module = { exports: {}, filename, id: filename, loaded: false };
     moduleCache.set(filename, module);
     try {
-      evaluate(module, getCode ?? transform);
+      evaluate(module, getCode);
     } catch (error) {
       moduleCache.delete(filename);
       throw error;
@@ -176,7 +180,7 @@ function installRuntime({
     const filename = runtime.require.resolve(setupFile);
     // A setup file of the project also gets the `jest` object, so it can mock packages
     projectSetupFiles.add(filename);
-    loadActual(filename);
+    loadModule(filename, transform);
   }
   return runtime;
 }
@@ -210,11 +214,16 @@ function createResolver({ jestResolver, packages, platform, projectRoot }) {
   let isResolving = false;
   const managedFilesPattern = getManagedFilesPattern(packages);
   const isManaged = (filename) => managedFilesPattern.test(filename);
+  const manifests = new Map();
+  const reactNativeVariants = new Set();
 
-  /** Returns the file to load through the runtime, or `undefined` for a module that the runner loads. */
+  /** Managed files, and files of other packages that only a resolver for React Native selects. */
+  const isReactNativeFile = (filename) => isManaged(filename) || reactNativeVariants.has(filename);
+
+  /** Returns the file to load, or `undefined` for a module that the runner resolves itself. */
   function resolve(request, from) {
     const filename = resolveFilename(request, from);
-    return filename && isManaged(filename) ? filename : undefined;
+    return filename && isReactNativeFile(filename) ? filename : undefined;
   }
 
   function resolveFilename(request, from) {
@@ -263,23 +272,73 @@ function createResolver({ jestResolver, packages, platform, projectRoot }) {
         resolveFile(path.join(reactNativeRoot, subpath), allowedSuffixes) ??
         resolveFile(path.join(reactNativeRoot, 'src', subpath), allowedSuffixes);
     } else {
-      try {
-        filename = nodeModule.createRequire(from).resolve(request);
-      } catch {
-        // The native `require` reports the error
-        return undefined;
-      }
+      filename = findPackageFile(request, from, allowedSuffixes);
     }
     return filename;
+  }
+
+  function findPackageFile(request, from, allowedSuffixes) {
+    const [, name, subpath] = /^((?:@[^/]+\/)?[^/]+)(.*)$/.exec(request) ?? [];
+    const packageRoot = name && findPackageRoot(name, path.dirname(from));
+    const exports = packageRoot && getManifest(packageRoot).exports;
+    const filename =
+      packageRoot && resolveInPackage(packageRoot, exports, subpath, allowedSuffixes);
+
+    if (filename && isManaged(filename)) {
+      return filename;
+    }
+    if (filename && (hasReactNativeCondition(exports) || hasPlatformSuffix(filename))) {
+      reactNativeVariants.add(filename);
+      return filename;
+    }
+    try {
+      return nodeModule.createRequire(from).resolve(request);
+    } catch {
+      // The native `require` reports the error
+      return filename;
+    }
+  }
+
+  function resolveInPackage(packageRoot, exports, subpath, allowedSuffixes) {
+    if (exports === undefined || exports === null) {
+      // The separator prevents a match with a file next to the package, such as `node_modules/lib.js`
+      return resolveFile(path.join(packageRoot, subpath || path.sep), allowedSuffixes);
+    }
+    const target = resolvePackageExports(exports, `.${subpath}`);
+    return target ? resolveFile(path.join(packageRoot, target), allowedSuffixes) : undefined;
+  }
+
+  function hasPlatformSuffix(filename) {
+    const { ext, name } = path.parse(filename);
+    return suffixes.includes(path.extname(name) + ext) && path.extname(name) !== '';
+  }
+
+  function getManifest(directory) {
+    if (!manifests.has(directory)) {
+      manifests.set(directory, readManifest(directory));
+    }
+    return manifests.get(directory);
   }
 
   function resolveFile(basePath, allowedSuffixes) {
     if (isAsset(basePath) || isFile(basePath)) {
       return basePath;
     }
-    const filePaths = allowedSuffixes.map((suffix) => basePath + suffix);
-    const indexPaths = allowedSuffixes.map((suffix) => path.join(basePath, `index${suffix}`));
-    return [...filePaths, ...indexPaths].find(isFile);
+    const addSuffixes = (filePath) => allowedSuffixes.map((suffix) => filePath + suffix);
+    const main = findMain(basePath);
+    return [
+      ...addSuffixes(basePath),
+      ...(main ? [main, ...addSuffixes(main), ...addSuffixes(path.join(main, 'index'))] : []),
+      ...addSuffixes(path.join(basePath, 'index')),
+    ].find(isFile);
+  }
+
+  function findMain(directory) {
+    if (!isFile(path.join(directory, 'package.json'))) {
+      return undefined;
+    }
+    const { main } = getManifest(directory);
+    return typeof main === 'string' ? path.join(directory, main) : undefined;
   }
 
   /** Finds a file such as `Button.ios.tsx` in the source code of the user. */
@@ -290,7 +349,7 @@ function createResolver({ jestResolver, packages, platform, projectRoot }) {
     return suffix && basePath + suffix;
   }
 
-  return { isManaged, resolve, resolveFilename, resolvePlatformFile };
+  return { isManaged, isReactNativeFile, resolve, resolveFilename, resolvePlatformFile };
 }
 
 function createTransform(projectRequire, projectRoot) {

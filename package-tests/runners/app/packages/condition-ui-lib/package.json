@@ -1,0 +1,13 @@
+{
+  "name": "condition-ui-lib",
+  "version": "1.0.0",
+  "exports": {
+    ".": {
+      "react-native": "./native.js",
+      "default": "./index.js"
+    }
+  },
+  "peerDependencies": {
+    "react-native": "*"
+  }
+}

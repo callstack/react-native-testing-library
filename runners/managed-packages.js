@@ -64,6 +64,8 @@ function readManifest(directory) {
 }
 
 module.exports = {
+  findPackageRoot,
   findReactNativePackages,
   getManagedFilesPattern,
+  readManifest,
 };

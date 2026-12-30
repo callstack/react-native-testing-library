@@ -3,7 +3,12 @@
   "private": true,
   "dependencies": {
     "broken-lib": "*",
+    "condition-lib": "*",
+    "condition-ui-lib": "*",
+    "plain-consumer": "*",
     "plain-lib": "*",
+    "platform-plain-lib": "*",
+    "platform-ui-lib": "*",
     "react-native": "*",
     "ui-lib": "*"
   }

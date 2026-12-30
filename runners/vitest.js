@@ -3,7 +3,7 @@
 const nodeModule = require('node:module');
 const path = require('node:path');
 
-const { findReactNativePackages, getManagedFilesPattern } = require('./managed-packages.js');
+const { findReactNativePackages } = require('./managed-packages.js');
 const { createResolver } = require('./runtime.js');
 
 const SETUP_FILE = path.join(__dirname, 'vitest-setup.mjs');
@@ -90,13 +90,32 @@ function reactNative({
           },
           server: {
             deps: {
-              external: [getManagedFilesPattern(packages)],
+              external: [new ExternalFilesPattern(resolver)],
             },
           },
         },
       };
     },
   };
+}
+
+/**
+ * Vitest does not load the matching files itself, so Node.js has the only copy of them. This is not a
+ * fixed pattern, because the resolver finds the files while the tests run.
+ */
+class ExternalFilesPattern extends RegExp {
+  constructor(resolver) {
+    super('react-native-files');
+    this.resolver = resolver;
+  }
+
+  test(id) {
+    const filename = path.normalize(id);
+    return (
+      this.resolver.isManaged(filename) ||
+      (/\.[cm]?js$/.test(filename) && this.resolver.isReactNativeFile(filename))
+    );
+  }
 }
 
 module.exports = { reactNative };

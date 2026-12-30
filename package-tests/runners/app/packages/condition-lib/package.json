@@ -1,0 +1,19 @@
+{
+  "name": "condition-lib",
+  "version": "1.0.0",
+  "exports": {
+    ".": {
+      "node": "./index.js",
+      "react-native": "./native.js",
+      "default": "./index.js"
+    },
+    "./features/*": {
+      "react-native": "./features/*.native.js",
+      "default": "./features/*.js"
+    },
+    "./context": {
+      "react-native": "./context.native.js",
+      "default": "./context.js"
+    }
+  }
+}

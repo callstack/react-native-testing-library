@@ -30,9 +30,13 @@ if (!globalThis[RUNTIME_KEY]) {
         context.parentURL?.startsWith('file:') && !specifier.startsWith('file:')
           ? runtime.resolve(specifier, fileURLToPath(context.parentURL))
           : undefined;
-      return filename
-        ? { format: 'commonjs', shortCircuit: true, url: pathToFileURL(filename).href }
-        : nextResolve(specifier, context);
+      if (!filename) {
+        return nextResolve(specifier, context);
+      }
+      const url = pathToFileURL(filename).href;
+      return runtime.isManaged(filename)
+        ? { format: 'commonjs', shortCircuit: true, url }
+        : { shortCircuit: true, url };
     },
     load(url, context, nextLoad) {
       const filename = url.startsWith('file:') ? fileURLToPath(url) : undefined;
