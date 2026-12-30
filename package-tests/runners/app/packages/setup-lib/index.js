@@ -1,0 +1,1 @@
+exports.getSetupValue = () => 'actual value';

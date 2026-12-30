@@ -14,6 +14,11 @@
     "platform-plain-lib": "*",
     "platform-ui-lib": "*",
     "react-native": "*",
+    "setup-consumer": "*",
+    "setup-esm-consumer": "*",
+    "setup-lib": "*",
+    "setup-ui-lib": "*",
+    "setup-ui-wrapper": "*",
     "ui-lib": "*"
   }
 }

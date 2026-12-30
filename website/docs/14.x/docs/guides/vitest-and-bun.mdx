@@ -92,6 +92,7 @@ reactNative({
 
 - Mock the modules that packages import in a file from `jestSetupFiles`, with `jest.mock()`. These mocks apply to your own code and to React Native packages. `vi.mock()` and `mock.module()` in a test file change only what your own code imports. Vitest has the same limitation for all packages in `node_modules`.
 - In `jestSetupFiles`, the `jest` object has the functions of your test runner, and `mock()`, `requireActual()` and `requireMock()`. Other Jest functions are not available.
+- In Bun, call `jest.mock()` in the files from `jestSetupFiles`, not in other files of your project that they import. There, `jest.mock()` is the function of Bun, and it does not apply to React Native packages.
 - In Vitest, `jest.requireActual()` of a file in your project loads that file and its relative imports separately from your tests. They do not share module state, such as a store or a context, with the same files that your tests import.
 - Your test runner compiles your own code, not Babel. Flow syntax and the Babel plugins from your config do not work there.
 - The `jest-expo` preset is not supported. Expo projects can use the setup on this page, but packages that need the native modules of Expo, such as `expo-constants`, throw an error when a test imports them. Mock these packages in a file from `jestSetupFiles`.

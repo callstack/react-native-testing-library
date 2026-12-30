@@ -19,13 +19,28 @@ connect.connectTestRunner({
 });
 
 if (!globalThis[RUNTIME_KEY]) {
-  const runtime = installRuntime({
+  installRuntime({
+    connectModules: registerModuleHooks,
     globals: { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, test },
     jest: vi,
     loadProjectFiles: true,
     ...JSON.parse(process.env.RNTL_RUNTIME_OPTIONS),
   });
+}
 
+// Vite can select another file than Jest for the same request, such as the ES module of a package, and
+// Node.js does not load the files of the project. So Vitest must find the files of these mocks itself.
+const runtime = globalThis[RUNTIME_KEY];
+for (const { filename, from, request } of runtime.getRunnerMocks()) {
+  // `vi.doMock()` resolves the request from the file that calls it
+  const callDoMock = vm.runInThisContext(
+    '(function callDoMock(vi, request, factory) { vi.doMock(request, factory); })',
+    { filename: from },
+  );
+  callDoMock(vi, request, () => createMockNamespace(runtime.load(filename)));
+}
+
+function registerModuleHooks(runtime) {
   registerHooks({
     resolve(specifier, context, nextResolve) {
       const filename =
@@ -55,18 +70,6 @@ if (!globalThis[RUNTIME_KEY]) {
         : { format: 'commonjs', shortCircuit: true, source: `module.exports = ${exports};` };
     },
   });
-}
-
-// Vite can select another file than Jest for the same request, such as the ES module of a package, and
-// Node.js does not load the files of the project. So Vitest must find the files of these mocks itself.
-const runtime = globalThis[RUNTIME_KEY];
-for (const { filename, from, request } of runtime.getRunnerMocks()) {
-  // `vi.doMock()` resolves the request from the file that calls it
-  const callDoMock = vm.runInThisContext(
-    '(function callDoMock(vi, request, factory) { vi.doMock(request, factory); })',
-    { filename: from },
-  );
-  callDoMock(vi, request, () => createMockNamespace(runtime.load(filename)));
 }
 
 /** Same exports as Babel gives in Jest: an export that the mock does not have is `undefined`. */

@@ -6,6 +6,7 @@ const nodeModule = require('node:module');
 const path = require('node:path');
 const vm = require('node:vm');
 
+const { hoistMocks } = require('./hoist-mocks.js');
 const { findPackageRoot, getManagedFilesPattern, readManifest } = require('./managed-packages.js');
 const { hasReactNativeCondition, resolvePackageExports } = require('./package-exports.js');
 
@@ -13,7 +14,7 @@ const RUNTIME_KEY = Symbol.for('@testing-library/react-native/runtime');
 const ASSET_PATTERN = /\.(bmp|gif|jpe?g|mp4|png|psd|svg|webp)$/;
 // Nested `package.json` files, such as `dist/esm/package.json`, do not have the `exports` of the package
 const PACKAGE_ROOT_PATTERN = /^.*[\\/]node_modules[\\/](?:@[^\\/]+[\\/])?[^\\/]+(?=[\\/])/;
-const CACHE_VERSION = 1;
+const CACHE_VERSION = 2;
 
 /**
  * Loads React Native, and the packages built on it, as CommonJS modules in Node or Bun.
@@ -22,12 +23,16 @@ const CACHE_VERSION = 1;
  * `.ios.js` files, and replace native modules with the mocks from the same preset.
  */
 function installRuntime({
+  // Connects the runtime to the module system of the runner, before a setup file imports a package
+  connectModules,
   globals,
   jest: runnerJest,
   jestResolver,
   jestSetupFiles = [],
   // Node.js cannot load all source files of the project: it does not find `./api.ts` for `./api`
   loadProjectFiles = false,
+  // Tells the runner about a mocked file, which it can load itself
+  onMock,
   packages = [],
   platform = 'ios',
   projectRoot = process.cwd(),
@@ -205,6 +210,7 @@ function installRuntime({
           );
           mockCache.delete(filename);
           mockCalls.push({ filename, from, request });
+          onMock?.(filename, runtime);
         } else if (projectSetupFiles.has(from)) {
           throw new Error(
             `Cannot mock "${request}" in ${from}: the module is not installed, or it is a part of Node.js.`,
@@ -218,7 +224,6 @@ function installRuntime({
 
   const runtime = {
     assetPattern: ASSET_PATTERN,
-    getMockedFiles: () => [...mockFactories.keys()].filter((file) => !resolver.isManaged(file)),
     /** The calls that mock files which the runner loads. The runner can select another file for the request. */
     getRunnerMocks: () =>
       mockCalls.filter(
@@ -237,6 +242,7 @@ function installRuntime({
     resolveVirtualMock,
   };
   globalThis[RUNTIME_KEY] = runtime;
+  connectModules(runtime);
 
   runtime.require(resolvePresetSetup(projectRequire, reactNativeRoot));
   for (const setupFile of jestSetupFiles) {
@@ -465,6 +471,7 @@ function createTransform(projectRequire, projectRoot) {
       compact: false,
       configFile: false,
       filename,
+      plugins: [hoistMocks],
       presets: [presetPath],
     });
     // Worker threads have the same process id

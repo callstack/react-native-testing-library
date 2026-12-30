@@ -73,15 +73,19 @@ function setupReactNative({
   });
 
   const packages = [...findReactNativePackages(process.cwd()), ...extraPackages];
-  const runtime = installRuntime({
+  installRuntime({
+    connectModules: (runtime) => registerPlugin(runtime, packages),
     globals: { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, test },
     jest,
     jestResolver,
     jestSetupFiles,
+    onMock: registerMockedFile,
     packages,
     platform,
   });
+}
 
+function registerPlugin(runtime, packages) {
   plugin({
     name: '@testing-library/react-native',
     setup(build) {
@@ -113,15 +117,19 @@ function setupReactNative({
       build.onLoad({ filter: /.*/, namespace: MOCK_NAMESPACE }, ({ path: filename }) =>
         createFacade(filename, runtime.load(filename)),
       );
-      const mockedFiles = runtime.getMockedFiles();
-      if (mockedFiles.length > 0) {
-        const mockedFilesPattern = new RegExp(`^(?:${mockedFiles.map(escapeRegExp).join('|')})$`);
-        build.onLoad({ filter: mockedFilesPattern }, ({ path: filename }) =>
-          createFacade(filename, runtime.load(filename)),
-        );
-      }
       build.onLoad({ filter: libraryPattern }, ({ path: filename }) =>
         createFacade(filename, runtime.loadCompiled(filename)),
+      );
+    },
+  });
+}
+
+function registerMockedFile(filename, runtime) {
+  plugin({
+    name: '@testing-library/react-native/mock',
+    setup(build) {
+      build.onLoad({ filter: new RegExp(`^${escapeRegExp(filename)}$`) }, () =>
+        createFacade(filename, runtime.load(filename)),
       );
     },
   });
