@@ -57,7 +57,8 @@ function registerModuleHooks(runtime) {
     },
     load(url, context, nextLoad) {
       const filename = url.startsWith('file:') ? fileURLToPath(url) : undefined;
-      if (!filename || !runtime.isManaged(filename)) {
+      // Vite handles only an `import` of an asset
+      if (!filename || !(runtime.isManaged(filename) || runtime.assetPattern.test(filename))) {
         return nextLoad(url, context);
       }
       const exports = `globalThis[Symbol.for(${JSON.stringify(RUNTIME_KEY.description)})].load(${JSON.stringify(filename)})`;
