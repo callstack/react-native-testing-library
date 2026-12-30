@@ -365,14 +365,31 @@ function createResolver({ jestResolver, packages, platform, projectRoot }) {
       return undefined;
     }
 
-    return customResolver
-      ? customResolver(request, {
-          basedir: directory,
-          defaultResolver: (name, options) => findFile(name, from, options.extensions),
-          extensions: suffixes,
-          rootDir: projectRoot,
-        })
-      : findFile(request, from, suffixes);
+    if (!customResolver) {
+      return findFile(request, from, suffixes);
+    }
+    try {
+      return customResolver(request, {
+        basedir: directory,
+        // As in Jest, it throws, so the resolver can try another request
+        defaultResolver(name, options) {
+          const filename = findFile(name, from, options?.extensions ?? suffixes);
+          if (!filename) {
+            throw Object.assign(new Error(`Cannot find module '${name}' from '${from}'`), {
+              code: 'MODULE_NOT_FOUND',
+            });
+          }
+          return filename;
+        },
+        extensions: suffixes,
+        rootDir: projectRoot,
+      });
+    } catch (error) {
+      if (error?.code !== 'MODULE_NOT_FOUND') {
+        throw error;
+      }
+      return undefined;
+    }
   }
 
   function findFile(request, from, allowedSuffixes) {
