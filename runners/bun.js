@@ -24,7 +24,7 @@ const { installRuntime, RUNTIME_KEY } = require('./runtime.js');
 
 // Its exports include `screen`, which changes with each `render()`
 const libraryPattern = new RegExp(
-  `^${escapeRegExp(path.resolve(__dirname, '../dist'))}[\\\\/](?:index|pure)\\.js$`,
+  `^${escapeRegExp(path.resolve(__dirname, '..'))}[\\\\/](?:dist[\\\\/](?:index|pure)|pure)\\.js$`,
 );
 // For mocks that cannot use the path of the file: Bun keeps the first module that it gets for a path, so
 // an incomplete mock needs another path, and a virtual mock has no file
