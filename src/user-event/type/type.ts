@@ -111,7 +111,9 @@ async function typeKeys(
     const previousText = getTextInputValue(instance);
     const previousSelection = keepDistanceFromEnd(selection, text, previousText);
     const proposed = applyKey(previousText, previousSelection, key);
-    const isAccepted = isTextChangeAccepted(instance, proposed.text);
+    const isAccepted =
+      !isBackspaceBeforeText(previousText, previousSelection, key) &&
+      isTextChangeAccepted(instance, proposed.text);
     text = isAccepted ? proposed.text : previousText;
     selection = isAccepted ? proposed.selection : previousSelection;
 
@@ -180,6 +182,10 @@ function getTextBeforeCursor(text: string, key: string, hasSelectedText: boolean
   }
 
   return text + key;
+}
+
+function isBackspaceBeforeText(text: string, selection: TextRange, key: string) {
+  return key === 'Backspace' && text !== '' && selection.end === 0;
 }
 
 function isTextChangeAccepted(instance: TestInstance, text: string) {

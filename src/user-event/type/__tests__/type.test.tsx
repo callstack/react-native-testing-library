@@ -592,6 +592,21 @@ describe('type()', () => {
     expect(events.filter((event) => event.name === 'keyPress')).toHaveLength(3);
   });
 
+  test('emits only keyPress for Backspace at the start of the text', async () => {
+    const { events } = await renderTextInputWithToolkit({ defaultValue: 'abcd' });
+    await userEvent.type(screen.getByTestId('input'), '{Backspace}', {
+      selection: { start: 0 },
+      skipPress: true,
+    });
+    expect(getEventsNames(events)).toEqual([
+      'focus',
+      'selectionChange',
+      'keyPress',
+      'endEditing',
+      'blur',
+    ]);
+  });
+
   test('deletes a whole emoji before the cursor', async () => {
     await renderTextInputWithToolkit({ defaultValue: 'a👍🏽b' });
     const input = screen.getByTestId('input');
