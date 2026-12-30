@@ -18,3 +18,8 @@ jest.mock('./api', () => ({
   getActualApiValue: () => jest.requireActual('./api').getApiValue(),
   getApiValue: () => 'mocked API value',
 }));
+jest.mock('@env', () => ({ API_URL: 'virtual URL' }), { virtual: true });
+jest.mock('@react-native/missing', () => () => 'virtual React Native module', { virtual: true });
+jest.mock('./generated/config', () => ({ __esModule: true, default: 'virtual config' }), {
+  virtual: true,
+});

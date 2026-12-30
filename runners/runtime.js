@@ -45,6 +45,7 @@ function installRuntime({
   const mockFactories = new Map();
   const mockCache = new Map();
   const pendingMocks = new Set();
+  const virtualMocks = new Set();
   const mockCalls = [];
   const projectSetupFiles = new Set();
 
@@ -72,10 +73,24 @@ function installRuntime({
 
   /** Files that the runner must not select itself: see the resolver, and mocked files of any package. */
   function resolve(request, from) {
-    const filename = resolver.resolveFilename(request, from);
+    const filename = resolver.resolveFilename(request, from) ?? resolveVirtualMock(request, from);
     return filename && (resolver.isReactNativeFile(filename) || mockFactories.has(filename))
       ? filename
       : undefined;
+  }
+
+  /** Finds a mock from `jest.mock(name, factory, { virtual: true })` for a module that does not exist. */
+  function resolveVirtualMock(request, from) {
+    const filename = getVirtualFilename(request, from);
+    return virtualMocks.has(filename) ? filename : undefined;
+  }
+
+  /** The file that a missing module would have, so a virtual mock is like the mock of a file. */
+  function getVirtualFilename(request, from) {
+    const directory = request.startsWith('.')
+      ? path.dirname(from)
+      : path.join(projectRoot, 'node_modules');
+    return path.resolve(directory, request);
   }
 
   /** Finds a mocked file whose factory still runs, so the request is a circular import in the actual module. */
@@ -176,8 +191,13 @@ function installRuntime({
       now: () => Date.now(),
       requireActual,
       requireMock: require,
-      mock(request, factory) {
-        const filename = resolver.resolveFilename(request, from);
+      mock(request, factory, options) {
+        const actualFilename = resolver.resolveFilename(request, from);
+        const isVirtual = options?.virtual && !actualFilename && !nodeModule.isBuiltin(request);
+        const filename = isVirtual ? getVirtualFilename(request, from) : actualFilename;
+        if (isVirtual) {
+          virtualMocks.add(filename);
+        }
         if (filename) {
           mockFactories.set(
             filename,
@@ -200,7 +220,10 @@ function installRuntime({
     assetPattern: ASSET_PATTERN,
     getMockedFiles: () => [...mockFactories.keys()].filter((file) => !resolver.isManaged(file)),
     /** The calls that mock files which the runner loads. The runner can select another file for the request. */
-    getRunnerMocks: () => mockCalls.filter(({ filename }) => !resolver.isManaged(filename)),
+    getRunnerMocks: () =>
+      mockCalls.filter(
+        ({ filename }) => virtualMocks.has(filename) || !resolver.isManaged(filename),
+      ),
     isManaged: (filename) => resolver.isManaged(filename) || mockFactories.has(filename),
     isMocked: (filename) => mockFactories.has(filename),
     load,
@@ -211,6 +234,7 @@ function installRuntime({
     resolve,
     resolvePendingMock,
     resolvePlatformFile: resolver.resolvePlatformFile,
+    resolveVirtualMock,
   };
   globalThis[RUNTIME_KEY] = runtime;
 

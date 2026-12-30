@@ -44,10 +44,18 @@ function reactNative({
     // Vitest handles asset files before it calls plugins, so the plugin changes their ids
     async resolveId(source, importer) {
       if (!ASSET_PATTERN.test(source)) {
+        if (!importer || source.startsWith('\0')) {
+          return undefined;
+        }
+        if (source.startsWith('.')) {
+          // A virtual mock can replace a missing file, so all imports of this file need the same id
+          return (
+            (await this.resolve(source, importer, { skipSelf: true })) ??
+            path.resolve(path.dirname(importer), source)
+          );
+        }
         // `require` inside the packages must get the same file, or there are two copies of a package
-        return importer && !source.startsWith('.') && !source.startsWith('\0')
-          ? resolver.resolve(source, importer)
-          : undefined;
+        return resolver.resolve(source, importer);
       }
       const resolved = await this.resolve(source, importer, { skipSelf: true });
       return resolved && `${ASSET_PREFIX}${resolved.id}.js`;

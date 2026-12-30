@@ -1,7 +1,11 @@
+import { API_URL } from '@env';
+import getMissing from '@react-native/missing';
 import { getAutomockValue, version } from 'automock-lib';
+import { getEnvUrl as getEnvUrlInUiLib } from 'condition-ui-lib';
 import dualLib, * as dualLibExports from 'dual-lib';
-import { getValues } from 'esm-consumer';
+import { getEnvUrl as getEnvUrlInEsmLib, getValues } from 'esm-consumer';
 import { getEsmValue, getOtherEsmValue } from 'esm-lib';
+import { getEnvUrl as getEnvUrlInPlainLib } from 'plain-consumer';
 import * as plainLib from 'plain-lib';
 import { getPlainValue } from 'plain-lib';
 import * as React from 'react';
@@ -10,6 +14,7 @@ import { Insets } from 'ui-lib';
 import { render, screen } from '../../..';
 import * as api from './api';
 import { getApiValue } from './api';
+import { getConfig } from './features/config';
 
 test('`jest.mock()` in a setup file changes the imports of the app and of React Native packages', async () => {
   expect(getPlainValue()).toBe('mocked value');
@@ -51,4 +56,13 @@ test('`jest.mock()` without a factory mocks the functions of the actual module',
   expect(getAutomockValue()).toBeUndefined();
   expect(getAutomockValue).toHaveBeenCalledTimes(1);
   expect(version).toBe(1);
+});
+
+test('`jest.mock()` with `virtual: true` adds a module that does not exist', () => {
+  expect(API_URL).toBe('virtual URL');
+  expect(getEnvUrlInPlainLib()).toBe('virtual URL');
+  expect(getEnvUrlInEsmLib()).toBe('virtual URL');
+  expect(getEnvUrlInUiLib()).toBe('virtual URL');
+  expect(getMissing()).toBe('virtual React Native module');
+  expect(getConfig()).toBe('virtual config');
 });
