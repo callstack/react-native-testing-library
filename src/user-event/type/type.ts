@@ -22,6 +22,7 @@ import {
   wait,
   warnAboutUnhandledInteraction,
 } from '../utils';
+import { removeLastCharacter } from './characters';
 import { parseKeys } from './parse-keys';
 
 export interface TypeOptions {
@@ -141,7 +142,7 @@ function applyKey(text: string, key: string) {
   }
 
   if (key === 'Backspace') {
-    return text.slice(0, -1);
+    return removeLastCharacter(text);
   }
 
   return text + key;
