@@ -89,7 +89,8 @@ reactNative({
 
 - Mock the modules that packages import in a file from `jestSetupFiles`, with `jest.mock()`. These mocks apply to your own code and to React Native packages. `vi.mock()` and `mock.module()` in a test file change only what your own code imports. Vitest has the same limitation for all packages in `node_modules`.
 - In `jestSetupFiles`, the `jest` object has the functions of your test runner, and `mock()`, `requireActual()` and `requireMock()`. Other Jest functions are not available.
-- In Bun, call `jest.mock()` in the files from `jestSetupFiles`, not in other files of your project that they import. There, `jest.mock()` is the function of Bun, and it does not apply to React Native packages.
+- In Bun, a helper with `jest.mock()` works if a file from `jestSetupFiles` imports it with a relative path. If it is imported in another way, `jest.mock()` in it is the function of Bun, which does not apply to React Native packages, and a helper that also has `import` statements can fail with `ERR_REQUIRE_ASYNC_MODULE`.
+- In Vitest, the files of your project that `jestSetupFiles` import load separately from your tests. They do not share module state, such as a store, with the same files that your tests import.
 - In Vitest, `jest.requireActual()` of a file in your project loads that file and its relative imports separately from your tests. They do not share module state, such as a store or a context, with the same files that your tests import.
 - In Bun, an import through a `paths` alias from `tsconfig.json` does not select platform files such as `Button.ios.tsx`. Use a relative path for these files.
 - Your test runner compiles your own code, not Babel. Flow syntax and the Babel plugins from your config do not work there.

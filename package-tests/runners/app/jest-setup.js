@@ -23,3 +23,4 @@ jest.mock('@react-native/missing', () => () => 'virtual React Native module', { 
 jest.mock('./generated/config', () => ({ __esModule: true, default: 'virtual config' }), {
   virtual: true,
 });
+require('./setup-helpers/mocks');

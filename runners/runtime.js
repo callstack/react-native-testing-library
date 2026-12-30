@@ -33,8 +33,8 @@ function installRuntime({
   jestSetupFiles = [],
   // Node.js cannot load all source files of the project: it does not find `./api.ts` for `./api`
   loadProjectFiles = false,
-  // Tells the runner about a mocked file, which it can load itself
-  onMock,
+  // Tells the runner about a file that it can load itself, but must get from the runtime
+  onRuntimeFile,
   packages = [],
   platform = 'ios',
   projectRoot = process.cwd(),
@@ -54,6 +54,7 @@ function installRuntime({
   const pendingMocks = new Set();
   const virtualMocks = new Set();
   const mockCalls = [];
+  const mockHelpers = new Set();
   const projectSetupFiles = new Set();
 
   function load(filename) {
@@ -106,10 +107,30 @@ function installRuntime({
     return pendingMocks.has(filename) ? filename : undefined;
   }
 
+  /**
+   * Relative imports of a project file that the runtime loads itself. Bun loads most of these files,
+   * but in a helper of a setup file it applies its own `jest.mock()`, and cannot `require()` the
+   * helper if it also has `import`.
+   */
   function resolveProjectFile(request, from) {
-    return loadProjectFiles && request.startsWith('.') && isProjectFile(from)
-      ? resolver.resolveFilename(request, from)
-      : undefined;
+    if (!request.startsWith('.') || !isProjectFile(from)) {
+      return undefined;
+    }
+    const filename = resolver.resolveFilename(request, from);
+    if (loadProjectFiles) {
+      return filename;
+    }
+    if (
+      filename &&
+      !mockHelpers.has(filename) &&
+      isProjectFile(filename) &&
+      callsJestMock(filename)
+    ) {
+      mockHelpers.add(filename);
+      // The tests that import the helper must get the same copy
+      onRuntimeFile(filename, runtime);
+    }
+    return mockHelpers.has(filename) ? filename : undefined;
   }
 
   function loadActual(filename) {
@@ -117,6 +138,7 @@ function installRuntime({
     return resolver.isManaged(filename) ||
       isAsset(filename) ||
       mockFactories.has(filename) ||
+      mockHelpers.has(filename) ||
       (loadProjectFiles && isProjectFile(filename))
       ? loadModule(filename, transform)
       : nodeModule.createRequire(filename)(filename);
@@ -212,7 +234,7 @@ function installRuntime({
           );
           mockCache.delete(filename);
           mockCalls.push({ filename, from, request });
-          onMock?.(filename, runtime);
+          onRuntimeFile?.(filename, runtime);
         } else if (projectSetupFiles.has(from)) {
           throw new Error(
             `Cannot mock "${request}" in ${from}: the module is not installed, or it is a part of Node.js.`,
@@ -529,6 +551,10 @@ function getMockableKeys(value) {
 
 function isProjectFile(filename) {
   return !/[\\/]node_modules[\\/]/.test(filename);
+}
+
+function callsJestMock(filename) {
+  return isFile(filename) && /\bjest\.mock\(/.test(fs.readFileSync(filename, 'utf8'));
 }
 
 function isAsset(filename) {

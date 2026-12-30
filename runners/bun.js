@@ -79,7 +79,7 @@ function setupReactNative({
     jest,
     jestResolver,
     jestSetupFiles,
-    onMock: registerMockedFile,
+    onRuntimeFile: registerRuntimeFile,
     packages,
     platform,
   });
@@ -124,9 +124,9 @@ function registerPlugin(runtime, packages) {
   });
 }
 
-function registerMockedFile(filename, runtime) {
+function registerRuntimeFile(filename, runtime) {
   plugin({
-    name: '@testing-library/react-native/mock',
+    name: '@testing-library/react-native/file',
     setup(build) {
       build.onLoad({ filter: new RegExp(`^${escapeRegExp(filename)}$`) }, () =>
         createFacade(filename, runtime.load(filename)),
