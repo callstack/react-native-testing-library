@@ -1,7 +1,7 @@
 const baseProject = {
   preset: '@react-native/jest-preset',
   setupFilesAfterEnv: ['./jest-setup.ts'],
-  testPathIgnorePatterns: ['dist/', 'examples/', 'codemods/', 'package-tests/'],
+  testPathIgnorePatterns: ['dist/', 'examples/', 'codemods/', 'dist-tests/'],
   modulePathIgnorePatterns: ['<rootDir>/refs/'],
   testTimeout: 60000,
   transformIgnorePatterns: [

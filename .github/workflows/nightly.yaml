@@ -219,8 +219,8 @@ jobs:
       - name: Build
         run: pnpm build
 
-      - name: Test package
-        run: pnpm test:package:vitest
+      - name: Test dist
+        run: pnpm test:dist:vitest
 
   test-bun:
     if: github.repository == 'callstack/react-native-testing-library' || github.event_name == 'workflow_dispatch'
@@ -255,5 +255,5 @@ jobs:
       - name: Build
         run: pnpm build
 
-      - name: Test package
-        run: pnpm test:package:bun
+      - name: Test dist
+        run: pnpm test:dist:bun

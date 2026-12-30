@@ -24,13 +24,13 @@ The setup can change in a minor release until the beta ends.
 
 ## Tests
 
-| Command                                              | What it does                                   |
-| ---------------------------------------------------- | ---------------------------------------------- |
-| `pnpm test:vitest` / `pnpm test:bun`                 | Run the tests in `src/`                        |
-| `pnpm test:package:vitest` / `pnpm test:package:bun` | Test the built package. Run `pnpm build` first |
+| Command                                        | What it does                                   |
+| ---------------------------------------------- | ---------------------------------------------- |
+| `pnpm test:vitest` / `pnpm test:bun`           | Run the tests in `src/`                        |
+| `pnpm test:dist:vitest` / `pnpm test:dist:bun` | Test the built package. Run `pnpm build` first |
 
-- `package-tests/runners/app/` is a small app that tests the runtime: mocks, platforms, packages that throw, and parallel compilation with an empty cache.
-- `pnpm test:package:vitest` runs the tests two times. Vitest caches transformed files in `node_modules/.vitest-cache`, so the second run finds problems that occur only with a full cache.
+- `dist-tests/runners/app/` is a small app that tests the runtime: mocks, platforms, packages that throw, and parallel compilation with an empty cache.
+- `pnpm test:dist:vitest` runs the tests two times. Vitest caches transformed files in `node_modules/.vitest-cache`, so the second run finds problems that occur only with a full cache.
 - The tests use the `jest` global. `runners/test-support/` supplies it for Vitest and Bun, and compares with the `.snap` files from Jest. These files are only for this repository and do not ship.
 - Each command runs the tests with both [event systems](testing.md#event-systems), like the two projects in `jest.config.js`. Vitest has projects for this. Bun has a second config file, `bunfig.modern.toml`.
 - Two test files apply only to Jest. `vitest.config.mts` and the `bunfig` files exclude them.

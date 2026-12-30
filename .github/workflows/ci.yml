@@ -311,9 +311,9 @@ jobs:
         env:
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
-  test-package:
+  test-dist:
     runs-on: ubuntu-latest
-    name: Test Package
+    name: Test Dist
     steps:
       - name: Checkout
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
@@ -325,7 +325,7 @@ jobs:
         run: pnpm build
 
       - name: Test
-        run: pnpm test:package
+        run: pnpm test:dist
 
   test-vitest:
     runs-on: ubuntu-latest
@@ -343,11 +343,11 @@ jobs:
       - name: Build
         run: pnpm build
 
-      - name: Test package
-        run: pnpm test:package:vitest
+      - name: Test dist
+        run: pnpm test:dist:vitest
 
-      - name: Test package → Android
-        run: pnpm test:package:vitest
+      - name: Test dist → Android
+        run: pnpm test:dist:vitest
         env:
           TEST_PLATFORM: android
 
@@ -374,14 +374,14 @@ jobs:
       - name: Build
         run: pnpm build
 
-      - name: Typecheck package
-        run: pnpm exec tsc -p package-tests/runners
+      - name: Typecheck dist tests
+        run: pnpm exec tsc -p dist-tests/runners
 
-      - name: Test package
-        run: pnpm test:package:vitest
+      - name: Test dist
+        run: pnpm test:dist:vitest
 
-      - name: Test package → Android
-        run: pnpm test:package:vitest
+      - name: Test dist → Android
+        run: pnpm test:dist:vitest
         env:
           TEST_PLATFORM: android
 
@@ -404,11 +404,11 @@ jobs:
       - name: Build
         run: pnpm build
 
-      - name: Test package
-        run: pnpm test:package:bun
+      - name: Test dist
+        run: pnpm test:dist:bun
 
-      - name: Test package → Android
-        run: pnpm test:package:bun
+      - name: Test dist → Android
+        run: pnpm test:dist:bun
         env:
           TEST_PLATFORM: android
 
@@ -435,11 +435,11 @@ jobs:
       - name: Build
         run: pnpm build
 
-      - name: Test package
-        run: pnpm test:package:bun
+      - name: Test dist
+        run: pnpm test:dist:bun
 
-      - name: Test package → Android
-        run: pnpm test:package:bun
+      - name: Test dist → Android
+        run: pnpm test:dist:bun
         env:
           TEST_PLATFORM: android
 
