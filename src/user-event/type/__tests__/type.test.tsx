@@ -584,6 +584,17 @@ describe('type()', () => {
     ]);
   });
 
+  test.each([
+    { selection: { start: 3 }, expected: 'aX👍🏽b' },
+    { selection: { start: 0, end: 2 }, expected: 'Xb' },
+    { selection: { start: 3, end: 6 }, expected: 'aX' },
+  ])('does not split an emoji at selection $selection', async ({ selection, expected }) => {
+    await renderTextInputWithToolkit({ defaultValue: 'a👍🏽b' });
+    const input = screen.getByTestId('input');
+    await userEvent.type(input, 'X', { selection });
+    expect(input).toHaveDisplayValue(expected);
+  });
+
   test('types into a TextInput with a number as its value', async () => {
     const onChangeText = jest.fn();
     // @ts-expect-error: JavaScript apps can pass a number

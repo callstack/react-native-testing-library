@@ -1,5 +1,6 @@
 import type { TestInstance } from 'test-renderer';
 
+import { act } from '../../act';
 import {
   buildBlurEvent,
   buildContentSizeChangeEvent,
@@ -25,7 +26,7 @@ import {
 } from '../utils';
 import { removeLastCharacter } from './characters';
 import { parseKeys } from './parse-keys';
-import { keepDistanceFromEnd, resolveSelection, type SelectionOption } from './selection';
+import { resolveSelection, type SelectionOption, updateSelection } from './selection';
 
 export interface TypeOptions {
   skipPress?: boolean;
@@ -99,17 +100,19 @@ async function typeKeys(
   keys: string[],
   { config, interaction, selectionOption }: TypeKeysContext,
 ) {
+  if (selectionOption !== undefined) {
+    await waitForRender(config);
+  }
+
   let text = getTextToEdit(instance);
   let selection = resolveSelection(text, selectionOption);
   if (selectionOption !== undefined) {
     await interaction.dispatchEvent('selectionChange', buildTextSelectionChangeEvent(selection));
-    text = getTextToEdit(instance);
-    selection = resolveSelection(text, selectionOption);
   }
 
   for (const key of keys) {
     const previousText = getTextToEdit(instance);
-    const previousSelection = keepDistanceFromEnd(selection, text, previousText);
+    const previousSelection = updateSelection(selection, text, previousText);
     const proposed = applyKey(previousText, previousSelection, key);
     const isAccepted =
       !isBackspaceBeforeText(previousText, previousSelection, key) &&
@@ -126,6 +129,11 @@ async function typeKeys(
       isAccepted,
     });
   }
+}
+
+async function waitForRender(config: UserEventConfig) {
+  await wait(config);
+  await act(() => undefined);
 }
 
 type EmitTypingEventsContext = {

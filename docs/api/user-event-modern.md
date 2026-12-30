@@ -184,7 +184,7 @@ Simulates focusing a `TextInput`, typing `text` one character at a time, and lea
   - `{ start, end }`: selects the text from index `start` up to, but not including, index `end`. The first key replaces it.
   - `{ start }`: moves the cursor to index `start` without selecting text.
 
-  Indexes are limited to the text length.
+  Indexes are limited to the text length. An index inside an emoji moves to the edge of the emoji.
 
 ```ts
 // Each call starts with the text 'Hello world'

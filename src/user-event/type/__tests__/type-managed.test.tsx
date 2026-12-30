@@ -74,7 +74,7 @@ describe('type() for managed TextInput', () => {
     expect(input).toHaveDisplayValue('7');
   });
 
-  test('replaces the whole text when the app changes it during selection', async () => {
+  test('collapses the selection when the app changes the text during selection', async () => {
     function TextInputFormattedOnSelection() {
       const [value, setValue] = React.useState('1000');
       return (
@@ -90,7 +90,39 @@ describe('type() for managed TextInput', () => {
     await render(<TextInputFormattedOnSelection />);
     const input = screen.getByTestId('input');
     await userEvent.type(input, '7', { selection: 'all' });
+    expect(input).toHaveDisplayValue('17,000');
+  });
+
+  test('selects the text that the app loads after focus', async () => {
+    function TextInputLoadedAfterFocus() {
+      const [value, setValue] = React.useState('');
+      return (
+        <TextInput
+          testID="input"
+          value={value}
+          onChangeText={setValue}
+          onFocus={() => {
+            setTimeout(() => setValue('5'), 0);
+          }}
+        />
+      );
+    }
+
+    await render(<TextInputLoadedAfterFocus />);
+    const input = screen.getByTestId('input');
+    await userEvent.type(input, '7', { selection: 'all' });
     expect(input).toHaveDisplayValue('7');
+  });
+
+  test('moves the cursor out of an emoji that the app puts around it', async () => {
+    const { logEvent } = createEventLogger();
+    const formatEmoji = (text: string) => text.replace('b', '😀');
+    await render(
+      <ManagedTextInput initialValue="ab" logEvent={logEvent} valueTransformer={formatEmoji} />,
+    );
+    const input = screen.getByTestId('input');
+    await userEvent.type(input, 'XY', { selection: { start: 1 } });
+    expect(input).toHaveDisplayValue('aXY😀');
   });
 
   test('keeps typing at the cursor when the app formats the text', async () => {

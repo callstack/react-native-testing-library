@@ -15,6 +15,20 @@ export function isSingleCharacter(text: string) {
   return getFirstCharacter(text) === text;
 }
 
+export function getCharacterStart(text: string, index: number) {
+  return findCharacterAround(text, index)?.start ?? index;
+}
+
+export function getCharacterEnd(text: string, index: number) {
+  return findCharacterAround(text, index)?.end ?? index;
+}
+
+function findCharacterAround(text: string, index: number) {
+  return [...text.matchAll(CHARACTER)]
+    .map((match) => ({ start: match.index, end: match.index + match[0].length }))
+    .find(({ start, end }) => start < index && index < end);
+}
+
 function splitCharacters(text: string) {
   return text.match(CHARACTER) ?? [];
 }
