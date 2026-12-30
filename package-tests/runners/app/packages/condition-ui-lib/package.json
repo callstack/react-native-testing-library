@@ -9,5 +9,11 @@
   },
   "peerDependencies": {
     "react-native": "*"
+  },
+  "imports": {
+    "#private": {
+      "react-native": "./private.native.js",
+      "default": "./private.js"
+    }
   }
 }

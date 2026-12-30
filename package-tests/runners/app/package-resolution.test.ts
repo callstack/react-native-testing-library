@@ -5,6 +5,7 @@ import { entry as nodeFirstEntry } from 'condition-lib/node-first';
 import {
   conditionLib as conditionLibOfUiLib,
   entry as uiLibEntry,
+  privateEntry as privateEntryOfUiLib,
   typescriptEntry as typescriptEntryOfUiLib,
 } from 'condition-ui-lib';
 import {
@@ -31,6 +32,11 @@ test('imports in packages use the `react-native` condition of package exports', 
   expect(conditionLibOfUiLib.entry).toBe('react-native');
   expect(conditionLibOfPlainLib.entry).toBe('react-native');
   expect(getStorage()).toBe('react-native');
+});
+
+test('private imports of packages use the `react-native` condition', () => {
+  expect(conditionLib.privateEntry).toBe('react-native');
+  expect(privateEntryOfUiLib).toBe('react-native');
 });
 
 test('the `node` condition wins if the package lists it first, as in Jest 30', () => {

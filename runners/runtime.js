@@ -13,7 +13,11 @@ const {
   getManagedFilesPattern,
   readManifest,
 } = require('./managed-packages.js');
-const { hasReactNativeCondition, resolvePackageExports } = require('./package-exports.js');
+const {
+  hasReactNativeCondition,
+  resolvePackageExports,
+  resolvePackageImports,
+} = require('./package-exports.js');
 
 const RUNTIME_KEY = Symbol.for('@testing-library/react-native/runtime');
 const ASSET_PATTERN = /\.(bmp|gif|jpe?g|mp4|png|psd|svg|webp)$/;
@@ -409,8 +413,28 @@ function createResolver({ jestResolver, packages, platform, projectRoot }) {
       filename =
         resolveFile(path.join(reactNativeRoot, subpath), allowedSuffixes) ??
         resolveFile(path.join(reactNativeRoot, 'src', subpath), allowedSuffixes);
+    } else if (request.startsWith('#')) {
+      filename = findPrivateFile(request, from, allowedSuffixes);
     } else {
       filename = findPackageFile(request, from, allowedSuffixes);
+    }
+    return filename;
+  }
+
+  /** Finds a file from the `imports` of the package that contains the `from` file. */
+  function findPrivateFile(request, from, allowedSuffixes) {
+    const packageRoot = findManifestRoot(path.dirname(from));
+    const { imports } = getManifest(packageRoot);
+    const target = resolvePackageImports(imports, request);
+    if (!target) {
+      return undefined;
+    }
+
+    const filename = target.startsWith('.')
+      ? resolveFile(path.join(packageRoot, target), allowedSuffixes)
+      : findFile(target, path.join(packageRoot, 'package.json'), allowedSuffixes);
+    if (filename && hasReactNativeCondition(imports)) {
+      reactNativeVariants.add(filename);
     }
     return filename;
   }

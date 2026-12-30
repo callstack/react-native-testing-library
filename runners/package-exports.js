@@ -10,7 +10,15 @@ const CONDITIONS = new Set(['require', 'node', 'react-native', 'default']);
  */
 function resolvePackageExports(exports, subpath) {
   const isSubpathMap = isObject(exports) && Object.keys(exports).some((key) => key.startsWith('.'));
-  const targets = isSubpathMap ? exports : { '.': exports };
+  return resolveTarget(isSubpathMap ? exports : { '.': exports }, subpath);
+}
+
+/** Finds the target of a private name, such as `#storage`, in the `imports` of a package. */
+function resolvePackageImports(imports, name) {
+  return isObject(imports) ? resolveTarget(imports, name) : undefined;
+}
+
+function resolveTarget(targets, subpath) {
   if (Object.hasOwn(targets, subpath) && !subpath.includes('*')) {
     return selectTarget(targets[subpath], '');
   }
@@ -77,4 +85,4 @@ function isObject(value) {
   return typeof value === 'object' && value !== null;
 }
 
-module.exports = { hasReactNativeCondition, resolvePackageExports };
+module.exports = { hasReactNativeCondition, resolvePackageExports, resolvePackageImports };

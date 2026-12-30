@@ -18,5 +18,11 @@
       "react-native": "./context.native.js",
       "default": "./context.js"
     }
+  },
+  "imports": {
+    "#private": {
+      "react-native": "./private.native.js",
+      "default": "./private.js"
+    }
   }
 }
