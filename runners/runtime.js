@@ -469,16 +469,18 @@ function createTransform(projectRequire, projectRoot) {
     CACHE_VERSION,
     projectRequire('@react-native/babel-preset/package.json').version,
     projectRequire('@babel/core/package.json').version,
+    // The preset gives different code for each environment
+    process.env.BABEL_ENV ?? process.env.NODE_ENV,
   ].join('-');
   const cacheRoot = path.join(projectRoot, 'node_modules/.cache/@testing-library/react-native');
   fs.mkdirSync(cacheRoot, { recursive: true });
   let babel;
 
   return function transform(filename) {
-    const { mtimeMs, size } = fs.statSync(filename);
+    const source = fs.readFileSync(filename, 'utf8');
     const key = crypto
       .createHash('sha1')
-      .update(`${versions}\0${filename}\0${mtimeMs}\0${size}`)
+      .update(`${versions}\0${filename}\0${source}`)
       .digest('hex');
     const cachePath = path.join(cacheRoot, `${key}.js`);
     try {
@@ -488,7 +490,7 @@ function createTransform(projectRequire, projectRoot) {
     }
 
     babel ??= projectRequire('@babel/core');
-    const { code } = babel.transformSync(fs.readFileSync(filename, 'utf8'), {
+    const { code } = babel.transformSync(source, {
       babelrc: false,
       compact: false,
       configFile: false,
