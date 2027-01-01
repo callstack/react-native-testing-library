@@ -185,3 +185,75 @@ jobs:
 
       - name: Test
         run: pnpm test:ci
+
+  test-vitest:
+    if: github.repository == 'callstack/react-native-testing-library' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    name: Test → Vitest latest, RN ${{ matrix.rn-version }}
+    strategy:
+      fail-fast: false
+      matrix:
+        rn-version: [latest, next, nightly]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+
+      - name: Setup Node.js and deps (latest)
+        if: matrix.rn-version == 'latest'
+        uses: ./.github/actions/setup-deps-rn-latest
+
+      - name: Setup Node.js and deps (next)
+        if: matrix.rn-version == 'next'
+        uses: ./.github/actions/setup-deps-rn-next
+
+      - name: Setup Node.js and deps (nightly)
+        if: matrix.rn-version == 'nightly'
+        uses: ./.github/actions/setup-deps-rn-nightly
+
+      - name: Switch to the latest Vitest
+        run: pnpm add -D vitest@latest
+
+      - name: Test
+        run: pnpm test:vitest
+
+      - name: Build
+        run: pnpm build
+
+      - name: Test dist
+        run: pnpm test:dist:vitest
+
+  test-bun:
+    if: github.repository == 'callstack/react-native-testing-library' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    name: Test → Bun latest, RN ${{ matrix.rn-version }}
+    strategy:
+      fail-fast: false
+      matrix:
+        rn-version: [latest, next, nightly]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+
+      - name: Setup Node.js and deps (latest)
+        if: matrix.rn-version == 'latest'
+        uses: ./.github/actions/setup-deps-rn-latest
+
+      - name: Setup Node.js and deps (next)
+        if: matrix.rn-version == 'next'
+        uses: ./.github/actions/setup-deps-rn-next
+
+      - name: Setup Node.js and deps (nightly)
+        if: matrix.rn-version == 'nightly'
+        uses: ./.github/actions/setup-deps-rn-nightly
+
+      - name: Setup Bun
+        run: npm install --global bun@latest
+
+      - name: Test
+        run: pnpm test:bun
+
+      - name: Build
+        run: pnpm build
+
+      - name: Test dist
+        run: pnpm test:dist:bun

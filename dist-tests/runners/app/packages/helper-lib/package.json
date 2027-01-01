@@ -1,0 +1,6 @@
+{
+  "name": "helper-lib",
+  "peerDependencies": {
+    "react-native": "*"
+  }
+}

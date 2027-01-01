@@ -1,6 +1,6 @@
 import type { TestInstance } from 'test-renderer';
 
-import { jestFakeTimersAreEnabled } from '../../helpers/timers';
+import { advanceTimersByTime, jestFakeTimersAreEnabled } from '../../helpers/timers';
 import { validateOptions } from '../../helpers/validate-options';
 import { wrapAsync } from '../../helpers/wrap-async';
 import type { AccessibilityActionName } from '../accessibility-action';
@@ -34,12 +34,12 @@ export interface UserEventSetupOptions {
    *
    * @example jest.advanceTimersByTime
    */
-  advanceTimers?: (delay: number) => Promise<void> | void;
+  advanceTimers?: (delay: number) => unknown;
 }
 
 function advanceJestTimersIfFake(ms: number) {
   if (jestFakeTimersAreEnabled()) {
-    return jest.advanceTimersByTime(ms);
+    return advanceTimersByTime(ms);
   } else {
     return Promise.resolve();
   }
@@ -64,7 +64,7 @@ export function setup(options?: UserEventSetupOptions): UserEventInstance {
  */
 export interface UserEventConfig {
   delay: number;
-  advanceTimers: (delay: number) => Promise<void> | void;
+  advanceTimers: (delay: number) => unknown;
 }
 
 function createConfig(

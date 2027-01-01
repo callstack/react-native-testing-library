@@ -1,0 +1,8 @@
+{
+  "name": "platform-ui-lib",
+  "version": "1.0.0",
+  "main": "src/index",
+  "peerDependencies": {
+    "react-native": "*"
+  }
+}

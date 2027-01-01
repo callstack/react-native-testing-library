@@ -1,6 +1,6 @@
 type WaitConfig = {
   delay?: number;
-  advanceTimers: (delay: number) => Promise<void> | void;
+  advanceTimers: (delay: number) => unknown;
 };
 
 export function wait(config: WaitConfig, durationInMs?: number) {

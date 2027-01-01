@@ -1,5 +1,6 @@
 import type { TestInstance } from 'test-renderer';
 
+import { getTestRunner } from './helpers/test-runner';
 import type { RenderResult } from './render';
 
 const SCREEN_ERROR = '`render` function has not been called';
@@ -85,6 +86,7 @@ export let screen: Screen = defaultScreen;
 
 export function setRenderResult(renderResult: RenderResult) {
   screen = renderResult;
+  getTestRunner()?.onScreenChange?.();
 }
 
 export function markAsDetached(renderResult: Screen) {
@@ -93,4 +95,5 @@ export function markAsDetached(renderResult: Screen) {
 
 export function clearRenderResult() {
   screen = defaultScreen;
+  getTestRunner()?.onScreenChange?.();
 }

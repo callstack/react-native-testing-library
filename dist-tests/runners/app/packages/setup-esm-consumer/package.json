@@ -1,0 +1,6 @@
+{
+  "name": "setup-esm-consumer",
+  "version": "1.0.0",
+  "type": "module",
+  "exports": "./index.js"
+}

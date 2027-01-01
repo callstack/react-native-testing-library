@@ -44,7 +44,7 @@ If an interaction calls no handler, turn on [`eventDiagnostics`](./configuration
 ```ts
 userEvent.setup(options?: {
   delay?: number;
-  advanceTimers?: (delay: number) => Promise<void> | void;
+  advanceTimers?: (delay: number) => unknown;
 }): UserEventInstance;
 ```
 
@@ -60,7 +60,7 @@ await user.press(element);
 ### Options
 
 - `delay`: the delay, in ms, between events of an interaction, e.g. between keystrokes. Defaults to `0`, which still moves each event to a later macrotask.
-- `advanceTimers`: a function that advances fake timers by the given delay. The default works with both real timers and Jest fake timers.
+- `advanceTimers`: a function that advances fake timers by the given delay. The default works with both real timers and fake timers from Jest, Vitest and Bun.
 
 ## `press()`
 

@@ -1,0 +1,1 @@
+exports.storage = 'react-native';

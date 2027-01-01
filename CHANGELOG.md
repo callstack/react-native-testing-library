@@ -10,6 +10,11 @@ with v14.
 - `userEvent.type()` accepts a `selection` option: `'all'` replaces the whole text, `{ start, end }`
   replaces a part of it, and `{ start }` types at that position. Unlike `clear()` followed by
   `type()`, it doesn't blur the `TextInput` between the two steps.
+- Beta support for Vitest 4 or later and Bun 1.5 or later, with the mocks from the React Native
+  Jest preset. Use the `reactNativeTesting()` plugin from `@testing-library/react-native/vitest`, or call
+  `setupReactNativeTesting()` from `@testing-library/react-native/bun` in a preload file. See the
+  [Vitest and Bun](https://oss.callstack.com/react-native-testing-library/docs/guides/vitest-and-bun)
+  guide.
 
 ### Bug fixes
 

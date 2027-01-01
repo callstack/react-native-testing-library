@@ -4,6 +4,11 @@ beforeEach(() => {
   jest.useRealTimers();
 });
 
+afterEach(() => {
+  jest.restoreAllMocks();
+  jest.useRealTimers();
+});
+
 describe('wait()', () => {
   it('wait works with real timers', async () => {
     jest.spyOn(globalThis, 'setTimeout');

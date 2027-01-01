@@ -1,6 +1,8 @@
 /* globals jest */
 // Ref: https://github.com/testing-library/dom-testing-library/blob/6049cc0bc7cf2201625c476c95fa6299d0e2fa8b/src/helpers.js
 // Source of most of this file.
+import { getTestRunner } from './test-runner';
+
 const globalObj = typeof window === 'undefined' ? global : window;
 
 type FakeTimersTypes = 'modern' | 'legacy';
@@ -22,6 +24,12 @@ function runWithRealTimers<T>(callback: () => T): T {
 }
 
 function getJestFakeTimersType(): FakeTimersTypes | null {
+  const testRunner = getTestRunner();
+  if (testRunner) {
+    const isFake = !process.env.RNTL_SKIP_AUTO_DETECT_FAKE_TIMERS && testRunner.isFakeTimers();
+    return isFake ? 'modern' : null;
+  }
+
   // istanbul ignore if -- tests always run in Jest with auto-detection enabled
   if (
     typeof jest === 'undefined' ||
@@ -68,6 +76,14 @@ function getFakeTimersConfigFromType(type: FakeTimersTypes) {
 
 const jestFakeTimersAreEnabled = (): boolean => Boolean(getJestFakeTimersType());
 
+function advanceTimersByTime(ms: number): void {
+  (getTestRunner() ?? jest).advanceTimersByTime(ms);
+}
+
+function advanceTimersByTimeAsync(ms: number): Promise<void> {
+  return (getTestRunner() ?? jest).advanceTimersByTimeAsync(ms);
+}
+
 type BindTimeFunctions = {
   clearTimeoutFn: typeof clearTimeout;
   setImmediateFn: typeof setImmediate;
@@ -92,9 +108,24 @@ function bindTimeFunctions(): BindTimeFunctions {
   };
 }
 
-const { clearTimeoutFn, setImmediateFn, setTimeoutFn } = runWithRealTimers(bindTimeFunctions);
+function getRealTimeFunctions(): BindTimeFunctions {
+  const realTimers = getTestRunner()?.realTimers;
+  if (!realTimers) {
+    return runWithRealTimers(bindTimeFunctions);
+  }
+
+  return {
+    clearTimeoutFn: realTimers.clearTimeout,
+    setImmediateFn: realTimers.setImmediate,
+    setTimeoutFn: realTimers.setTimeout,
+  };
+}
+
+const { clearTimeoutFn, setImmediateFn, setTimeoutFn } = getRealTimeFunctions();
 
 export {
+  advanceTimersByTime,
+  advanceTimersByTimeAsync,
   clearTimeoutFn as clearTimeout,
   getJestFakeTimersType,
   jestFakeTimersAreEnabled,

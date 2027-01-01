@@ -1,0 +1,28 @@
+{
+  "name": "condition-lib",
+  "version": "1.0.0",
+  "exports": {
+    ".": {
+      "react-native": "./native.js",
+      "default": "./index.js"
+    },
+    "./node-first": {
+      "node": "./index.js",
+      "react-native": "./native.js"
+    },
+    "./features/*": {
+      "react-native": "./features/*.native.js",
+      "default": "./features/*.js"
+    },
+    "./context": {
+      "react-native": "./context.native.js",
+      "default": "./context.js"
+    }
+  },
+  "imports": {
+    "#private": {
+      "react-native": "./private.native.js",
+      "default": "./private.js"
+    }
+  }
+}

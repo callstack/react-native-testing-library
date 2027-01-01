@@ -47,6 +47,10 @@ Prefer those package docs over stale assumptions, and follow deprecation notices
 
 RNTL automatically extends Jest with React Native-specific matchers. The only thing you need to do is to import anything from `@testing-library/react-native` which you already need to do to access the `render` function.
 
+### Vitest and Bun
+
+To run your tests in Vitest or Bun instead of Jest, see [Vitest and Bun](/docs/guides/vitest-and-bun). This support is in beta.
+
 ### ESLint plugin
 
 Set up [`eslint-plugin-testing-library`](https://github.com/testing-library/eslint-plugin-testing-library) to avoid common Testing Library mistakes and bad practices.

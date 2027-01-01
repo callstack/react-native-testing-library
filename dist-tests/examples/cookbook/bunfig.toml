@@ -1,0 +1,4 @@
+[test]
+# MSW does not intercept `fetch` in Bun, also without this library
+pathIgnorePatterns = ["**/PhoneBook.test.tsx"]
+preload = ["./bun-setup.ts", "./jest-setup.ts"]

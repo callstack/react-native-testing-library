@@ -1,0 +1,11 @@
+# The `modern` project of `jest.config.js`: `bunfig.toml` with one more setup file
+[test]
+root = "src"
+# These tests apply only to Jest, see `vitest.config.mts`
+pathIgnorePatterns = ["**/timers-polyfill.test.ts", "**/jest-globals-types.test.tsx"]
+preload = [
+  "./runners/test-support/bun-setup.ts",
+  "./runners/test-support/jest-global-bun.ts",
+  "./jest-setup.ts",
+  "./jest-setup-modern.ts",
+]

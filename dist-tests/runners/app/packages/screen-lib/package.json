@@ -1,0 +1,7 @@
+{
+  "name": "screen-lib",
+  "version": "1.0.0",
+  "peerDependencies": {
+    "react-native": "*"
+  }
+}

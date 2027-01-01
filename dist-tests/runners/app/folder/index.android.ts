@@ -1,0 +1,1 @@
+export const folderExtension = 'android';

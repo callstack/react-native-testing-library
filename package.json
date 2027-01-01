@@ -26,7 +26,11 @@
     "test": "jest",
     "test:ci": "jest --maxWorkers=2",
     "test:ci:coverage": "jest --maxWorkers=2 --collectCoverage=true",
-    "test:package": "jest --config jest.package.config.js && tsc -p package-tests/tsconfig.json && tsc -p package-tests/modern-types",
+    "test:dist": "jest --config jest.dist.config.js && tsc -p dist-tests/tsconfig.json && tsc -p dist-tests/modern-types && tsc -p dist-tests/runners",
+    "test:dist:vitest": "node dist-tests/runners/app/install-packages.mjs && vitest run --root dist-tests/runners/app && vitest run --root dist-tests/runners/app",
+    "test:dist:bun": "node dist-tests/runners/app/install-packages.mjs && bun test --cwd dist-tests/runners/app --isolate",
+    "test:vitest": "vitest run",
+    "test:bun": "bun test --parallel --timeout 20000 && bun test --config=bunfig.modern.toml --parallel --timeout 20000",
     "test:codemods": "node scripts/test-codemods.mjs",
     "docs:generate": "node scripts/generate-package-docs.mjs",
     "docs:check": "pnpm docs:generate && git diff --exit-code -- docs",
@@ -53,7 +57,14 @@
     "/modern-types.js",
     "/modern-types.d.ts",
     "/dont-cleanup-after-each.js",
-    "docs/"
+    "/vitest.js",
+    "/vitest.d.ts",
+    "/bun.js",
+    "/bun.d.ts",
+    "docs/",
+    "runners/*.js",
+    "runners/*.mjs",
+    "runners/*.d.ts"
   ],
   "dependencies": {
     "jest-matcher-utils": "^30.4.1",
@@ -65,10 +76,14 @@
     "jest": ">=29.0.0",
     "react": ">=19.0.0",
     "react-native": ">=0.78",
-    "test-renderer": "^1.0.0"
+    "test-renderer": "^1.0.0",
+    "vitest": "*"
   },
   "peerDependenciesMeta": {
     "jest": {
+      "optional": true
+    },
+    "vitest": {
       "optional": true
     }
   },
@@ -81,6 +96,7 @@
     "@react-native/jest-preset": "0.89.1",
     "@release-it/conventional-changelog": "^12.0.2",
     "@relmify/jest-serializer-strip-ansi": "^1.0.2",
+    "@types/bun": "^1.5.0",
     "@types/jest": "^30.0.0",
     "@types/node": "^24.19.5",
     "@types/react": "^19.3.4",
@@ -97,7 +113,9 @@
     "tsdown": "^0.23.13",
     "tsrs": "^7.1.0",
     "tsx": "^4.23.16",
-    "typescript": "^7.1.2"
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
   },
   "publishConfig": {
     "registry": "https://registry.npmjs.org"

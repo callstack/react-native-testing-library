@@ -1,0 +1,8 @@
+{
+  "name": "store-condition-lib",
+  "version": "1.0.0",
+  "exports": {
+    "react-native": "./native.js",
+    "default": "./index.js"
+  }
+}

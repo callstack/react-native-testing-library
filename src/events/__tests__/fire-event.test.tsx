@@ -2666,11 +2666,11 @@ test.each([
 
     // @ts-expect-error: checks a value that the types do not permit
     const error = await getErrorMessage(fire(null));
-    expect(error).toBe(
-      isModern()
-        ? `Unable to fire a "${eventType}" event. Please provide a host element.`
-        : "Cannot read properties of null (reading 'parent')",
-    );
+    // External fact: the message of the TypeError depends on the JavaScript engine
+    const expectedMessage = isModern()
+      ? `Unable to fire a "${eventType}" event. Please provide a host element.`
+      : /null.*parent/;
+    expect(error).toMatch(expectedMessage);
   },
 );
 

@@ -305,7 +305,8 @@ describe('type()', () => {
 
     expect(lastEventPayload(events, 'submitEditing')).toMatchObject({
       nativeEvent: { text: 'a', target: 0 },
-      currentTarget: {},
+      // External fact: like in the DOM, a modern event has no `currentTarget` after the dispatch
+      currentTarget: isModernEventSystem() ? null : {},
       target: {},
     });
   });

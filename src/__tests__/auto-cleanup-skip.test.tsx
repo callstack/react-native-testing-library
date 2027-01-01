@@ -1,12 +1,12 @@
+import '../../dont-cleanup-after-each';
+
 import * as React from 'react';
 import { View } from 'react-native';
 
-let render: (element: React.ReactElement) => Promise<void>;
-beforeAll(() => {
-  process.env.RNTL_SKIP_AUTO_CLEANUP = 'true';
-  // oxlint-disable-next-line typescript/no-require-imports -- the module must load after the test changes the environment
-  const rntl = require('..');
-  render = rntl.render;
+import { render } from '..';
+
+afterAll(() => {
+  delete process.env.RNTL_SKIP_AUTO_CLEANUP;
 });
 
 let isMounted = false;

@@ -1,0 +1,31 @@
+{
+  "name": "runners-app",
+  "private": true,
+  "dependencies": {
+    "@store/ui-lib": "*",
+    "automock-lib": "*",
+    "broken-lib": "*",
+    "condition-lib": "*",
+    "condition-ui-lib": "*",
+    "dual-lib": "*",
+    "esm-consumer": "*",
+    "esm-lib": "*",
+    "helper-lib": "*",
+    "list-lib": "*",
+    "names-lib": "*",
+    "plain-consumer": "*",
+    "plain-lib": "*",
+    "platform-plain-lib": "*",
+    "platform-ui-lib": "*",
+    "react-native": "*",
+    "screen-lib": "*",
+    "setup-consumer": "*",
+    "setup-esm-consumer": "*",
+    "setup-lib": "*",
+    "setup-ui-lib": "*",
+    "setup-ui-wrapper": "*",
+    "store-condition-lib": "*",
+    "text-lib": "*",
+    "ui-lib": "*"
+  }
+}

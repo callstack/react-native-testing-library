@@ -5,8 +5,8 @@ const {
 // Tests the built package in `dist/` through its public entries. Run `pnpm build` first.
 module.exports = {
   ...baseConfig,
-  roots: ['<rootDir>/package-tests'],
-  testPathIgnorePatterns: [],
+  roots: ['<rootDir>/dist-tests'],
+  testPathIgnorePatterns: ['dist-tests/examples/', 'dist-tests/runners/'],
   setupFilesAfterEnv: [],
   // Run the package code as published. Babel would hide syntax that breaks for users.
   transformIgnorePatterns: [

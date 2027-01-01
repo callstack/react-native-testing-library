@@ -167,7 +167,7 @@ describe('paste()', () => {
       'blur',
     ]);
 
-    expect(events).toMatchSnapshot('value: "Hello World!\nHow are you?" multiline: true,');
+    expect(events).toMatchSnapshot('value: "Hello World!\\nHow are you?" multiline: true,');
   });
 
   test('works when not all events have handlers', async () => {
