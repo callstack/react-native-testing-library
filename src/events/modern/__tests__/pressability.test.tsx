@@ -1,16 +1,9 @@
 import * as React from 'react';
-import {
-  FlatList,
-  PanResponder,
-  Pressable,
-  ScrollView,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { FlatList, PanResponder, Pressable, ScrollView, Text, View } from 'react-native';
 import type { TestInstance } from 'test-renderer';
 
 import { render, screen } from '../../..';
+import { TouchableOpacity } from '../../../test-utils/deprecated-components';
 import { getEventHandlerName } from '../../shared/handler';
 import type { SyntheticEvent } from '../event';
 import { createEvent } from '../event';
